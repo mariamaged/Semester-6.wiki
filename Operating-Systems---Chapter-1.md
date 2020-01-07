@@ -120,6 +120,39 @@
  - The operator then loaded a special program which read the first job from the tape and ran it.
  - The output was written into a second tape, instead of being printed.
  - After each job finished, the operating system automatically read the next job from the tape and began running it.
- - When the whole batch was done, the operator removed the input tapes, replaced the input tape with the next batch, and brought the output tape to a 1401 for printing **off line**.\
+ - When the whole batch was done, the operator removed the input/output tapes, replaced the input tape with the next batch, and brought the output tape to a 1401 for printing **off line**.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/f60v1o-JV616I3_7HW0DmM_S3KFXCscHaMYBI2eczHHLmnsMUfjRPBRMfmGHCqoDEUqFA3jtsaMH)
+
+##### Structure of Job
+![enter image description here](https://lh3.googleusercontent.com/kv4ViTucINy8FlmEXw8yjp5FkUi8rnEYhGLXmuTD4T8n8hP4DGfr25rlGylXDZC_SHaBQo8Zlhke)
+ - It started with a $JOB card, specifying:
+    - The maximum run time in minutes.
+    - The account number to be charged.
+    - The programmer's name.
+ - Then came a $FORTRAN card, telling the operating system to lead the FORTRAN compiler from the `system tape`.
+ - It was directly followed by the program to be compiled.
+ - Then a $LOAD card, directing the operating system to load the object program just compiled.
+ - Next came the $RUN card, telling the operating system to run the program with the data following it.
+ - Finally, the $END card marked the end of the job.
+> These primitive control cards were the **forerunners** of modern shells and command-line interface.
+
+ - Large second-generation computers were used mostly for **scientific** and **engineering** calculations, such as `solving partial differential equations` that often occur in physics and engineering.
+ - Typical operating systems were **FMS (FORTRAN Moniter System)**, IBM's operating system for the 7094.
+
+### 1.2.3 The Third Generation (1965-1980): IC and Multiprogramming
+ - By the early 1960s, most computer manufacturers has two distinct, incompatible product lines.
+   - On the one hand, there were the `word-oriented`, large-scale scientific computers, such as the 7094, which were used for industrial-strength numerical calculations in science and engineering.
+   - On the other hand, there were the `character-oriented`, commercial computers, such as the 1401, which were widely used for tape sorting and printing by banks and insurance companies.
+
+#### System/360
+ - The machines differed only in `price and performance` (maximum memory, processor speed, number of I/O devices permitted, and so forth).
+ - Since they all had the same architecture and instruction set, programs written for one machine could run on all others.
+ - In subsequent years, IBM came with **backward compatible successors** to the 360 line, using modern technology, known as the 370, 4300, 3080, and 3090.
+ - The **zSeries** is the most recent descendant of this line, although it has diverged considerably from the original.\
+&nbsp;
+> The IBM 360 was the first major computer line to use (small-scale) **ICs (Integrated Circuits)**, thus providing a **major price/performance advantage** over the second-generation machines, which were built up from individual transistors.
+ - Nowadays, they are often used for:
+    -  Managing huge databases (e.g., for airline reservation systems).
+    - Servers for World Wide Web sites that must process thousands of requests per second.
+ 
