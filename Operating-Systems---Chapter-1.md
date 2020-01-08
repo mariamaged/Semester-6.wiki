@@ -154,5 +154,19 @@
 > The IBM 360 was the first major computer line to use (small-scale) **ICs (Integrated Circuits)**, thus providing a **major price/performance advantage** over the second-generation machines, which were built up from individual transistors.
  - Nowadays, they are often used for:
     -  Managing huge databases (e.g., for airline reservation systems).
-    - Servers for World Wide Web sites that must process thousands of requests per second.
- 
+    - Servers for World Wide Web sites that must process thousands of requests per second.\
+ &nbsp;
+  - **`The greatest strength`** of the "single family" idea was simultaneously its **`greatest weakness`**.
+     - The original intention was that all software, including the operating system, **OS/360**, had to work on all models.
+     - It had to run on :
+       - Small systems, which often replaced 1401s for copying cards to tape.
+       - Very large systems, which often replaced 7094s for doing `weather forecasting` and other heavy computing.
+    - The result was an enormous and extraordinarily complex operating system, probably two to three orders of magnitude larger than FMS.
+       - It consisted of `millions of lines` of `assembly language` written by `thousands of programmers`, and contained `thousands upon thousands` of **bugs**, which necessitated a continuous stream of new releases in an attempt to correct them.
+       - They also popularized several key techniques absent in second-generation operating systems: probably the most important of these was **multiprogramming**.
+
+#### Multiprogramming
+ - On the 7094, when the current job paused to wait for a tape or other I/O operation to complete, the CPU simply sat idle until the I/O finished.
+   - With heavily CPU-bound scientific calculations, I/O is infrequent, so this wasted time is not significant.
+   - With commercial data processing, the I/O wait time can often be 80 or 90% of the total time, so something had to be done to avoid having the (**expensive**) CPU idle so much. 
+    
