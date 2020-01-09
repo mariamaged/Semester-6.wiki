@@ -262,4 +262,24 @@
 &nbsp;
  - However, starting in 1995 a freestanding version, **Windows 95**, was released that incorporated many operating system features into it, using the underlying MS-DOS system only for `booting` and `running old MS-DOS programs`.
  - In 1998, a slightly modified version of this system, called **Windows 98** was released.
- - Nevertheless, both Windows 95 and Windows 98 still contained a large amount of 16-bit Intel assembly language.
+ - Nevertheless, both Windows 95 and Windows 98 still contained a large amount of 16-bit Intel assembly language.\
+&nbsp;
+ - Another Microsoft operating system, **Windows NT (Windows new Technology)**, which was compatible with Windows 95 at a certain level, but a complete rewrite from scratch internally.
+   - It was a full 32-bit system.
+   - Only with Windows NT 4.0 did it finally catch on a big way, especially on corporate networks.
+   - Version 5 of Windows NT was renamed Windows 2000 in early 1999.
+   - It was meant to be the successor to both Windows 98 and Windows NT 4.0.\
+&nbsp;
+ - Microsoft came with another version of Windows 98 called **Windows Me (Millennium Edition)** .
+ - In 2001, a slightly upgraded version of Windows 2000, called **Windows XP** was released.\
+&nbsp;
+ - After Windows 2000, Microsoft broke up the Windows family into a `client` and `server` line.
+   - The client line was based on XP and its successors.
+   - The server line included Windows Server 2003 and Windows 2008.
+   - A third line for the embedded world appeared a bit later.
+ - All these version of Windows forked off their variations in the form of **service packs**.\
+&nbsp;
+  - UNIX is strongest on network and enterprise servers but is also present on desktop computers, notebooks, tablets, and smartphones.
+  - On x86-based computers, Linux is becoming a popular alternative to Windows for students and increasingly many corporate workers.
+    - We will use **x86** to refer to all `modern processors` based on the family of instruction set architectures that started with the 8086 in the 1970s.
+    - There are many such processors, manufactured by companies like `AMD` and `Intel`, and under the hood they often differ considerably: processors may be `32 bits` or `64 bits` with few or many cores and pipelines that may be deep or shallow, and so on.
