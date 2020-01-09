@@ -1,3 +1,4 @@
+
 # Operating Systems - Introduction
 > A modern computer consists of:</br>
 > 1. One or more processors.</br>
@@ -166,7 +167,99 @@
        - They also popularized several key techniques absent in second-generation operating systems: probably the most important of these was **multiprogramming**.
 
 #### Multiprogramming
+##### Problem
  - On the 7094, when the current job paused to wait for a tape or other I/O operation to complete, the CPU simply sat idle until the I/O finished.
-   - With heavily CPU-bound scientific calculations, I/O is infrequent, so this wasted time is not significant.
+   - With heavily CPU-bound scientific calculations, I/O is infrequent, so this wasted time is `not significant`.
    - With commercial data processing, the I/O wait time can often be 80 or 90% of the total time, so something had to be done to avoid having the (**expensive**) CPU idle so much. 
-    
+
+##### Solution
+> The solution that evolved was to **partition memory into several pieces**, with a different job in each partition.
+ - While one job was waiting for I/O to complete, another job was could be using the CPU.
+ - If enough jobs could be held in main memory at once, the CPU could be kept busy nearly 100% of the time.
+ - Having multiple jobs safely in memory at once requires special hardware to protect each job against **snooping** and **mischief** by the other ones, but the 360 and other third-generation systems were equipped with this hardware.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/yS-r6tMWAloCwyCf9XkkQtmuOm-GibgwaQUuieYejgoOi05AfWxFnlnvcvi_PbiruXu3IbmHNXDS)
+
+#### Spooling (Simultaneous Peripheral Operation On Line)
+ - Another major feature present in third-generation operating systems was the ability to:
+    - Read jobs from cards into disks as soon as they were brought to the computer room.
+    - Then, whenever a running job finished, the operating system could load a new job from the disk into the now empty-partition and run it. 
+    - It was also used for output.
+    - With spooling, the 1401s were **`no longer needed`**, and much carrying of tapes disappeared.
+
+#### Timesharing
+> The desire for quick response time paved the way for **timesharing**.
+ - **Timesharing:** sharing of a computer resource among many users at the same time by means of `multiprogramming` and `multi-tasking` in which each user has a user terminal.\
+&nbsp;
+ - The first general-purpose timesharing system, **CTSS (Compatible Time Sharing System)**, was developed at M.I.T. on a specially modified 7094.
+ - After the success of the CTSS system, M.I.T., Bell labs, and General Electric (at that time a major computer manufacturer) decided to embark on the development of a **"computer utility"**, that is, a machine that would support some hundreds of simultaneous timesharing users.
+   -  Their model was the electricity system - when you need electric power, you just stack a plug in the wall, and within reason, as much power as you need will be there.
+
+#### Multics (MULtiplxed Information and Computing Service)
+- It was designed to support hundreds of users on a machine only slightly more powerful than an `Intel 386-based PC`, although it has `more I/O capacity`.
+- They were written in **PL/I** programming language.
+  - The Pl/I compiler was years late and barely worked at when it arrived.
+#### Cloud Computing
+ - By the end of the 20th century, the concept of computer utility had fizzled out, but may well come back in the form of **cloud computing**, in which relatively small computers (including smartphones, tablets, and the like) are connected to servers in vast and distant data centers where all the computing is done, with the local computer just handling the user interface. 
+#### Multics Influence
+ - Despite its lack of commercial success, MULTICS had a huge influence on subsequent operating systems (especially `UNIX` and its derivatives, `FreeBSD`, `Linux`, `iOS`, and `Android`).\
+&nbsp;
+ - Another major development during the third generation was the phenomenal growth of `minicomputers`, starting with `DEC PDP-1` in `1961`.
+   -  It had only 4K of 18-bit words, but at `$120,000` per machine (less than 5% of the price of a 7094). 
+   - For certain kinds of nonnumerical work, it was almost as fast as the 7094 and gave birth to a whole new industry.
+
+#### Development of Unix
+ - One of the computer scientists at Bell Labs who had worked on the MULTICS project, `Ken Thompson`, subsequently found a small `PDP-7` minicomputer that no one was using and set out to write a stripped-down, one-user version of MULTICS.
+ - This work later developed into the **UNIX** operating system, which became popular:
+   - In the academic world.
+   - With agencies.
+   - With many companies.
+ - Because he source code was **widely available**, various organizations developed their own (`incompatible`) versions.
+   -  **System V** from AT & T.
+   - **BSD (Berkley Software Distribution)** from the University of California at Berkley.
+   - These had minor variants as well.
+  - To make it possible to write programs that could run on any UNIX system:
+     - IEEE developed a standard for UNIX, called **POSIX**, that most versions of UNIX now support.
+      - POSIX defines a `minimal system-call interface` that conformant UNIX systems must support.
+      - In fact, some other operating systems now also support the POSIX interface.
+ - In 1987, the author released a small clone of UNIX, called **MINIX**, for educational purposes.
+   -  Since that time, the original version has evolved into MINIX 3, which is `highly modular` and focused on very `high reliability`.
+   - It has the ability to detect and replace faulty or even crashed modules (such as I/O device drivers) on the fly without a reboot and without disturbing running programs.
+ - The desire for a free production (as opposed to educational) version of MINIX led a Finnish student, Linus Torvalds, to write **Linux**. 
+    - The system was directly inspired by and developed on MINIX and originally supported various MINIX features (e.g., the file system).
+
+### 1.2.4 The Fourth Generation (1980-Present): Personal Computers
+ - With the development of **LSI (Large Scale Integration)** circuits:
+   - Chips containing thousands of transistors on a square centimeter of silicon  - the age of personal computers dawned. 
+  - In terms of `architecture`, **personal computers** (initially called **microcomputers**) were not all that different from **minicomputers** of the **PDP-11 class**, but in terms of price they certainly were different.
+  - Where the minicomputer made it possible for a department in a company or university to have its own computer, the `microprocessor chip` made it possible for a single individual to have his or her own personal computer.\
+ &nbsp;
+  - In `1974`, when `Intel` came out with the `8080`, the first general-purpose `8-bit CPU`, it wanted an operating system for the 8080, in part to be able to be to test it.
+  - Intel asked one of its consultants, Gary Kildall, to write one.
+  - Kildall and a friend first built a `controller` for the `newly released Shugart Associates 8-inch floppy disk` and hooked the floppy disk up to the 8080, thus producing the first microcomputer with a disk.
+  - Kildall then built a disk-based operating system called **CP/M (Control Program for Microcomputers)** for it.\
+&nbsp;
+ - Bill Gates bought **DOS (Disk Operating System)** from `Seattle Computer Products`.
+ - Gates then offered a `DOS/BASIC` package, which IBM accepted.
+ - The revised system was renamed **MS-DOS (Microsoft Disk Operating System** and quickly came to dominate the IBM PC market.\
+ &nbsp;
+ - By the time the successor to the IBM PC, the `IBM PC/AT`, came out in `1983` with the `Intel 80286` CPU, MS-DOS was firmly entrenched.
+ - MS-DOS was later widely used on the 80386 and 80486.
+ - Although the initial version of MS-DOS was fairly primitive, subsequent versions included more advanced features, including many taken from UNIX.
+
+##### GUI Development
+ - CP/M, MS-DOS, and other operating systems for early microcomputers were all based on **users typing in commands from the computer**.
+ - That eventually changed due to a research done by **Doug Engelbart** at **Standford Research Institute** in the 1960s.
+   - Engelbert invented the Graphical User Interface, complete with windows, icons, menus, and mouse.
+   - These ideas were adopted by researchers at Xerox PARC and incorporated into machines they built.
+ - The **Apple Macintosh** was a huge success, not only because it was much `cheaper` than the Lisa, but also because it was `user-friendly`.
+ - In 1999, Apple adopted a kernel derived from Carnegie Mellon University's Mach microkernel which was originally developed to replace the kernel of BSD UNIX.
+ - Thus, **MAC OS X** is a UNIX-based operating system, albeit with a very distinctive user interface.
+
+##### Windows Development
+ - Microsoft produced a GUI-based system called Windows, which originally ran on top of MS-DOS (it was more like a `shell` than a true operating system).
+ - For about 10 years, from 1985 to 1995, Windows was just a graphical environment on top of MS DOS).\
+&nbsp;
+ - However, starting in 1995 a freestanding version, **Windows 95**, was released that incorporated many operating system features into it, using the underlying MS-DOS system only for `booting` and `running old MS-DOS programs`.
+ - In 1998, a slightly modified version of this system, called **Windows 98** was released.
+ - Nevertheless, both Windows 95 and Windows 98 still contained a large amount of 16-bit Intel assembly language.
