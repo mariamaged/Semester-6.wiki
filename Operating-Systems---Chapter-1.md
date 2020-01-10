@@ -485,7 +485,7 @@ into the disk address where the file is located can be cached to avoid repeated 
 ##### ROM 
  - In addition to the main memory, many computers have a small amount of **nonvolatile** random-access memory.
    - Unlike RAM, nonvolatile memory `does not lose its contents` when the `power is switched off`.
- - **ROM (Read Only Memory)** is programmed at the factory and cannot be changed afterwards.
+ - **ROM (Read Only Memory)** is `programmed at the factory` and `cannot be changed afterwards`.
  - It is fast and expensive.
  - On some computers, the `bootstrap loader` used to start the computer is contained in ROM.
 ##### EEPROM
@@ -504,3 +504,27 @@ into the disk address where the file is located can be cached to avoid repeated 
 - The CMOS memory can also hold the **configuration parameters**, such as which disk to boot from.
 - CMOS is used because it draws `so little power` that the original factory installed battery often lasts for several years.
    - However, when it begins to fail, the computer can appear to have Alzheimer's disease, forgetting things that it has known for years, such as which disk to boot from.
+
+### 1.3.3 Disks
+ - Disk storage is two orders of magnitude:
+    - Cheaper than RAM per bit.
+    - Larger than RAM.
+ - Disk storage is three order of magnitude:
+    - Slower than RAM to randomly access data.
+    - The reason is that a disk is a `mechanical device`.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/OSraFmiX_4ujhnh-TTcR1m0PfAg0TpM-CGcdsAegFF1qFCsMLy0kKgvfJbBo0C1c2aK-E-PRpy8A)\
+&nbsp;
+ - A disk consists of one or more **metal platters** that `rotate` at **5400, 7200, 10800** RPM or more.
+ - A **mechanical arm** pivots over the platters from the corner, similar to the pickup arm on an old 33-RPM phonograph for playing vinyl records.
+ - Information is written onto the disk in a series of **concentric circles**.\
+ &nbsp;
+ - At any given **arm position**, each head can read an annular region called a **track**.
+ - Together, all the tracks for a given arm position form a **cylinder**.
+ - Each track is divided into some number of **sectors**, typically 512 bytes per sector.
+ - On modern disks, the outer cylinders contain more sectors than the inner ones.\
+ &nbsp;
+ - Moving the arm from one cylinder to the next takes about `1 msec`.
+ - Moving it to a random cylinder typically takes `5` to `10 msec`. 
+ - Once the arm is on the correct track, the drive must wait for the needed sector to rotate under the head, an additional delay of `5` to `10 msec`, depending on the drive's RPM.
+ - Once the sector is under the head, reading or writing occurs at a rate of `50MB/sec` on `low-end disks` to `160 MB/sec` on `faster ones`.
