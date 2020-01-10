@@ -461,8 +461,46 @@ into the disk address where the file is located can be cached to avoid repeated 
  - In this case, the item to remove is the same one as the new data goes into, but in other systems it may not be.
  - Finally, when a cache line is rewritten to main memory (if it has been modified since it was cached), the place in memory to write it to is uniquely determined by the address in question.\
 &nbsp;
-> Caching are such a good idea that modern CPUs have two of them.
-##### First Level of Cache (L1)
- - The first level or **L1 cache** is always inside the CPU and usually feeds decoded instructions into the CPU's execution engine.
- - Most chips have a second **L1 cache** for very heavily used data words.
- - The **L1 caches** are typically **16 KBs** each.
+> Caching are such a good idea that modern CPUs have two levels of them.
+##### First Level of Cache (L1) vs Second Level of Cache
+| Cache Level  | Size  | Place  | Usage  |  Access time |
+|---|---|---|---|---|
+| L1 cache (1)  | 16 KB   |  Always inside the CPU | Feeds decoded instructions into the CPU's execution engine.   | Done without any delay.  |
+| L1 cache (2)  | 16 KB  | Always inside the CPU  | Heavily used data words.  | Done without any delay.  |
+| L2 cache   | several MB  |  - |  Recently used data words. | Delay of one or two clock cycles.  |
+
+ - On multicore chips, the designers have to decide where to place the caches.
+ - **Intel strategy:** a single L2 cache is shared by all the cores.
+ - **AMD strategy:** each core has it own L2 cache.
+ - Each strategy has its own `pros` and `cons`.
+ - For example, the Intel shared L2 cache requires a more complicated `cache controller` but the AMD way makes keeping the L2 caches consistent more difficult.
+
+#### Third Layer
+ - Main memory is the workhouse of the memory system.
+ - Main memory is usually called **RAM (Random Access Mmeory)**.
+ - Old timers call it **core memory**, because computers in the `1950s` and `1960` used `tiny magnetizable ferrite cores for main memory`. They have been gone for decades but the name persists.\
+&nbsp;
+ - Currently, memories are hundreds of megabytes to several gigabytes and growing rapidly.
+ - All CPU requests that can not be satisfied out of the cache go to main memory.
+##### ROM 
+ - In addition to the main memory, many computers have a small amount of **nonvolatile** random-access memory.
+   - Unlike RAM, nonvolatile memory `does not lose its contents` when the `power is switched off`.
+ - **ROM (Read Only Memory)** is programmed at the factory and cannot be changed afterwards.
+ - It is fast and expensive.
+ - On some computers, the `bootstrap loader` used to start the computer is contained in ROM.
+##### EEPROM
+- **EEPROM (Electrically Erasable PROM)** and **flash memory** are also nonvolatile, but in contrast to ROM can be erased and written.
+- However, writing them takes orders of magnitude more time than writing RAM, so they are used in the same way ROM is, with additional feature that it is now possible to correct bugs in programs they hold by rewriting them in the field.
+- Flash memory is also used commonly used as the `storage medium` in `portable electronic devices`.
+  - It serves as **film** in `digital cameras`.
+  - And as the **disk** in `portable music players`.
+ - Flash memory is intermediate in speed between RAM and disk.
+ - Also, unlike disk memory, if it is erased too many times, it wears out.
+
+##### CMOS
+- Yet another kind of memory is **CMOS (Complementary Metal Oxide Semiconductor)**  , which is **volatile**.
+- Many computers use CMOS memory to hold the `current time and date`.
+- The CMOS and the `clock circuit` that `increments the time` in it are `powered` by a `small battery`, so the time is correctly updated, even when the computer is unplugged.
+- The CMOS memory can also hold the **configuration parameters**, such as which disk to boot from.
+- CMOS is used because it draws `so little power` that the original factory installed battery often lasts for several years.
+   - However, when it begins to fail, the computer can appear to have Alzheimer's disease, forgetting things that it has known for years, such as which disk to boot from.
