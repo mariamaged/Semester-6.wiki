@@ -279,7 +279,135 @@
    - A third line for the embedded world appeared a bit later.
  - All these version of Windows forked off their variations in the form of **service packs**.\
 &nbsp;
+##### Windows Vista
+ - In `January 2007`, Microsoft finally released the successor to Windows XP, called **VISTA**.
+    - It came with:
+      - A new graphical interface.
+      - Improved security.
+      - Many new or upgraded user programs.
+    - It received criticism and a bad press, mostly due to:
+      - The high system requirements.
+      - Restrictive licensing terms.
+      - Support for **Digital Rights Management**.\
+&nbsp;
+##### Windows 7
+ - With the arrival of Windows 7, a new and much `less resource hungry` version of the operating system, many people decided to skip Vista altogether.
+ - It was relatively small and quite stable.
+ - In `less than three weeks`, Windows 7 had obtained more market share than Vista in `seven months`.
+##### Windows 8
+ - In `2012`, Microsoft launched its successor, Windows 8, an operating system with a completely `new look and feel`, geared for `touch screens`.
+ - So far, however, the market penetration is slow compared to Windows 7.\
+&nbsp;
+##### UNIX
   - UNIX is strongest on network and enterprise servers but is also present on desktop computers, notebooks, tablets, and smartphones.
   - On x86-based computers, Linux is becoming a popular alternative to Windows for students and increasingly many corporate workers.
     - We will use **x86** to refer to all `modern processors` based on the family of instruction set architectures that started with the 8086 in the 1970s.
     - There are many such processors, manufactured by companies like `AMD` and `Intel`, and under the hood they often differ considerably: processors may be `32 bits` or `64 bits` with few or many cores and pipelines that may be deep or shallow, and so on.
+
+## 1.3 COMPUTER HARDWARE REVIEW
+> An operating system is intimately tied to the `hardware` of the computer.</br>
+> It extends the computer `instruction set` and `manages it resources`.
+
+![enter image description here](https://lh3.googleusercontent.com/fDT2_E6-t3Wmhh1iL5ZMXw-KANpYIlSEMUBRHATGC6uCvETOjCx6e9ajSnGPnl8HZ60T5qA1rdMS)
+ - The `CPU`, `memory`, `I/O devices` are all connected by a **system bus** and communicate with each another over it.
+ - Modern personal computers have a more complicated structure, involving **`multiple buses`**.
+
+### 1.3.1 Processors
+> The "brain" of the computer is the CPU.
+
+ - It fetches instructions from memory and executes them.
+ - The basic cycle of the CPU is to:
+    - Fetch the first instruction from memory.
+    -  Decode it to determine its type and operands.
+    - Execute it.
+    - Fetch, decode, and execute subsequent instructions.
+ - In this way, programs are carried out.\
+  &nbsp;
+- Each CPU has a specific set of instruction that it can execute.
+- Thus an `x86` processor cannot execute `ARM` programs and an `ARM` processor cannot execute `x86` programs.\
+&nbsp;
+ - Because accessing memory to get an `instruction` or `data word` takes much longer than executing an instruction, all CPUs contain some registers inside to hold `key variables` and `temporary results`. 
+ - Thus the instruction set generally contains instructions to:
+   - Load a word from memory into a register.
+   - Store a word from a register into memory.\
+&nbsp;
+ - In addition to the general registers used to hold variables and temporary results, most computers have `several special registers` that are `visible to the programmer`.
+   1. One of these is the **program counter**, which contains the `memory address` of the next instruction to be fetched.
+      - After that instruction has been fetched, the program counter is updated to point to to its successor.
+   2. Another register is the **stack pointer**, which points to the top of the current stack in memory.
+      - The stack contains one frame for each procedure that has been entered but not existed.
+      - A procedure's stack frame holds those `(1) input parameters`, `(2) local variables`, and `(3) temporary variables that are not kept in registers`.
+     3. Yet another register is the **PSW (Program Status Word)**.
+        - This register contains the condition code bits, which are set by `comparison instructions`, the `CPU priority`, the `mode` (user or kernel), and `various other control bits`.
+        - The PSW plays an important role in **system calls** and **I/O**.
+
+#### Performance and Different Design
+ - To improve performance, CPU designers have long abandoned the simple model of fetching, decoding, and executing one instruction `at a time`.
+ - Many modern CPUs have facilities for executing more than one instruction at the same time.
+ - For example, a CPU may might have separate fetch, decode, and execute units, so that while executing instruction **n**, it could also be decoding instruction **n+1** and fetching instruction **n+2**.
+ - Such an organization is called a **pipeline**.
+ - In most pipeline designs, once an instruction has been fetched into the pipeline, it `must be executed`, even if the `preceding instruction` was a `conditional branch` that was taken.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/klN-9Hf9N84itax_itnHG7BzSpBkmV-vji7Rkp5z_KPaoD-hOW2CrbOnwqOG8l6DT5L8gOpOyJWl)\
+&nbsp;
+ - Even more advanced than a pipeline design is a **superscalar** CPU.
+ - In this design, multiple execution units are present, for example,
+    - One for `integer arithmetic`.
+    - One for `floating-point arithmetic`.
+    - One for `Boolean operations`.
+ - Two or more instructions are fetched at once, decoded, and dumped into a holding buffer until they can be executed.
+ - As soon as an execution unit becomes available, it looks in the **holding buffer** to see if there is an instruction that it can handle, and if so, it removes the instruction from the buffer and executes it.
+ - An application of this design is that program instructions are often executed `out of order`.
+ - For the most part, it is up to the hardware to make sure that the result produced is the same one a **sequential** implementation would have produced.
+
+#### Modes
+> Most CPUs, except very simple ones used in embedded systems, have two modes, kernel and user mode.</br>
+> Usually, a bit in PSW controls the mode.
+ - Kernel mode -->
+    - The CPU can execute every instruction in its instruction set.
+    - Use every feature of its hardware.
+ - User mode -->
+   - Permits only a subset of  the instructions to be executed.
+   - Permits only a subset of the features to be accessed.
+   - Generally, all instructions involving I/O and memory protection are disallowed.
+   - Setting the PSW mode bit to enter kernel mode is also forbidden, of course.
+ - To obtain services from the operating system, a user program must make a **system call**, which traps into the kernal and invokes the operating system.
+ - The **TRAP** instruction switches from user mode to kernel mode and starts the operating system.
+ - When the work has been completed, control is returned to the user program at the instruction following the system call.\
+&nbsp;
+ - It is worth noting that computers have traps other than the instruction for executing a system call.
+ - Most of the traps are caused by the `hardware` to `warn` of an `exceptional situation` such as an `attempt to divide by 0` or a `floating point underflow`.
+ - In all cases, the operating system gets control and must decide what to do.
+    - Sometimes the program must be `terminated` with an `error`.
+    - Other times the error can be `ignored` (an `underflowed number` can be set to `0`).
+
+#### Multithreaded and Multicore chips
+ - Moore's law states that the number of transistors on a chip **doubles** every **18 months**.
+ - This is an observation by `Intel cofounder Gordan Moore` of how fast process engineers at the semiconductor companies are able to shrink their transistors.
+ - Moore's law has held for over **three decades** now and is expected to hold for **at least one more**.
+ - After that, the number of atoms per transistor will become too small and quantum mechanics will start to play a big role, preventing a further shrinkage of transistor sizes.\
+&nbsp;
+> The abundance of transistors is leading to a problem: what to do with all of them?
+ - We saw one approach above: superscalar architectures, with multiple functional units.\
+ &nbsp;
+ - The next obvious step is to replicate not only the functional units, but also some of the `control units`.
+   - The Intel Pentium 4 introduced this property, called **multithreading** or **hyperthreading**, to the **x86 processor**, and several other CPU chips also have it- including:
+     - The SPARC.
+     - The Power5.
+     - The Intel Xeon.
+     - The Intel Core family.\
+ &nbsp;
+  - Beyond multithreading, many CPU chips now have four, eight, or more complete processors or **cores** on them.
+  - Some CPU chips already, like **Intel Xeon Phi** and the **Tilera TilePro** already sport more than 60 cores on a single chip.
+  - Making use of such a multicore chip will definitely require a `microprocessor operating system`.\
+&nbsp;
+ - Incidentally, in terms of sheer numbers, nothing beats a modern **GPU (Graphics Processing Unit)**.
+ - A GPU is a CPU chip with, literally, thousands of tiny cores.
+ - **Advantages:**
+   - They are very good for many `small computations` done in `parallel`, like rendering polygons in graphics applications.
+   - While GPUs can be useful for operating systems (encryption or processing of network traffic), it is not likely that much of the operating system itself will run on the the GPUs.
+ - **Disadvantages:**
+   - They are not so good at `serial tasks`.
+   - They are also hard to program.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/O9r8R5PrH2PKpuIiwtlUD4AIrrpqrZl2Qtc08hIL1xz-DzZcgou3PvnsKlxogWbjKZpm7x3k4-2t)
