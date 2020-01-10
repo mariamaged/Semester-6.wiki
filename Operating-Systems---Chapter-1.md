@@ -528,3 +528,33 @@ into the disk address where the file is located can be cached to avoid repeated 
  - Moving it to a random cylinder typically takes `5` to `10 msec`. 
  - Once the arm is on the correct track, the drive must wait for the needed sector to rotate under the head, an additional delay of `5` to `10 msec`, depending on the drive's RPM.
  - Once the sector is under the head, reading or writing occurs at a rate of `50MB/sec` on `low-end disks` to `160 MB/sec` on `faster ones`.
+
+### 1.3.4 I/O Devices
+> The CPU and memory are not the only resources that the operating system must manage.
+##### Controllers
+ - The **controller** is a `chip` or `set of chips` that physically controls the device.
+ - It accepts `commands` from the operating system and carries them out.
+   - For example, to read data from the device.\
+&nbsp;
+ - For example, a disk controller might accept a command to read sector 11,206 from disk 2.
+   - The controller has to convert this linear sector number to a cylinder, sector, and head.
+   - This conversion may be complicated by the fact that outer cylinders have more sectors than inner ones and that some bad sectors have been remapped into other ones.
+   - Then the cylinder has to determine which cylinder the disk arm is on and give it a command to move in or out the requisite number of cylinders.
+   - It has to wait until the proper sector has rotated under the head and then start reading and `storing the bits as they come off`, removing the `preamble` and computing the `checksum`.
+   - Finally, it has to assemble the incoming bits into words and store them in memory.
+   - To do all this work, controllers often contain small embedded computers that are programmed to do their work.
+
+##### Devices
+ - Devices have fairly simple interfaces, both because they `cannot do much` and to `make them standard`.
+ - The latter is needed so that any SATA disk controller can handle any SATA disk, for example.\
+&nbsp;
+ - **SATA** stands for **Serial ATA** and **ATA** in turn stands for **AT Attachment**.
+ - **AT** refers to IBM's second generation "Personal Computer Advanced Technology" built around the then-extremely-potent 6-MHz 80286 processor that the computer introduced in 1986.\
+&nbsp;
+ - Because each type of controller is different, different software is needed to control each one.
+ - **Device Driver:** the software that talks to a controller, giving it commands and accepting responses.
+ - Each controller manufacturer has to supply a driver for each operating system it supports.
+ - To be used, the driver has to be put into the operating system so it can run in kernel mode.
+ - Drivers can actually run outside the kernel, and operating systems like **Windows** and **Linux** nowadays do offer support for doing so.
+ - Only very few current systems, such as MINIX 3, run all drivers in user space.
+ - Drivers in user space must be allowed to access the device in a controlled way, which is not straightforward.
