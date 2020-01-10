@@ -619,3 +619,33 @@ into the disk address where the file is located can be cached to avoid repeated 
    - For this reason, the CPU has a way to **disable interrupts** and then **reenable them later**.
    - While interrupts are disabled, any devices that finish continue to assert their interrupt signals, but the CPU is not interrupted until interrupts are enabled again.
    - If multiple devices finish while interrupts are disabled, the interrupt controller decides which one to let through first, usually based on **static priorities** assigned to each device.
+
+### 1.3.6 Buses
+![enter image description here](https://lh3.googleusercontent.com/bP1ZkuXJuscWna4tKwENOJsa3SDngIMWNoXnh9UuT9nWgfKu699rfiuResNBTJxUYD3E7ARpwb4P)\
+&nbsp;
+ - The organization of Fig. 1-6 was used on `minicomputers` for `years` and for the `original IBM PC`.
+ - However, additional buses were added for:
+    - **Faster I/O devices.**
+    - **CPU-TO-MEMORY traffic.**
+ - As a consequence of this evolution, a large x86 system currently looks something like the above figure.\
+&nbsp;
+> The main bus is the **PCIe (Peripheral Component Interconnect Express) bus**.
+- The PCIe was invented by `Intel` as a successor --> to the older **PCI** bus, which was in turn was a replacement --> for the original **ISA (Industry Standard Architecture)** bus.
+- Capable of transferring tens of gigabits per second, PCIe is much faster than its predecessors. It is also different in nature.
+
+##### Architectures
+- **Shared bus architecture:** 
+  - Means that multiple devices use the `same wires` to transfer data
+  - Thus, when multiple devices have data to send, you need an arbiter to determine who can use the bus. 
+ - **Point to point connections:**
+   - PCIe makes use of dedicated point to point connections.
+ - **Parallel bus architecture:**  
+    - Used in tradition PCI.
+    - Means that you send each word of data over multiple wires.
+    - For instance, in regular PCI buses, a single 32-bit number is sent over 32 parallel wires.
+ - **Serial bus architecture:**
+    - Used in regular PCIe buses.
+    - Sends all bits in a message through a single connection, known as **lane**, much like a network packet.
+    - This much simpler, because you do not have to ensure that all 32 bits arrive at the destination at exactly the same time.
+    - Parallelism is still used, because you can have multiple lanes in parallel.
+    - For example, we may use 32 lanes to carry 32 messages in parallel.
