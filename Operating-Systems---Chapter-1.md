@@ -411,3 +411,58 @@
    - They are also hard to program.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/O9r8R5PrH2PKpuIiwtlUD4AIrrpqrZl2Qtc08hIL1xz-DzZcgou3PvnsKlxogWbjKZpm7x3k4-2t)
+
+### 1.3.2 Memory
+ - Ideally, a memory should be `extremely fast` (faster than executing an instruction so that the CPU is not held up by the memory), `abundantly large`, and `dirt cheap`.
+ - No current technology satisfies all of these goals, so a different approach is taken.
+   - The memory system is constructed as a **hierarchy of layers**.
+   - The top layers have higher speed, smaller capacity, and greater cost per bit then the lower ones, often by factors of a billion or more.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/wo_i3wx1e1kYwI3DCzm1JKhULo9f1Zkb--IB4yolBt1iBwPPhR55vlmwE2iMwIjKLWsePt9h8lsZ)
+
+#### Top Layer
+   - The top layer consists of registers internal to the CPU.
+   - They are made of the same material as the CPU and are thus just as fast as the CPU.
+   - Consequently, there is not delay in accessing them.\
+&nbsp;
+   - The storage capacity available to them is typically 32x32 bits on a 32-bit CPU and 64x64 bits on a 64 bits CPU. 
+   - Less than 1 KB in both cases.
+   - Programs must manage the registers (i.e., decide what to keep in them) themselves, in software.
+#### Second Layer
+> Next comes the cache memory, which is mostly controlled by the hardware.
+ - Main Memory is divided into **cache lines**, typically `64 bytes`, with address 0 to 63 in cache line 0, 64 to 127 in cache line 1, and so on.
+ - The most heavily used cache line are kept in a `high-speed cache` located **inside or very close to the CPU**.\
+&nbsp;
+ - When the program needs to read a memory word, the cache hardware checks to see if the line needed is in the cache.
+ - If it is, called a **cache hit**, the request is satisfied from the cache and no memory request is sent over the bus to the main memory.
+ - Cache hits normally take about two clock cycles.
+ - Cache misses have to got to memory, with substantial time penalty.
+##### Other Cache Uses
+ - Most operating systems keep (pieces of) heavily used files in main memory to avoid having to fetch them from the disk repeatedly.
+ - Similarly, the results of converting long path names like\
+/home/ast/projects/minix3/src/kernel/clock.c\
+into the disk address where the file is located can be cached to avoid repeated lookups.
+ - Finally, when the address of a Web page (URL) is converted to a network address (IP address), the result can be cached for future use.\
+&nbsp;
+ - In any caching system, several question come up fairly soon, including:
+    1. When to put a new item into the cache.
+    2. Which cache line to put the new item in.
+    3. Which item to remove from the cache when a slot is needed.
+    4. Where to put a newly evicted item in the larger memory.\
+&nbsp;
+> Not every question is relevant to every caching situation.
+ - For caching lines of main memory in the CPU cache, a new item will generally be entered on every **cache miss**.
+ - The cache line to use is generally computed by using some of the `high-order bits` of the `memory address referenced`.
+   - With 4096 cache lines (0 to 4095).
+   - And 64 bytes (0 to 63).
+   - And 32-bit address.
+   -  Bits 0 to 5 might be used to specify the byte within the cache line.
+   - Bits 6 to 17 might be used to specify the cache line.
+ - In this case, the item to remove is the same one as the new data goes into, but in other systems it may not be.
+ - Finally, when a cache line is rewritten to main memory (if it has been modified since it was cached), the place in memory to write it to is uniquely determined by the address in question.\
+&nbsp;
+> Caching are such a good idea that modern CPUs have two of them.
+##### First Level of Cache (L1)
+ - The first level or **L1 cache** is always inside the CPU and usually feeds decoded instructions into the CPU's execution engine.
+ - Most chips have a second **L1 cache** for very heavily used data words.
+ - The **L1 caches** are typically **16 KBs** each.
