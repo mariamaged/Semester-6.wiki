@@ -690,7 +690,7 @@ into the disk address where the file is located can be cached to avoid repeated 
  - They can run up to `640 MB/sec`.
 ##### Plug and Play
  - To work in an environment such as that of Fig. 1-12, the operating system has to know which peripheral devices are connected to the computer and **configure them**.
- - This requirement led Intel and Microsoft to design a PC system called **plug and play**, based on a similar concept first implemented in the Apple Macintosh.
+ - This requirement led `Intel` and `Microsoft` to design a `PC system` called **plug and play**, based on a similar concept first implemented in the `Apple Macintosh`.
  - Before Plug and Play, each I/O card had:
     - A fixed interrupt request level.
     - A fixed address for its registers.
@@ -698,6 +698,41 @@ into the disk address where the file is located can be cached to avoid repeated 
      - The floppy disk controller was `interrupt 6` and used I/O addresses `0x3F0 to 0x3F7`.
      - The printer was `interrupt 7` and used I/O addresses `0x378 to 0x37A`.
      - The trouble came in when the user bought a sound card and a modem card and both happened to use, say, interrupt 4. They would conflict and would not work together.
- - What plug and play does is have the system `automatically collect information` about the I/O devices, centrally assign interrupt levels and I/O addresses, and then tell each card what its numbers are.
+ - What plug and play does is have the system:
+   -  `Automatically collect information` about the I/O devices.
+   - Centrally assign interrupt levels and I/O addresses.
+   - Then tell each card what its numbers are.
  - This work is closely related to booting the computer.
  - It is not completely trivial.  
+
+### 1.3.6 Booting the Computer
+ - Every PC contains a **parentboard** formerly called **motherboard**.
+ - On the parentboard is a `program` called the **system BIOS (Basic Input Output System)**.
+ - The BIOS contains low-level I/O software, including:
+    - Procedures to read the keyboard.
+    - Procedure to write to the screen.
+    - Procedures to do disk I/O.
+ - Nowadays, the system BIOS is held in flash RAM, which is nonvolatile but which can be updated by the operating system when bugs are found.\
+&nbsp;
+ - When the computer is booted,
+   1. The BIOS is started.\
+&nbsp;
+   3. It first checks to see how much RAM is installed.
+   4. Whether the keyboard and other basic devices are installed and responding correctly.
+   5. It starts out by scanning the PCIe and PCI buses to detect all the devices attached to them.
+   6. If the devices present are different from when the system was last booted, the new devices are configured.\
+&nbsp;
+   7. The BIOS then determines the boot device by trying a list of devices stored in the CMOS memory.
+   8. The user can change this list by entering a `BIOS configuration program` just after booting.
+   9. Typically, an attempt is made to boot from a CD-ROM drive (or sometimes USB) drive.
+   10. If that fails, the system boots from the hard disk.
+   11. The first sector from the boot device is read into memory and executed.\
+&nbsp;
+   13.  This sector contains a program that normally examines the `partition table` at the end of the `boot sector` to determine which `partition is active`.
+   14. Then a secondary boot loader is read in from that partition.
+   15. This loader reads in the operating system from the active partition and starts it.
+   16. The operating system then queries the BIOS to get the configuration information.
+   17. For each device, it checks to see if it has the device driver.
+   18. If not, it asks the user a CD-ROM containing the driver(supplied by the device manufacturer) or to download it from the internet.
+   19. Once it has all the device drivers, the operating system loads them into the kernel.
+   20. Then it `initializes all its tables`, creates whatever `background processes` are needed, and starts up a `login program or GUI`.
