@@ -736,3 +736,29 @@ into the disk address where the file is located can be cached to avoid repeated 
    18. If not, it asks the user a CD-ROM containing the driver(supplied by the device manufacturer) or to download it from the internet.
    19. Once it has all the device drivers, the operating system loads them into the kernel.
    20. Then it `initializes all its tables`, creates whatever `background processes` are needed, and starts up a `login program or GUI`.
+
+## 1.4 THE OPERATING SYSTEM ZOO
+### 1.4.1 Mainframe Operating System
+ - Mainframes are making something of a comeback :
+   - As high-end Web servers.
+   - As servers for large-scale electronic commerce sites.
+   - As servers for business-to-business transactions.
+ - Operating systems for mainframes are heavily oriented toward **processing many jobs at once**, most of which need **prodigious amount of I/O**.
+ - They typically offer three kinds of services:
+   - Batch.
+   - Transaction processing.
+   - Timesharing.\
+&nbsp;
+ - **A batch system:** is one that processes routine jobs without any interactive user present.
+   - Claims processing in an insurance company.
+   - Sales reporting for a chain of stores.
+   - Are typically done in batch mode. 
+ - **Transaction processing systems:** handle large number of small requests.
+   - Check processing at a bank.
+   - Airline reservations.
+   - Each unit of work is small, but the system must handle hundreds or thousands per second.
+ - **Timesharing systems:** allow multiple users to run jobs on the computer at once.
+    - Such as querying a large database.\
+ &nbsp;
+  - An example of mainframe operating system is **OS/390**, a descendant of **0S/360**.
+  - However, mainframe operating systems are gradually being replaced by **UNIX variants** such **UNIX**.
