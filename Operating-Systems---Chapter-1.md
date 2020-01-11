@@ -760,5 +760,99 @@ into the disk address where the file is located can be cached to avoid repeated 
  - **Timesharing systems:** allow multiple users to run jobs on the computer at once.
     - Such as querying a large database.\
  &nbsp;
-  - An example of mainframe operating system is **OS/390**, a descendant of **0S/360**.
-  - However, mainframe operating systems are gradually being replaced by **UNIX variants** such **UNIX**.
+  - An example of mainframe operating system is **OS/390**, a descendant of **OS/360**.
+  - However, mainframe operating systems are gradually being replaced by **UNIX variants** such **LINUX**.\
+&nbsp;
+### 1.4.2 Server Operating Systems
+ - Servers are either very large personal computers, workstations, or even mainframes.
+ - They serve multiple users at once **over a network** and allow the users to share hardware and software resources.
+ - Servers can provide `print service`, `file service`, or `Web service`.\
+&nbsp;
+ - Internet providers run many server machines to support their customers.
+ - Websites use servers to store the Web pages and handle the incoming requests.\
+&nbsp;
+ - Typical server operating systems are **Solaris**, **FreeBSD**, **LINUX**, and **Windows Server 201x**.
+
+### 1.4.3 Multiprocessor Operating Systems
+- An increasingly common way to get major-league computing power is to connect multiple CPUs into a single system.
+- Depending on precisely `how they are connected` and `what is shared`, those systems are called **parallel computers**, **multicomputers**, or **multiprocessors**.\
+&nbsp;
+- They need special operating systems, with special features for **`communication`**, **`connectivity`**, and **`consistency`**.\
+&nbsp;
+> With the recent advent of multicore chips for personal computers, even conventional desktop and notebook operating systems are starting to deal with at least small-scale multiprocessors and the number of cores is likely to grow over time.
+
+ - Many popular operating systems, including **Windows** and **LINUX**, run on multiprocesors.
+
+### 1.4.4 Personal Computer Operating System
+ - Modern ones all support `multiprogramming`, often with dozens of programs started up at boot time.
+ - Their job is to provide `good support` to a `single user`.
+ - They are widely used for `word processing`, `spreadsheets`, `games`, and `Internet access`.
+ - Common examples are **LINUX**, **FreeBSD**, **Windows 7**, **Windows 8**, and Apple's **OS X**.
+
+### 1.4.5 Handheld Computer Operating Systems
+- A handheld computer, originally known as **PDA (Personal Digital Assistant)**, is a small computer that can be held in your hand during operation. 
+- Smartphones and tablets are the best-known examples.
+- This market is currently dominated by **Google's Android** and **Apple's iOS**, but they have many competitors.
+- Most of these devices boast multicore CPUs, GPS, cameras and other sensors, copious amounts of memory, and sophisticated operating systems.
+
+### 1.4.6 Embedded Operating Systems
+ - Embedded systems run on the computers that `control devices` that are `not generally thought of as computers` and which `do not accept user-installed software`.
+ - Typical examples are:
+   - Microwave ovens.
+   - TV sets.
+   - Cars.
+   - DVD recorders.
+   - Traditional phones.
+   - MP3 players.
+ - The main property which distinguishes embedded systems from handhelds is the certainty that **no untrusted software** will ever run on it.
+ - You cannot download new applications to your microwave oven - all the software is in **ROM**. 
+ - This means that there is **no need for protection between applications**, leading to design simplification.
+ - Systems such as **Embedded LINUX**, **QNX**, **VxWorks** are popular in this domain.
+
+### 1.4.7 Sensor-Node Operating Systems
+ - Networks of tiny sensors nodes are being deployed for numerous purposes.
+ - These nodes are tiny computers that communicate with each other and with a `base station` using a `wireless connection`.\
+&nbsp;
+ - Sensor networks are used to:
+   - Protect the perimeters of buildings.
+   - Detect fires in forest.
+   - Measure temperature and precipitation for weather forecasting.\
+ &nbsp;
+ - The sensors are small `battery-powered computers` with `built-in radios`.
+ - They have `limited power` and must work for long periods of time `unattended outdoors`, frequently in environmentally harsh environments.
+ - The network must be robust enough to tolerate failures of individual nodes, which happen with ever-increasing frequency as the batteries begin to run down.\
+&nbsp;
+ - The operating system is usually one that is event-driven, responding to external events or making measurements periodically based on an internal clock.
+ - The operating system has to be small and simple because the nodes have little RAM and battery lifetime is a major issue.
+ - **TinyOS** is a well-known operating system for a sensor node.
+
+### 1.4.8 Real-Time Operating Systems
+ - These systems are characterized by having **time** as a **key parameter**.
+ - In industrial process-control systems, real-time computers have to collect `data` about the `production process` and use it to `control machines` in the `factory`.
+ - Often, there are hard deadlines that must be met.
+   - For example, if a car is moving down an assembly line, certain actions must be take place at certain instants of time.
+   - If, for example, a welding robots welds too early or too late, the car will be ruined.
+ - **Hard real-time system:** if the action absolutely *must* occur at a certain moment (or within a certain range).
+   - Many of these are found in `industrial process control`, `avionics`, (and similar application areas).
+ - **Soft real-time system:** is one where missing an occasional deadline, while not desirable, is acceptable and does not cause any permanent damage.
+    - `Digital audio` or `multimedia systems`. `Smartphones` as well.\
+  &nbsp;
+- The categories of handhelds, embedded systems, and real-time systems overlap considerably. Nearly all of them leave some soft real-time aspects.
+- The embedded and real-time systems run only software put in by the system designers; users cannot add their own software, which makes protection easier.
+- The handhelds and embedded systems are intended for **customers**, where real-time systems are made for **industrial** usage. 
+
+### 1.4.9 Smart Card Operating Systems
+ - The smallest operating systems run on `smart cards`, which are `credit-card-sized devices` containing a `CPU chip`.
+ - They have very severe `processing power` and `memory constraints`.
+ - Some are powered by `contacts` in the `reader` in which they are `inserted`.
+ - Contactless smart cards are `inductively powered`, which greatly limits what they can do.\
+&nbsp;
+ - Some of them can handle only a single function, such as **electronic payments**, but others can handle multiple functions.\
+&nbsp;
+ - Some smart cards are Java oriented.
+ - This means that the ROM on the smart card holds an interpreter for the Java Virtual Machine (JVM).
+ - Java Applets (small Java programs) are downloaded to the card and are interpreted by the JVM interpreter.\
+ &nbsp;
+ - Some of these cards can handle multiple Java applets at the same time, leading to `multiprogramming` and the need to schedule them.
+ - Resource management and protection also become an issue when two or more applets are present at the same time.
+ - These issues must be handled by the (usually extremely primitive) operating system present on the card.
