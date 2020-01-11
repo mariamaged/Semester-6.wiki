@@ -630,7 +630,7 @@ into the disk address where the file is located can be cached to avoid repeated 
  - As a consequence of this evolution, a large x86 system currently looks something like the above figure.\
 &nbsp;
 > The main bus is the **PCIe (Peripheral Component Interconnect Express) bus**.
-- The PCIe was invented by `Intel` as a successor --> to the older **PCI** bus, which was in turn was a replacement --> for the original **ISA (Industry Standard Architecture)** bus.
+- The PCIe was `invented` by `Intel` as a `successor` --> to the older **PCI** bus, which was in turn was a replacement --> for the original **ISA (Industry Standard Architecture)** bus.
 - Capable of transferring tens of gigabits per second, PCIe is much faster than its predecessors. It is also different in nature.
 
 ##### Architectures
@@ -648,4 +648,56 @@ into the disk address where the file is located can be cached to avoid repeated 
     - Sends all bits in a message through a single connection, known as **lane**, much like a network packet.
     - This much simpler, because you do not have to ensure that all 32 bits arrive at the destination at exactly the same time.
     - Parallelism is still used, because you can have multiple lanes in parallel.
-    - For example, we may use 32 lanes to carry 32 messages in parallel.
+    - For example, we may use 32 lanes to carry 32 messages in parallel.\
+ &nbsp;
+ ##### Upgrades to PCIe
+  - As the speed of `peripheral devices` like `network cards` and `graphics adapters` increases rapidly, the PCIe standard is upgraded every `3-5 years`.
+    - For instance, `16 lanes` of `PCIe 2.0` offer `64 gigabits per second`.
+    - Upgrading to `PCIe 3.0` will give twice that speed.
+    - Upgrading to `PCIe 4.0` will double that again.
+
+##### Legacy Devices and PCI Standard
+ - Meanwhile, we still have many legacy devices for the old PCI standard.
+ - As we see in Figure 1-12, these devices are hooked up to a **separate hub processor**.
+ - In the future, when we consider PCI no longer merely *old*, but *ancient*, it is possible that all PCI devices will attach to **yet another hub** that in turn connects them to the main hub, creating a **tree of buses**.
+
+##### Configuration
+ - In the configuration, 
+   - The CPU talks to memory over a fast **DDR3** bus.
+   - The CPU talks to an external graphics device over **PCIe** bus.
+   - The CPU talks to all other devices via a hub over a **DMI (Direct Media Interface)** bus.
+   - The hub talks to USB devices using the **Universal Serial Bus**.
+   - The hub interacts with hard disks and DVDs using the **SATA Bus**.
+   - The hub uses **PCIe** to transfer Ethernet frames.
+   - The dedicated caches and shared cache each introduces another bus.\
+ &nbsp;
+##### Universal Serial Bus
+ - The **USB** was invented to attach all the **slow I/O devices**, such as the **keyboard** and **mouse**, to the computer.
+> A modern **USB 3.0** hums along 5 Gbps which is not considered slow compared with the 8 Mbps ISA bus which was the main bus in the first IBM PCs.
+ - A USB uses a **small connector** with **4 to 11 wires (depending on the version)**, some of which supply `electrical power to the USB devices` or `connect to the ground`.
+ - USB is a `centralized bus` in which a `root device` polls all the I/O devices every `1 msec` to see if they have any traffic.
+ - Any USB device can be connected to a computer and it will function immediately, `without requiring reboot`, something that pre-USB devices required, much to the consternation of a generation of frustrated users.
+
+|USB Version|Speed  |
+|--|--|
+| USB 1.0 | 12 Mbps |
+| USB 2.0 | 480 Mbps |
+| USB 3.0 |no less than 5 Gbps  |
+
+##### Small Computer System Interface
+ - The **SCSI (Small Computer System Interface)** bus is a `high-performance bus` intended for `fast disks`, `scanners`, and other devices needing `considerate bandwidth`.
+ - Nowadays, we find them mostly in `servers` and `workstations`.
+ - They can run up to `640 MB/sec`.
+##### Plug and Play
+ - To work in an environment such as that of Fig. 1-12, the operating system has to know which peripheral devices are connected to the computer and **configure them**.
+ - This requirement led Intel and Microsoft to design a PC system called **plug and play**, based on a similar concept first implemented in the Apple Macintosh.
+ - Before Plug and Play, each I/O card had:
+    - A fixed interrupt request level.
+    - A fixed address for its registers.
+     - For example, the keyboard was `interrupt 1` and used I/O addresses `0x60 to 0x64`.
+     - The floppy disk controller was `interrupt 6` and used I/O addresses `0x3F0 to 0x3F7`.
+     - The printer was `interrupt 7` and used I/O addresses `0x378 to 0x37A`.
+     - The trouble came in when the user bought a sound card and a modem card and both happened to use, say, interrupt 4. They would conflict and would not work together.
+ - What plug and play does is have the system `automatically collect information` about the I/O devices, centrally assign interrupt levels and I/O addresses, and then tell each card what its numbers are.
+ - This work is closely related to booting the computer.
+ - It is not completely trivial.  
