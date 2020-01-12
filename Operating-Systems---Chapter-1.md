@@ -1068,8 +1068,13 @@ for example, the shell creates a child process and runs the *date* program.
 - We have seen that operating systems have two main functions:
   - Providing abstractions to user programs.
   - Managing the computer's resources.
-- The system calls available in the interface `vary from one operating system to another`.
-- This discussion specifically refers to **POSIX** (International Standard 9945-1), hence also to **UNIX**, **BSD**, **LINUX**, **System V**, **MINIX 3**.\
+- The system calls available in the interface `vary from one operating system to another`.\
+&nbsp;
+- This discussion specifically refers to **POSIX** (International Standard 9945-1), hence also to **UNIX**, **BSD**, **LINUX**, **System V**, **MINIX 3**.
+- POSIX has about 100 procedure calls.
+- The mapping of POSIX procedure calls into system calls is not one-to-one.
+- The POSIX standard specifies a number of procedures that a conformant system must supply, but it does not specify if they are system calls, library calls, or something else.
+- If a procedure can be carried out without invoking a system call, it will usually be done in user space for `reasons of performance`.\
 &nbsp;
 > Since the actual mechanics of issuing a system call are highly machine dependent and often must be expressed in assembly code, a procedure library is provided to make it possible to make system calls from *C programs* and often from other language as well.
  - Any single-CPU computer can execute one instruction at a time.
@@ -1077,7 +1082,7 @@ for example, the shell creates a child process and runs the *date* program.
  - The operating system then figures out what the calling process wants by `inspecting its parameters`.
 - Then, it carries out the system call and returns the control the instruction after the system call.
 
-#### Read system calls
+#### Read system call example
 - A call from a C program:
 ```c
 count = read(fd, buffer, nbytes);
@@ -1091,6 +1096,7 @@ count = read(fd, buffer, nbytes);
 - If the system call cannot be carried out owing to an `invalid parameter` or a `disk error`, *count* is set to `0`, and the error number is put in a global variable, *`errno`*.
 
 #### Steps
+![enter image description here](https://lh3.googleusercontent.com/fVjChD7k7J9sVqWv7MNKEoVKqqvXqxs1HlJ6PdEq8mlUS0CT8vw56cMUOtfnkj0Keg2kTsuyqSLr)
  - **Step 1, 2, 3, 4:** 
    - The calling program first pushes the parameters into the stack.
    - **C** and **C++** compilers push the parameters onto the stack in **reverse order** for historical reasons (having to do with making the first parameter to *printf*, the format string, appear on top of the stack).
@@ -1108,8 +1114,13 @@ count = read(fd, buffer, nbytes);
    - The system-call handler runs.
  - **Step 9:**
    - Once it has completed its work, control may be returned to the user-space library procedure at the instruction following the TRAP instruction.
+   - The **MAY** was mentioned because the system call may block the caller, preventing it from continuing.
+   - For example, if it is trying to read from the keyboard and nothing has been typed yet.
+   - In this case, the operating system will look around to see if some other process can be run next.
+   - Later, when the desired input is available, this process will get the attention of the system and **run steps 9-11**.
  - **Step 10:**
    - This procedure then returns to the user program in the usual way procedure calls return.
  - **Step 11:** 
     - To finish the job, the user program has to clean up the stack, as it does after any procedure call.
-    - Assuming the stack grows downwards, as it often does, the compiled code increments the stack pointer exactly enough to remove the parameters pushed before the call to ***read***.
+    - Assuming the stack `grows downwards`, as it often does, the compiled code increments the stack pointer exactly enough to remove the parameters pushed before the call to ***read***.
+ 
