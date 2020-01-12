@@ -1010,7 +1010,7 @@ into the disk address where the file is located can be cached to avoid repeated 
   - `Block special files`.
   - `Character special files`.\
 &nbsp;
- - **Block special files**: are used to model devices that consist of a collection of randomly addressable blocks, such as disks.
+ - **Block special files**: are used to model devices that consist of a collection of randomly addressable blocks, such as `disks`.
    - By opening a block special file and reading, say, block 4, a program can directly access the fourth block on the devices, without regard to the structure of the file system contained on it.
  - **Character special files**: are used to model `printers`, `modems` and other devices that accept or output a character stream.\
 &nbsp;
@@ -1030,3 +1030,35 @@ into the disk address where the file is located can be cached to avoid repeated 
  - Consequently, every operating system has an `I/O subsystem` for managing its I/O devices.
  - Some of the I/O software is device independent.
  - Other parts of it, such as device drivers, are specific to particular I/O devices.
+
+### 1.5.6 The Shell
+> The operating system is the code that **carries out system calls**.</br>
+> Editors, compilers, assemblers, linkers, utility programs, and command interpreters definitely are not part of the operating system.
+
+- **Shell** is the main interface between a user sitting at his terminal and the operating system, unless the user is using a graphical user interface.
+ - Many shells exist, including:
+    - *sh*.
+    - *csh*.
+    - *ksh*.
+    - *bash*.\
+ &nbsp;
+  - When any user logs in, a shell is started up.
+  - The shell has the terminal as standard input and output.
+  - It starts out by typing the **prompt**, a `character` such as a dollar sign, which tells the user that the shell is waiting to accept a command.\
+ &nbsp;
+ - If the user now types:\
+*date*\
+for example, the shell creates a child process and runs the *date* program.
+ - While the child process is running, the shell waits for it to terminate.
+ - When the child finishes, the shell types the prompt again and tries to read the next input line.
+ - The output of one program can be used as the input for another program by connecting them with a pipe.
+
+|Command | Usage |
+|--|--|
+| date >file | Invokes the `date program` and standard output should be redirected to a file. |
+| sort \<file1 >file2 | Invokes the `sort program` with input from file1 and output sent to file2. |
+| cat file1 file2 file3\|sort >/dev/lp | Invokes the `cat program` to concatenate the three files and sends the output to the `sort program` which arranges the lines in alphabetical order. The output of sort is redirected to the file /dev/lp, typically the printer. |
+| cat file1 file2 file3\|sort >/dev/lp & | If a user puts a  `ampersand` after a command, the shell does not wait for it to complete. Instead it just gives the prompt immediately. |
+ - Most personal computers these days use a GUI.
+ - In fact, the GUI is just a program running on top of the operating system, like a shell.
+ - In Linux, this fact is made obvious because the user has the choice of (at least) two GUIs: **Gnome** or **KDE** or none at all (using a terminal window on X11).
