@@ -335,8 +335,8 @@
    1. One of these is the **program counter**, which contains the `memory address` of the next instruction to be fetched.
       - After that instruction has been fetched, the program counter is updated to point to to its successor.
    2. Another register is the **stack pointer**, which points to the top of the current stack in memory.
-      - The stack contains one frame for each procedure that has been entered but not existed.
-      - A procedure's stack frame holds those `(1) input parameters`, `(2) local variables`, and `(3) temporary variables that are not kept in registers`.
+      - The stack contains one frame for each procedure that `has been entered but not existed`.
+      - A procedure's stack frame holds those `(1) input parameters`, `(2) local variables`, and `(3) temporary variables that are not kept in registers`, `(4) The return address`.
      3. Yet another register is the **PSW (Program Status Word)**.
         - This register contains the condition code bits, which are set by `comparison instructions`, the `CPU priority`, the `mode` (user or kernel), and `various other control bits`.
         - The PSW plays an important role in **system calls** and **I/O**.
@@ -862,8 +862,8 @@ into the disk address where the file is located can be cached to avoid repeated 
 > A **process** is basically a **program in execution**.
  - Associated with each process is its **address space** --> a list of `memory locations` from `0 to some maximum`, which which the process can `read` and `write`.
  - The address space contains:
-    - The executable program.
-    - The program's data.
+    - The executable program (instructions).
+    - The program's data (static, global variables).
     - Its stack.
   - Also associated with each process is a set of **resources**:
      -  Registers (program counter, stack pointer).
@@ -1061,4 +1061,55 @@ for example, the shell creates a child process and runs the *date* program.
 | cat file1 file2 file3\|sort >/dev/lp & | If a user puts a  `ampersand` after a command, the shell does not wait for it to complete. Instead it just gives the prompt immediately. |
  - Most personal computers these days use a GUI.
  - In fact, the GUI is just a program running on top of the operating system, like a shell.
- - In Linux, this fact is made obvious because the user has the choice of (at least) two GUIs: **Gnome** or **KDE** or none at all (using a terminal window on X11).
+ - In Linux, this fact is made obvious because the user has the choice of (at least) two GUIs: **Gnome** or **KDE** or none at all (using a terminal window on **X11**).
+
+
+## 1.6 SYSTEM CALLS
+- We have seen that operating systems have two main functions:
+  - Providing abstractions to user programs.
+  - Managing the computer's resources.
+- The system calls available in the interface `vary from one operating system to another`.
+- This discussion specifically refers to **POSIX** (International Standard 9945-1), hence also to **UNIX**, **BSD**, **LINUX**, **System V**, **MINIX 3**.\
+&nbsp;
+> Since the actual mechanics of issuing a system call are highly machine dependent and often must be expressed in assembly code, a procedure library is provided to make it possible to make system calls from *C programs* and often from other language as well.
+ - Any single-CPU computer can execute one instruction at a time.
+ - If a process is running a user program in user mode and needs a system service, such as `reading data from a file`, it has to execute a `trap instruction` to transfer control to the operating system.
+ - The operating system then figures out what the calling process wants by `inspecting its parameters`.
+- Then, it carries out the system call and returns the control the instruction after the system call.
+
+#### Read system calls
+- A call from a C program:
+```c
+count = read(fd, buffer, nbytes);
+```
+- **fd** refers to the file.
+- **buffer** points to the buffer.
+- **nbytes** refers to the number of bytes to read.\
+&nbsp;
+- The system call and (and the library procedure) return the number of bytes actually read in count.
+- This value is normally as *nbytes*, but maybe smaller, if, for example, **end-of-file** is encountered while reading.
+- If the system call cannot be carried out owing to an `invalid parameter` or a `disk error`, *count* is set to `0`, and the error number is put in a global variable, *`errno`*.
+
+#### Steps
+ - **Step 1, 2, 3, 4:** 
+   - The calling program first pushes the parameters into the stack.
+   - **C** and **C++** compilers push the parameters onto the stack in **reverse order** for historical reasons (having to do with making the first parameter to *printf*, the format string, appear on top of the stack).
+   - The first and third parameters are `called by value`.
+   - The second parameter is `passed by reference`, meaning that the address of the buffer (indicated by &) is passed, **not the contents of the buffer**.
+   - Then comes the actual `call instruction` to the `library procedure`.
+  - **Step 5,6:**
+    - The library procedure, possibly written in **assembly**, typically puts the `system call number` in a place where the operating system expects it, such as a `register`.
+    - Then, it executes a `TRAP instruction` to switch from user mode to kernel mode and start execution at a fixed address within the kernel.
+    - Depending on the architecture, either it jumps to a `single fixed location` or there is a there is an `8 bit field in the instruction` giving the `index` to a table in memory containing `jump addresses`.
+    - The `return address` is saved on the stack for use later.
+- **Step 7:**
+  - The kernel code that starts following the TRAP examines the system-call number and then dispatches to the **correct system-call handler**, usually via a **table of pointers** to system-call handlers indexed on system-call number.
+ - **Step 8:** 
+   - The system-call handler runs.
+ - **Step 9:**
+   - Once it has completed its work, control may be returned to the user-space library procedure at the instruction following the TRAP instruction.
+ - **Step 10:**
+   - This procedure then returns to the user program in the usual way procedure calls return.
+ - **Step 11:** 
+    - To finish the job, the user program has to clean up the stack, as it does after any procedure call.
+    - Assuming the stack grows downwards, as it often does, the compiled code increments the stack pointer exactly enough to remove the parameters pushed before the call to ***read***.
