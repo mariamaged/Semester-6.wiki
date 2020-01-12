@@ -901,6 +901,132 @@ into the disk address where the file is located can be cached to avoid repeated 
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/wznRp1_iaFIk12Wxg_jZduowyPSuDAqb-XXBP9e4OV0b2NB01bfR12zlBpi1ZVROuCspTwdJodQq)\
 &nbsp;
- - **Interprocess communication:** related processes that are cooperating to get some job done often need to communicate with one other and synchronize their activities. \
-&Nbsp;
- - Other process system calls are available to request more memory (or release unused memory), wait for a child process to terminate, and overlay its program with a different one.
+ - **Interprocess communication:** related processes that are cooperating to get some job done often need to communicate with one other and synchronize their activities.\
+&nbsp;
+ - Other process system calls are available to:
+   - Request more memory (or release unused memory).
+   - Wait for a child process to terminate.
+   - Overlay its program with a different one.
+ - Occasionally, there is a need to **`convey information`** to a running process that is not sitting around waiting for this information.
+   - For example, a process that is communicating with another process on a different computer does so by sending messages to the remote process over a **`computer network`**.
+   - To guard against the possibility that a **`message or its reply`** is lost, the sender may request that its own operating system **`notify it`** after a **`specified number of seconds`**, so that it can **`re-transmit the message`** if no acknowledgement has been received yet.
+   - After setting this timer, the program may continue doing other work.
+   - When the specified number of seconds has elapsed, the operating system sends an **alarm signal** to the process.
+   - The signal causes the procedure to:
+     - Temporarily suspend whatever it was doing.
+     - Save its registers on the stack.
+     - Start running a special signal-handling procedure, for example, to retransmit a presumably lost message.
+     - When the signal handler is done, the running procedure is restarted in the state it was in just before the signal.
+ - Many traps detected by hardware, such as executing an illegal instruction or using an invalid address, are also converted into signals to the guilty process.
+
+#### Users
+ - Each person authorized to use a system is a assigned a **UID (User IDentification)** by the **system administrator**.
+ - Each process started has the UID of the person who started it.
+ - A child process has the same UID as its parent.
+ - Users can be members of groups, each of which has a **GID (Group IDentification)**.\
+&nbsp;
+> One UID, called the **superuser** (in UNIX), or **Administrator** (in Windows), has special power and may override many of the protection rules.
+
+### 1.5.2 Address Spaces
+ - Every computer has some main memory that it uses to hold executing programs.
+ - In a very simple operating system, 
+    - `Only one program at a time` is in memory.
+    - To run a second program, the first one has to be removed and the second one placed in memory.
+  - More sophisticated operating systems:
+     - Allow multiple programs to be in memory at the same time.
+     - To keep them from interfering with one another (and with the operating system), some kind of protection mechanism is needed.
+     - While this mechanism has to be in the hardware, it is controlled by the operating system.
+
+#### Memory Issue
+ - On many computers addresses are 32 or 64 bits.
+ - Giving an address space of <a href="https://www.codecogs.com/eqnedit.php?latex=2^{32}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?2^{32}" title="2^{32}" /></a> or <a href="https://www.codecogs.com/eqnedit.php?latex=2^{64}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?2^{64}" title="2^{64}" /></a> bytes.
+> Scenario:</br>
+> What happens if a process has more address space than the computer has main memory and the process wants to use it all?
+ - In the first computers, such a process was just out of luck.
+ - Nowadays, a technique called **virtual memory** exists.
+   - In which the operating system keeps part of the address space in main memory.
+   - And part on disk and shuttles pieces back and forth between them as needed.
+
+### 1.5.3 Files
+- A major function of the operating system is to hide the peculiarities of the disks and and other I/O devices and present the programmer with a **`nice, clean abstract model of device-independent files`**.
+- System calls are obviously needed to: 
+   - Create files.
+   - Remove files.
+   - Read files.
+   - Write files.
+ - Before a file can be read, it must be located on the disk and opened.
+ - After being read it should be closed.\
+&nbsp;
+- To provide a place to keep files, most PC operating systems have the concept of **directory** as a way of grouping files together.
+- System calls are then needed to create and remove directories.
+- Systems calls are also provided to put an existing file in a directory and to remove a file from a directory.
+- Directory entries may be either files or or other directories.
+> A student, for example, might have:</br>
+> One directory for each course he is taking (for the programs needed for this course).</br>
+> Another directory for his electronic mail.</br>
+> And still another directory for his World Wide Web home page.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/fTfnUZfvYsH4wM1Woh_pmKSxMA-RSRohEiMIqIMLcxEiJOZRqeBXIXeib-Tc1SmFk5T5fQ-RC9RG)
+
+|Process Hierarchies| File Hierarchies |
+|--|--|
+| Not very deep (more than three levels is unusual). | Commonly four, five, or even more levels deep. |
+| Typically short-lived, generally minutes at most. | May exist for years. |
+|Only a parent process may control or even access a child process.  |  Mechanisms nearly always exist to allow files and directories to be read by a wider group than just the owner. |
+#### Paths
+- Every file within the directory hierarchy can be specified by giving its **path name** from the top of the directory hierarchy, the root directory.
+- Such `absolute path names` consist of the `list of directories` that `must be traversed` `from the root directory` to get to the file, with slashes separating the components.
+- The **leading slash** indicates that the path is absolute.
+
+|Unix| Windows |
+|--|--|
+| /| \ |
+
+ - At every instant, each process has a current **working directory**.
+ - Processes can change their working directly by issuing a system call specifying the new working directory.\
+&nbsp;
+ - Before a file can be read or written, it must be opened, at which time the permission is checked.
+    - **If the access is permitted,** the system returns a small integer called a `file descriptor` to use in subsequent operations.
+    - **If the access is prohibited,** an error code is returned.
+
+#### Mounted File System
+> Most desktop computers have a one or more `optical drives` into which `CD-ROMs`, `DVDs`, and `Blu-ray disks` can be inserted.</br>
+> They almost always have `USB ports`, into which `USB memory sticks` (really, solid state disk drives).</br>
+> Some computers have `floppy disks` or `external hard drives`.
+
+ - To provide an elegant way to deal with these removable media UNIX allows the file system on the optical disk to be attached to the main tree.
+ - Before the ***mount*** call, the **root file system**, on the hard disk, and a second file system, on a CD-ROM, are separated and unrelated.
+    - However, the file system on the CD-ROM cannot be used, because there is no way to specify path names on it.
+    - UNIX does not allow path names to be prefixed by a drive name or number; that would be precisely the kind of device dependence that operating system ought to eliminate.
+    - Instead, the ***mount*** system call allows the file system on the CD-ROM to be attached to the root file system `wherever the program want it to be`.
+    - If the directory had contained other files before the ***mount*** system call, they would not be accessible while the CD-ROM was mounted.\
+  &nbsp;
+   ![enter image description here](https://lh3.googleusercontent.com/lrg1QQbJL08TBg7swKHcnt4OaV3PI9ezapkmRI9VXr8izDah6hzlMYZpCfEscsRNSLo6ncY4CdEK)
+
+#### Special File
+- **Special files -->**  are provided in order to make I/O devices look like files.
+- That way, they can be read and written using the system calls as are used for reading and writing files.
+- Two kinds of special files exist:
+  - `Block special files`.
+  - `Character special files`.\
+&nbsp;
+ - **Block special files**: are used to model devices that consist of a collection of randomly addressable blocks, such as disks.
+   - By opening a block special file and reading, say, block 4, a program can directly access the fourth block on the devices, without regard to the structure of the file system contained on it.
+ - **Character special files**: are used to model `printers`, `modems` and other devices that accept or output a character stream.\
+&nbsp;
+ - By convention, the special files are kept in the **/dev** directory.
+ - For example, **/dev/Ip** might be the printer (once called the line printer).
+
+#### Pipe
+> A pipe is a sort of **pseudofile** that can be used to connect two processes.
+![enter image description here](https://lh3.googleusercontent.com/fUmorsJpK6OchsSSCmErwCgFjP2K3ZhYSiwu4bI8GD4oqdTDfa3ky6lj5M-ndkUnH_Ppz8uNBmWg)
+ - If processes *A* and *B* wish to talk using a pipe, they must set it up in advance.
+ - When process *A* wants to send data to process *B*, it writes on the pipe as though it were an **output file**.
+ - Process *B* can read the data by reading from the pipe as though it were an **input file**.
+
+### 1.5.4 Input/Output
+> All computers have `physical devices` for `acquiring input` and `producing output`.
+ - Many kinds of input and output devices exist, including `keyboard`, `monitors`, `printers`, and so on.
+ - Consequently, every operating system has an `I/O subsystem` for managing its I/O devices.
+ - Some of the I/O software is device independent.
+ - Other parts of it, such as device drivers, are specific to particular I/O devices.
