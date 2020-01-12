@@ -856,3 +856,51 @@ into the disk address where the file is located can be cached to avoid repeated 
  - Some of these cards can handle multiple Java applets at the same time, leading to `multiprogramming` and the need to schedule them.
  - Resource management and protection also become an issue when two or more applets are present at the same time.
  - These issues must be handled by the (usually extremely primitive) operating system present on the card.
+
+## 1.5 OPERATING SYSTEMS CONCEPTS
+### 1.5.1 Processes
+> A **process** is basically a **program in execution**.
+ - Associated with each process is its **address space** --> a list of `memory locations` from `0 to some maximum`, which which the process can `read` and `write`.
+ - The address space contains:
+    - The executable program.
+    - The program's data.
+    - Its stack.
+  - Also associated with each process is a set of **resources**:
+     -  Registers (program counter, stack pointer).
+     - List of open files.
+     - Outstanding alarms.
+     - Lists of related processes.
+     - All the other information needed to run the program.\
+ &nbsp;
+ > Scenario:</br>
+ > 1. Think about a multiprogramming system.</br>
+ > 2. The user may have started a video editing program and instructed it to convert a one-hour video to a certain format (something that can take hours).</br>
+ > 3. And then gone off to surf the Web.
+ >  4. Meanwhile, a background process that wakes up periodically to check for incoming email may have started running.
+ >  5. Thus, we have (at least) 3 active processes: the video editor, the Web browser, and the email receiver.
+ - Periodically, the operating system decides to **stop running one process** and **start another**, perhaps because the first one used up more than its share of CPU time in the past second or two.
+ - When a process is **suspended temporarily** like this, it must later be restarted in exactly the same state it had when it was stopped.
+ - This means that that all information about the process must be `explicitly saved somewhere` during the suspension.\
+&nbsp;
+ - For example, the process may have several files open for reading at once.
+ - Associated with each of these files is a **pointer** giving the current position (i.e., the number of the byte or record to be read next).
+ - When a process is temporarily suspended, all these pointers must be saved so that a **`read`** call executed after the process is restarted will read the proper data.\
+&nbsp;
+ - In many operating systems, all the information about each process, other than the contents of it own address space, is stored in an **operating system table called the process table**, which is an `array of structures, one for each process currently in existence`.
+ - Thus, a (suspended) process consists of its address space, usually called the **core image**, and its **process table entry**, which contains the contents of its registers and many other times needed to start the process later.
+
+#### System Calls
+ - The key process-management system calls are those dealing with the **creation of** and **termination of** processes.
+> Consider a typical example:</br>
+>  1. A process called the **command interpreter** or **shell** reads commands from a terminal.</br>
+>  2. The user has just typed a command requesting that a program be compiled.</br>
+>  3. The shell must now create a new process that will run the compiler.</br>
+>  4. When that process has finished the compilation, it executes a system call to terminate itself.
+
+ - If a process can create one or more other processes (referred to as **child processes**) and these processes in turn can create child processes, we quickly arrive at the process tree structure of Fig. 1-13.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/wznRp1_iaFIk12Wxg_jZduowyPSuDAqb-XXBP9e4OV0b2NB01bfR12zlBpi1ZVROuCspTwdJodQq)\
+&nbsp;
+ - **Interprocess communication:** related processes that are cooperating to get some job done often need to communicate with one other and synchronize their activities. \
+&Nbsp;
+ - Other process system calls are available to request more memory (or release unused memory), wait for a child process to terminate, and overlay its program with a different one.
