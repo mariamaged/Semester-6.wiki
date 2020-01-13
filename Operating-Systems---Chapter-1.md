@@ -1180,10 +1180,19 @@ execve(command,parameters,0);
 - The `primitive data types` in C are integers (including short and long ones), characters, and floating point numbers.
 - The `composite data types` in C can be constructed using **arrays**, **structures**, and **unions**.
 - The `control statements` in C are similar to those in Java, including if, switch, for, and while statements.
-- Functions and parameters are roughly the same in both languages.\
+- Functions and parameters are roughly the same in both languages.
+- Some things that C does not have include:
+   - Built-in strings.
+   - Threads.
+   - Packages.
+   - Classses.
+   - Objects.
+   - Type safety.
+   - Garbage collection.
+- All `storage` in C is either **static** or **explicitly allocated and released** by the programmer, usually with the `library functions` ***malloc*** and ***free***.\
 &nbsp;
 - A **pointer** is a variable that points to (i.e., contains the address) a variable or data structure.
-- In theory, pointers are typed, so you are not supposed to assign the address of a floating-point number to a character pointer.
+- In theory, pointers are **typed**, so you are not supposed to assign the address of a floating-point number to a character pointer.
 - In practice compilers accept such assignments, albeit sometimes with a `warning`.
  - Consider the statements:
 ```c
@@ -1192,7 +1201,54 @@ c1 = 'c';
 p = &c1;
 c2 = *p;
 ```
+- It declares *c1* and *c2* to character variables and *p* to be a variable that points to (i.e., contains the address of a character).
+- *c1* = 'c'; (ASCII code for 'c').
+- *p* = (address of *c1* in memory);
+- *c2* = 'c'; (ASCII code for 'c').
+### 1.8.2 Header Files
+ - An operating system generally consists of `some number of directories`, each containing:
+    - Many **.c files** containing the `code` for some part of the system.
+    - Along with **.h header files** that contain `declarations` and `definitions` used by one or more code files.
+ - **Macros**:
+    -  Header files can also include simple **macros**, such as `#define BUFFER_SIZE 4096`, which allows the programmer to name constants, so that when *BUFFER_SIZE* is used in the code, it is replaced `during compilation` by the number 4096.
+    - Good programming practice is to name every constant except `-1`,`1`,`0`, and sometimes even them.
+    - Macros can have parameters, such as `#define max(a,b) (a > b ? a:b)`.
+    - A *.c file* can bodily include zero or more header files using the **#include** directive.
+    - There are also many header files that are common to nearly every *.c* and are stored in a **central directory**.
 
+### 1.8.3 Large Programming Projects
+- To build the operating system, each *.c* is `compiled` into an **object file .o file**.
+  - Object files contain `binary instructions` for the `target machine`.
+  - They will later be directly `executed by the CPU`.
+ - The first pass of the C compiler is called the **C preprocessor**.
+   - As it reads each *.c file*, every time it hits a **#include** directive:
+      - It goes and `gets the header file` named in it and `processes it`,
+      - Expanding macros.
+      - Handling conditional compilation.
+      - Passing the results to the next pass of the compiler as if they were physically included.\
+ &nbsp;
+ - Since operating systems are very large, having to recompile the entire thing every time one file is changed would be unbearable.
+ - On the other hand, changing a key header file that is included in thousands of other files does require recompiling those files.\
+&nbsp;
+ -  Fortunately, on **UNIX systems**, there is a program called ***make*** (with numerous variants such as ***gmake***, ***pmake***)  that reads the ***Makefile***, which tells it `which files are dependent on which other files`.
+ - What make does is:
+    - See which object files are needed to build the operating system binary         
+    - And for each one, check to see if any of the files it depends on (the coder and headers) have been modified subsequent to the last time the object file was created.
+    -  If so, that object file has to be recompiled. 
+    - When make determine which *.c* files have to be recompiled, it then invokes the C compiler to recompile them, thus reducing the number of compilations to the bare minimum.
+    - In large projects, creating the *Makefile* is **error prone**, so there are tools that do it automatically.
+
+##### Linkers
+ - Once the *o. files* are ready, they are passed to a program called the **linker** to combine all of them into a **`single executable binary file`**, traditionally called **a.out** in UNIX systems.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/5kZj3uHpy8e4GR3jM_B01RrfiaGd82RJIOtckqwj6nYxhg9EkEe-fQoY1u6F6hNbgzLCJPP2_u7Q)
+### 1.8.4 The Model of Run Time
+ - Once the operating system binary has been linked, the computer can be rebooted and the new operating system started.
+ - Once running, it may `dynamically load pieces` that were `not statically included` in the binary, such as `device drivers` and `file systems`.
+ - At run time the operating system may consist of multiple segments, for the text (the program code), the data, and the stack.
+    - **The text segment:** is normally **immutable**, not changing during execution.
+    - **The data segment:** starts out a certain size and initialized with certain values, but it can change and grow as need be.
+    - **The stack:** is initially empty but grows and shrinks as functions are called and returned from.
  ## 1.11 Metric Units
  ![enter image description here](https://lh3.googleusercontent.com/OAP07bkZEGGCNpwwRle2KnLj4TlF7GYPRixx_EulaJrKBsDPNebPPtUgAzvLHA0A9ZBL2Bv-RGOw)
   - The prefixes are typically abbreviated by their first letters, with the units greater than 1 capitalized.
