@@ -1174,4 +1174,37 @@ else {
 execve(command,parameters,0);
 }
 ```
- 
+## 1.8 The World According to C
+### 1.8.1 The C Language
+- Java, Python and C are all `imperative languages` with `data types`, `variables`, and `control statements`.
+- The `primitive data types` in C are integers (including short and long ones), characters, and floating point numbers.
+- The `composite data types` in C can be constructed using **arrays**, **structures**, and **unions**.
+- The `control statements` in C are similar to those in Java, including if, switch, for, and while statements.
+- Functions and parameters are roughly the same in both languages.\
+&nbsp;
+- A **pointer** is a variable that points to (i.e., contains the address) a variable or data structure.
+- In theory, pointers are typed, so you are not supposed to assign the address of a floating-point number to a character pointer.
+- In practice compilers accept such assignments, albeit sometimes with a `warning`.
+ - Consider the statements:
+```c
+char c1,c2,*p;
+c1 = 'c';
+p = &c1;
+c2 = *p;
+```
+
+ ## 1.11 Metric Units
+ ![enter image description here](https://lh3.googleusercontent.com/OAP07bkZEGGCNpwwRle2KnLj4TlF7GYPRixx_EulaJrKBsDPNebPPtUgAzvLHA0A9ZBL2Bv-RGOw)
+  - The prefixes are typically abbreviated by their first letters, with the units greater than 1 capitalized.
+  - Since milli and micro both start with m, a choice had to be made:
+    - m is **milli**.
+    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\mu" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\mu" title="\large \mu" /></a> is **micro**.
+ - It is also pointing out that, in common industry practice, the units for measuring memory sizes have slightly different meanings.
+    - Memories are a power of two.
+    - **KB:** <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{10}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{10}" title="\large 2^{10}" /></a> = 1024 bytes.
+    - **MB:** <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{20}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{20}" title="\large 2^{20}" /></a> = 1,048,576 bytes.
+    - **GB:** <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{30}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{30}" title="\large 2^{30}" /></a> = 1,073,741,824 bytes.
+    - Speeds are a power of 10.
+    - **Kbps:** 1000 bits/sec.
+    - **Mbps:** 1,000,000 bits/sec.
+    - **Gbps:** 1,000,000,000 bits/sec.
