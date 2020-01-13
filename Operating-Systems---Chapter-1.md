@@ -1101,13 +1101,18 @@ count = read(fd, buffer, nbytes);
    - The calling program first pushes the parameters into the stack.
    - **C** and **C++** compilers push the parameters onto the stack in **reverse order** for historical reasons (having to do with making the first parameter to *printf*, the format string, appear on top of the stack).
    - The first and third parameters are `called by value`.
-   - The second parameter is `passed by reference`, meaning that the address of the buffer (indicated by &) is passed, **not the contents of the buffer**.
+   - The second parameter is `passed by reference`, meaning that the address of the buffer (indicated by &) is passed, **not the contents of the buffer**.\
+ &nbsp;
    - Then comes the actual `call instruction` to the `library procedure`.
+   - The call instruction `activates an out-of-line procedure`, saving on the stack the `address of the instruction following the call instruction`.
   - **Step 5,6:**
     - The library procedure, possibly written in **assembly**, typically puts the `system call number` in a place where the operating system expects it, such as a `register`.
-    - Then, it executes a `TRAP instruction` to switch from user mode to kernel mode and start execution at a fixed address within the kernel.
-    - Depending on the architecture, either it jumps to a `single fixed location` or there is a there is an `8 bit field in the instruction` giving the `index` to a table in memory containing `jump addresses`.
-    - The `return address` is saved on the stack for use later.
+    - Then, it executes a `TRAP instruction` to switch from user mode to kernel mode and start execution at a fixed address within the kernel.\
+  &nbsp;
+     - The trap instruction saves on the stack the `address of the instruction following the trap instruction`.
+    - Rather than giving a relative or absolute address where the procedure is located, the TRAP instruction cannot jump to an arbitrary address.
+    - Depending on the architecture, either it jumps to a `single fixed location` or there is a there is an `8 bit field in the instruction` giving the `index` to a table in memory containing `jump addresses`, or equivalent.
+
 - **Step 7:**
   - The kernel code that starts following the TRAP examines the system-call number and then dispatches to the **correct system-call handler**, usually via a **table of pointers** to system-call handlers indexed on system-call number.
  - **Step 8:** 
@@ -1123,4 +1128,50 @@ count = read(fd, buffer, nbytes);
  - **Step 11:** 
     - To finish the job, the user program has to clean up the stack, as it does after any procedure call.
     - Assuming the stack `grows downwards`, as it often does, the compiled code increments the stack pointer exactly enough to remove the parameters pushed before the call to ***read***.
+   - The program is now *free* to do whatever it wants next.
+
+### 1.6.1 System Calls for Process Management
+![enter image description here](https://lh3.googleusercontent.com/frz_XNxl4vQ8BosWtbuJFgzguJz2X1RTJYD7MHJMs_GyY_z5836Dnge5lzbw4V2niVoECFhfrakS)
+> Consider the case of a shell. </br>
+> (1) It reads a command from the terminal. </br>
+> (2) Forks off a child process.</br>
+> (3) Waits for the child to execute the command. </br> 
+> (4) Then, reads the next command when the child terminates.
+#### Step 1: fork()
+
+- Fork `creates` an `exact copy` of the `original process`:
+  - Including all the file descriptors, registers-everything.
+ - After the Fork, the original process and the copy (parent and child) go their separate ways.
+ - Subsequent changes in one of them do not affect the other one.
+ - The program text, which is unchangeable, is shared between parent and child.\
+&nbsp;
+ - The fork call returns a value, which is:
+     - Zero in the child.
+     - Equal to the child's **PID (Process IDentifier)** in the parent.
+ - Using the returned PID, the two processes can see which one is the parent process and which one is the child process.
+ #### Step 2: waitpid(pid,$statloc,options)
+ - To wait for the child to finish, 
+   - The parent executes a **waitpid** system call, which just waits until the child terminates (any child if more than one exists).
+   - Witpid can wait for a specific child, or for any old child by **setting the first parameter to -1**.
+   - When waitpid completes, the address pointed to by the second parameter, *statloc*, will be set to the child process' `exist status` (normal or abnormal termination and exit value).
+   - Various options are also provided, specified by the third parameter.
+   - For example, returning immediately if no child has already exited.
+
+#### Step 3: execve(name,argv,environp)
+ - In most cases, after a **fork**, the child will need to execute different code from the parent.
+ - It does so by the **execve** system call, which causes its entire core image to be replaed by the file named in its first parameter.
+ - Various library routines, including *execl*, *execv*, *execle*, and *execve*, are provided to allow the parameters to be omitted or specified in other ways.
+```
+#define TRUE 1
+while(TRUE) {
+type_prompt();
+read_command(command,parameters);
+
+if(fork()!=0){
+waitpid(-1,&status,0);
+}
+else {
+execve(command,parameters,0);
+}
+```
  
