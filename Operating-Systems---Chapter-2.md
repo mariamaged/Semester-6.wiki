@@ -25,7 +25,9 @@
 
 ### 2.1.1 The Process Model
 > A process is just an instance of an executing program, including the current values of the `program counter`, `registers`, and `variables`.</br>
+
 > Conceptually, each process has its **OWN VIRTUAL CPU**.</br>
+
 > In reality, of course, the real CPU switches back and forth from process to process.
 
 ![enter image description here](https://lh3.googleusercontent.com/YwqheAXkBH8_gEk_5ZFJBnD36FIL-tirw__RaZfObzqq_lU2nGjjIWf3gu3PYB1KqyzmPFtsbe4Q)
