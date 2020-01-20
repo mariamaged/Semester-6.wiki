@@ -8,11 +8,15 @@
 &nbsp;
 
 ![enter image description here](https://lh3.googleusercontent.com/x-l7WSV3-3UDG4qYDtjtpsm4XpElwXtVfDYSwbs_qgzdN9KXkaf9vpyQNMMi8M9DCCOBJH5_eHUI)
+
 2. Enter some gibberish at the prompt:\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/Jdm6D1R9FZCqySPsedwDU1spXIZ-AGsZ1VNbqbh3H9S6Jfex9ODl3eqqW9RUhBG33YlTGb1tknky)
+
 3. Because this command makes no sense, the shell tell us to so and gives us another chance.\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/pmul9W0hUQZjGiNnXRquJmkyiFNsKmfZRdGS-Q_2iJaCaUxC07urK961fNGii1JtknnUuxzqEVTP)
 
 ## Command History
