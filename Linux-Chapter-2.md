@@ -45,8 +45,9 @@
 ## Important Facts About Filenames
 - File names that begin with a `period character` are `hidden`.
   - This means that **ls** will not list them unless you say **ls -a**.
- - File names and commands in Linux, like Unix, are `case sensitive`. The filenames **File1** and **file1** are not the same.
- - Linux has no concept of a **"file extension"** like some other operating system.
+ - File names and commands in Linux, like Unix, are `case sensitive`.
+   - The filenames **File1** and **file1** are not the same.
+ - Linux has no concept of a **"file extension"** like some other operating systems.
    - The contents or purpose of a file is determined by other means. 
 
 ## Some Helpful Shortcuts
