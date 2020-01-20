@@ -7,7 +7,7 @@
  - Note that unlike Windows, which has a `separate file system tree` for each `storage device`, Unix-like systems such as Linux always have a `single file system tree`, regardless of how many drivers or storage devices are attached to the computer.
     - Storage devices are **attached to** (or more correctly **mounted**) at various points on the tree according to the whims of the *system administrator*, the person (or people) responsible for the maintenance of the system.\
 &nbsp;
-#### PWD - The Current Working Directory
+### PWD - The Current Working Directory
 - The directory we are standing in is called the **working directory**.
 - To display the current working directory, we use the **pwd (print working directory)** command:\
 &nbsp;
@@ -46,7 +46,7 @@
 - File names that begin with a `period character` are `hidden`.
   - This means that **ls** will not list them unless you say **ls -a**.
  - File names and commands in Linux, like Unix, are `case sensitive`. The filenames **File1** and **file1** are not the same.
- - Linux has no concept of a **"file extention"** like some other operating system.
+ - Linux has no concept of a **"file extension"** like some other operating system.
    - The contents or purpose of a file is determined by other means. 
 
 ## Some Helpful Shortcuts
