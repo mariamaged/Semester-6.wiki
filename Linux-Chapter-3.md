@@ -69,7 +69,7 @@
 - Also known as **soft link** or **symlink**.
 - In most Unix like systems, it is possible to have a file referenced by multiple names.
 > Scenario:
-> 1. Suppose that we install version 2.6 of "foo" which has the filename-2.6
+> 1. Suppose that we install version 2.6 of "foo" which has the filename "foo-2.6".
 > 2. And then create a symbolic link simply called "foo" that points to "foo-2.6".
 > 3. This means that when a program opens the file "foo", it is actually opening the file "foo-2.6".
 > 4. When it is time to upgrade to "foo-2.7", we just add the file to our system, delete the symbolic link "foo", and create a new one that points to the new version.
