@@ -1,5 +1,3 @@
-Computer Architecture Chapter 1
-Computer Architecture Chapter 1
 # Computer Architecture - Introduction
 - **Program:** A sequence of instructions describing how to perform a certain task.
 - The `electronic circuits` of each computer can **`recognize`** and directly **`execute`** a `limited set of simple instructions` into which all its programs must be converted before they can be executed.\
