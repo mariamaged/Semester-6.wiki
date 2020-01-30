@@ -39,3 +39,19 @@
     2. <u>*System analysis*</u> Making the system architecture explicit at an early stage in the system development requires some analysis.
         - Architectural design decisions have a profound effect on whether or not the system can meet critical requirements such as `performance`, `reliability`, and `maintainability`.
     3. <u>*Large-scale reuse*</u> An architectural model is a compact, manageable description of how a system is organized and how the components interoperate. The system architecture is often the same for systems with similar requirements and so can support large-scale software reuse.
+
+### Description
+> System architectures are often modeled informally using `block diagrams`.
+
+ - Each **`box`** in the diagram indicates a component.
+ - **`Boxes withing boxes`** indicate that the component has been decomposed to sub-components.
+ - **`Arrows`** mean that data and or control signals are passed from component to component in the direction of the arrow.\
+ &nbsp;
+> In spite of their widespread use, these informal block diagrams may be poor architecture representations, as they show neither (1) `the type of relationships` among system components nor (2) `the component's externally visible properties`.
+
+  - There are two ways in which an architectural model of a program is used:
+ 1. *As a way of encouraging discussions about the system design* A high-level architectural view of a system is useful for communication with `system stake-holders` and `project planning` because **it is not cluttered with detail**. 
+       - Stake-holders can relate to it and understand an abstract view of the system. They can discuss the system as a whole without being confused by detail. 
+       - The architectural model identifies the key components that are to be developed so that managers can start `assigning people to plan the development of these systems`.
+2. *As a way of documenting an architecture that has been designed* The aim here is to produce a `complete` system model that shows the **different components** in a system, their **interfaces** and their **connections**.
+   - The argument for such a model is that such a detailed architectural description makes it easier to understand and evolve the system.
