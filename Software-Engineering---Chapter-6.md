@@ -208,3 +208,44 @@
     - Effective use can be made of networked systems with many different processors.
     - It is easy to add a new server and integrate it with the rest of the system.
     - Or to upgrade servers transparently without affecting other parts of the system.
+
+### 6.3.4 Pipe and Filter Architecture
+> The name "Pipe and Filer" comes from the original **Unix system** where it is possible to link processes using "pipes".
+ - These passed a text stream from one process to another.
+ - Systems that conform to this model can be implemented by `combining Unix commands`, using `pipes` and the `control facilities` of the Unix shell.
+> The term "Filter" is used because a transformation "filters out the data" it can process from the input stream.
+
+![enter image description here](https://lh3.googleusercontent.com/phX-q81isnBNxioFjxO1dwEmhX5hprHIvhVGj-Hcj75prP70EPaVZmKqnOPIAzt1I5aNy3JeuOps)
+- This is a model of `run-time organization` of a system where `functional transformations` process their inputs and produce outputs.\
+&nbsp;
+- **Data flows** from one to another and is **transformed** as it moves through the **sequence**.
+  - Each processing step is implemented as a transform.
+  - **`Input data`** flows through these transforms until converted to **`output data`**.
+  - The transformations may execute **`sequentially`** or **`in parallel`**.
+  - The data can be processed by each transform **`item by item`** or **`in a single batch`**.\
+ &nbsp;
+- Pipe and filter systems are best suited to `batch processing systems` and `embedded systems` where there is a `limited user interaction`.
+
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/7_aQMeglzDlPn1yOmyLck9AS0gqIKKSaX95VLl-epLyBG31ucnu38f29X-IvRmztEU9tkbPpyaHi)
+ - An organization has issued invoices to customers.
+ - Once a week, payments that have been made are reconciled with the invoice.
+   - For those invoices that **have been paid**, a receipt is issued.
+   - For those invoices that **have not been paid within the allowed payment time**, a remainder is issued.
+
+### 6.4 Application Architectures
+> Application systems are intended to meet a business or an organizational need.
+
+> All business have much in common-they need to:
+> - Hire people.
+>  - Issue invoices.
+>  - Keep accounts and so on.
+
+> Businesses operating in the same `sector` use common-sector specific applications.
+
+ - These commonalities have led to the development of software architectures that describe the structure and organization of particular types of software systems.
+ - **Applications architectures** encapsulate the `principal characteristics` of a `class of systems`.
+ - For example, in **real time systems**, there might be generic architectural models of different system types, such as:
+   - Data collection systems.
+   - Monitoring systems.
+ - Although instances of these systems differ in detail, the common architectural structure can be **`reused`** when developing new systems of the same type.
