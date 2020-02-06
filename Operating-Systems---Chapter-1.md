@@ -10,8 +10,8 @@
 > 7. Network interfaces.</br>
 > 8. Various other input/output devices.
 
- - The program that users interact with, usually called the **shell** when it is `text-based` and the **Graphical User Interface (GUI)** when it uses `icons`, is actually *not part of the operating system*, although it uses the operating system to get its work done.\
- &nbsp;
+ - The program that users interact with, usually called the **shell** when it is `text-based` and the **Graphical User Interface (GUI)** when it uses `icons`, is actually *not part of the operating system*, although it uses the operating system to get its work done.
+#### Modes
  - Most computers have two modes of operation:
     1. **Kernel mode (supervisor mode).** 
     2. **User mode.**
@@ -33,17 +33,45 @@
        - For example, there is often a program that allows users to change their passwords
      - Pieces of what is traditionally considered to be the operating system (such as the file system) runs in user space.
 
-#### Size
- - Operating systems are huge, complex, and long lived.
- - The source code of the heart of an operating system like **Linux** or **Windows** is on the order of `5 million lines` of code or mode.
- - When essential shared libraries are included, Windows is well `over 70 million lines of code`.
-    - This excludes basic application software (like Windows Explorer, Windows Media Player, and so on).
-
-### 1.1 WHAT IS AN OPERATING SYSTEM?
- - Operating systems perform two essentially unrelated functions:
+## 1.1 WHAT IS AN OPERATING SYSTEM?
+ - Operating systems are **programs** that perform **two** essentially unrelated functions:
     1. Providing application programmers and application programs a `clean abstract of resources` instead of the messy hardware ones.
-    2. Managing these hardware resources.
-#### 1.1.1 The Operating System as an Extended Machine
+   2. Managing these hardware resources.
+       - A computer system has many resources that maybe required to solve a problem:
+           - **CPU time**.
+           - **Memory space**.
+          - **File-storage space**.
+         - **I/O devices**.
+      - The operating system acts as a manager for these resources.
+      - Facing numerous and possibly conflicting requests for resources, the operating system must decide how to allocate them to **specific programs** and **specific users** so that it can operate the computer system **efficiently** and **fairly**.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/eIShMjRfeb6DVb3x89hTKGeWISsiBXexz8lqWQ6ng-mFCO75h6UmHdM6hX-HykPhZBjFQAXGM1Tb)
+
+#### Size
+ - Operating systems are `huge`, `complex`, and `long-lived`, and thus must be created `piece by piece`.
+ - Each of these pieces should be a `well-delineated portion` of the system, with carefully defined `inputs`, `outputs`, and `functions`.\
+&nbsp;
+ - The source code of the heart of an operating system like **Linux** or **Windows** is on the order of `5 million lines` of code or mode.
+ - When `essential shared libraries` are included, Windows is well `over 70 million lines of code`.
+    - This `excludes basic application` software (like Windows Explorer, Windows Media Player, and so on).
+#### User View
+  - **Mainframe operating systems:** are designed primarily to `optimize utilization of hardware`.
+  - **Personal Computer (PC) operating systems:** support complex games, business applications, and everything in between.
+  - **Mobile computer operating systems:** provide an environment in which a user can easily interface with the computer to execute programs.
+> Thus, some operating systems are designed to be **convenient**, others to be **efficient**, and others to be **some combination** of the two.
+ - **User in front of a PC (monitor, keyboard, mouse, and a system unit) -->**
+    - Such a system is designed for one user to monopolize its resources.
+    - Then goal is maximize the work (or play) that the user is performing.
+    - In this case, the operating system is designed mostly for **use of use**, with some attention paid to **performance** and none paid to **resource utilization** - how various hardware and software resources are shared.
+ - **User in front of a terminal connected to a mainframe or minicomputer -->** 
+   - Other users are accessing the same computer through other terminals.
+   - These users share resources and may exchange information.
+   - The operating system in such cases are designed to maximize **resource utilization** - to assure that all available CPU time, memory, and I/O are used efficiently and that no individual user takes more than his fair share use.
+ - **User in front of a workstation connected to networks of other workstations and servers -->**
+    - These users have `dedicated resources at their disposal`, but they share resources such as `networking` and `servers`, including `file`, `compute` and `print` servers.
+    - Therefore, their operating systems is designed to compromise between **individual usability** and **resource utilization**.
+
+### 1.1.1 The Operating System as an Extended Machine
  - The **architecture** (`instruction set, memory organization, I/O, and bus structures`) of most computers at the machine-language level is primitive and awkward to program, especially for input and output.\
 &nbsp;
  - The modern **SATA (Serial ATA)** hard disks used on most computers.
@@ -62,7 +90,7 @@
     - Both `Windows Desktop` and `line-oriented command prompt` are programs running on the Windows operating system and use the abstractions Windows provides, but they offer very different user interfaces.
     - Similarly, a Linux user running `Gnome or KDE` sees a very different interface than a Linux user working directly on top of the `underlying X Window System`, but the underlying operating system abstractions are the **same in both cases**.
 
-### 1.2 The Operating System as a Resource Manager
+### 1.1.2 The Operating System as a Resource Manager
  - The concept of operating systems as primarily providing abstractions to application programmers is a **top-down approach**.
  - An alternative, **bottom-up**, view the job of the operating system is to provide for an `orderly and controlled allocation` of the processors, memories, and I/O devices among the `various programs wanting them`.
  - In short, this view of the operating system holds that its primary task is:
@@ -80,7 +108,7 @@
  - The first lines of printout might be from program 1, the next few from program 2, then some from program 3, and so forth. The result would be `utter chaos`.
  - The operating system can bring order to the potential chaos by **buffering all the output** destined for the printer on the **disk**.
 
-### 1.2 HISTORY OF OPERATING SYSTEMS
+## 1.2 HISTORY OF OPERATING SYSTEMS
  - The first true digital computer was designed by the `English mathematician` **Charles Babbage** (1792-1871).
    -  He never got his "analytical engine" to work properly because it was purely mechanical, and the technology of his day could not produce the required wheels, gears, and cogs to the high precision he needed.
    - He hired the woman `Ada Lovelace` as the world's first programmer.
@@ -305,12 +333,15 @@
     - There are many such processors, manufactured by companies like `AMD` and `Intel`, and under the hood they often differ considerably: processors may be `32 bits` or `64 bits` with few or many cores and pipelines that may be deep or shallow, and so on.
 
 ## 1.3 COMPUTER HARDWARE REVIEW
-> An operating system is intimately tied to the `hardware` of the computer.</br>
-> It extends the computer `instruction set` and `manages it resources`.
 
-![enter image description here](https://lh3.googleusercontent.com/fDT2_E6-t3Wmhh1iL5ZMXw-KANpYIlSEMUBRHATGC6uCvETOjCx6e9ajSnGPnl8HZ60T5qA1rdMS)
+![enter image description here](https://lh3.googleusercontent.com/fDT2_E6-t3Wmhh1iL5ZMXw-KANpYIlSEMUBRHATGC6uCvETOjCx6e9ajSnGPnl8HZ60T5qA1rdMS)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/oXndtOAgEW0wi02afxO_GqXR4e9gsQy2kkkMCWRJekOAHG2aJEFqEE3mvEfKLYUbSQGcO-2L3aGq)
  - The `CPU`, `memory`, `I/O devices` are all connected by a **system bus** and communicate with each another over it.
- - Modern personal computers have a more complicated structure, involving **`multiple buses`**.
+ - Modern personal computers have a more complicated structure, involving **`multiple buses`**.\
+&nbsp;
+ - The CPU and the device controllers can execute in `parallel`, competing for `memory cycles`.
+ - To ensure orderly access to the shared memory, a `memory controller synchronizes` access to the memory.
 
 ### 1.3.1 Processors
 > The "brain" of the computer is the CPU.
@@ -530,22 +561,26 @@ into the disk address where the file is located can be cached to avoid repeated 
  - Once the sector is under the head, reading or writing occurs at a rate of `50MB/sec` on `low-end disks` to `160 MB/sec` on `faster ones`.
 
 ### 1.3.4 I/O Devices
-> The CPU and memory are not the only resources that the operating system must manage.
+
 ##### Controllers
  - The **controller** is a `chip` or `set of chips` that physically controls the device.
- - It accepts `commands` from the operating system and carries them out.
+ - It `accepts commands` from the operating system and carries them out.
    - For example, to read data from the device.\
 &nbsp;
  - For example, a disk controller might accept a command to read sector 11,206 from disk 2.
    - The controller has to convert this linear sector number to a cylinder, sector, and head.
-   - This conversion may be complicated by the fact that outer cylinders have more sectors than inner ones and that some bad sectors have been remapped into other ones.
-   - Then the cylinder has to determine which cylinder the disk arm is on and give it a command to move in or out the requisite number of cylinders.
-   - It has to wait until the proper sector has rotated under the head and then start reading and `storing the bits as they come off`, removing the `preamble` and computing the `checksum`.
-   - Finally, it has to assemble the incoming bits into words and store them in memory.
+   - This conversion may be complicated by the fact that outer cylinders have more sectors than inner ones and that some bad sectors have been remapped into other ones.\
+   &nbsp;
+   - Then the controller has to determine which cylinder the disk arm is on and give it a command to move in or out the requisite number of cylinders.
+   - It has to wait until the proper sector has rotated under the head.\
+   &nbsp;
+   - And then `start reading` and `storing the bits as they come off`, **removing** the `preamble` and **computing** the `checksum`.
+   - Finally, it has to assemble the incoming bits into words and store them in memory.\
+  &nbsp;
    - To do all this work, controllers often contain small embedded computers that are programmed to do their work.
 
 ##### Devices
- - Devices have fairly simple interfaces, both because they `cannot do much` and to `make them standard`.
+ - Devices have fairly `simple interfaces`, both because they `cannot do much` and to `make them standard`.
  - The latter is needed so that any SATA disk controller can handle any SATA disk, for example.\
 &nbsp;
  - **SATA** stands for **Serial ATA** and **ATA** in turn stands for **AT Attachment**.
@@ -553,13 +588,13 @@ into the disk address where the file is located can be cached to avoid repeated 
 &nbsp;
 ##### Drivers
  - Because each type of controller is different, different software is needed to control each one.
- - **Device Driver:** the software that talks to a controller, giving it commands and accepting responses.
+ - **Device Driver:** the `software` that talks to a controller,`giving it commands` and `accepting responses`.
  - Each controller manufacturer has to supply a driver for each operating system it supports.\
  &nbsp;
  ##### Drivers' Location
  - To be used, the driver has to be put into the operating system so it can run in kernel mode.
  - Drivers can actually run outside the kernel, and operating systems like **Windows** and **Linux** nowadays do offer support for doing so.
- - Only very few current systems, such as MINIX 3, run all drivers in user space.
+ - Only very few current systems, such as **MINIX 3**, run all drivers in user space.
  - Drivers in user space must be allowed to access the device in a controlled way, which is not straightforward.\
 &nbsp;
 ##### Putting the Drivers in the Kernel
@@ -708,34 +743,37 @@ into the disk address where the file is located can be cached to avoid repeated 
 ### 1.3.6 Booting the Computer
  - Every PC contains a **parentboard** formerly called **motherboard**.
  - On the parentboard is a `program` called the **system BIOS (Basic Input Output System)**.
- - The BIOS contains low-level I/O software, including:
+ - The BIOS contains `low-level I/O software`, including:
     - Procedures to read the keyboard.
     - Procedure to write to the screen.
     - Procedures to do disk I/O.
- - Nowadays, the system BIOS is held in flash RAM, which is nonvolatile but which can be updated by the operating system when bugs are found.\
+ - Nowadays, the system BIOS is held in **firmware:** `ROM` or `EEPROM` or `flash RAM,` which is `nonvolatile` but which `can be updated by the operating system` or when bugs are found.\
 &nbsp;
  - When the computer is booted,
    1. The BIOS is started.\
 &nbsp;
    3. It first checks to see how much RAM is installed.
-   4. Whether the keyboard and other basic devices are installed and responding correctly.
+   4. Whether the keyboard and other basic devices are `installed` and `responding correctly`.
    5. It starts out by scanning the PCIe and PCI buses to detect all the devices attached to them.
    6. If the devices present are different from when the system was last booted, the new devices are configured.\
 &nbsp;
    7. The BIOS then determines the boot device by trying a list of devices stored in the CMOS memory.
    8. The user can change this list by entering a `BIOS configuration program` just after booting.
-   9. Typically, an attempt is made to boot from a CD-ROM drive (or sometimes USB) drive.
-   10. If that fails, the system boots from the hard disk.
-   11. The first sector from the boot device is read into memory and executed.\
+   9. Typically, an attempt is made to boot from a `CD-ROM drive` (or sometimes `USB drive`).
+   10. If that fails, the system boots from the hard disk.\
 &nbsp;
-   13.  This sector contains a program that normally examines the `partition table` at the end of the `boot sector` to determine which `partition is active`.
-   14. Then a secondary boot loader is read in from that partition.
-   15. This loader reads in the operating system from the active partition and starts it.
-   16. The operating system then queries the BIOS to get the configuration information.
-   17. For each device, it checks to see if it has the device driver.
-   18. If not, it asks the user a CD-ROM containing the driver(supplied by the device manufacturer) or to download it from the internet.
-   19. Once it has all the device drivers, the operating system loads them into the kernel.
-   20. Then it `initializes all its tables`, creates whatever `background processes` are needed, and starts up a `login program or GUI`.
+   11. The first sector from the boot device is read into memory and executed.
+   12.  This sector contains a program that normally examines the `partition table` at the end of the `boot sector` to determine which `partition is active`.
+   13. Then a secondary boot loader is read in from that partition.
+   14. It initializes all aspects of the system, from `CPU registers` to `device controllers` to `memory contents`.
+   15. This loader reads in the operating system from the active partition and starts it.\
+  &nbsp;
+   17. The operating system then queries the BIOS to get the configuration information.
+   18. For each device, it checks to see if it has the device driver.
+   19. If not, it asks the user for a CD-ROM containing the driver (supplied by the device manufacturer) or to download it from the internet.
+   20. Once it has all the device drivers, the operating system loads them into the kernel.
+   21. Then it `initializes all its tables`, creates whatever `background processes (system process) or (system daemons)` are needed, and starts up a `login program or GUI`.
+   22. On **Unix**, the first system process is **"init"**, and it starts many other daemons.
 
 ## 1.4 THE OPERATING SYSTEM ZOO
 ### 1.4.1 Mainframe Operating System
