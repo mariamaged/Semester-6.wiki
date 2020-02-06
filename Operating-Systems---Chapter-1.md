@@ -10,7 +10,7 @@
 > 7. Network interfaces.</br>
 > 8. Various other input/output devices.
 
- - The program that users interact with, usually called the **shell** when it is `text-based` and the **Graphical User Interface (GUI)** when it uses `icons`, is actually *not part of the operating system*, although it uses the operating system to get its work done.
+> The program that users interact with, usually called the **shell** when it is `text-based` and the **Graphical User Interface (GUI)** when it uses `icons`, is actually *not part of the operating system*, although it uses the operating system to get its work done.
 #### Modes
  - Most computers have two modes of operation:
     1. **Kernel mode (supervisor mode).** 
@@ -599,9 +599,12 @@ into the disk address where the file is located can be cached to avoid repeated 
 &nbsp;
 ##### Putting the Drivers in the Kernel
  -  There are three different ways the driver can be put in the kernel:
-    1. The first way is to `relink the kernel with the new driver` and then `reboot the system`. Many older `UNIX systems` work like this.
-    2. The second way is to make an `entry in an operating system file` telling it that it needs the driver and then `reboot the system`. At boot time, the operating system goes and finds the drivers it needs and loads them. `Windows` works this way.
-    3. The third way is for the operating system to be able to `accept new drivers while running and install them on the fly without the need to reboot`. Hot-pluggable devices, such as USB and and IEEE 1394 devices, always need **dynamically loaded drivers**.\
+    1. The first way is to `relink the kernel with the new driver` and then `reboot the system`. Many **older UNIX systems** work like this.
+    2. The second way is to make an `entry in an operating system file` telling it that it needs the driver.
+       - And then reboot the system. 
+       - At boot time, the operating system goes and finds the drivers it needs and loads them. 
+       - **Windows** works this way.
+    4. The third way is for the operating system to be able to `accept new drivers while running and install them on the fly without the need to reboot`. **Hot-pluggable devices**, such as **USB** and and **IEEE 1394 devices**, always need **`dynamically loaded drivers`**.\
 &nbsp;
  - Every controller has a **number of registers** that are used to communicate with it. 
  - For example, a minimal disk controller might have registers for specifying:    
@@ -609,36 +612,42 @@ into the disk address where the file is located can be cached to avoid repeated 
     - Memory Address.
     - Sector count.
     - Direction (read or write).
- - To activate the controller, the driver gets a command from the operating system, then translates it into the **appropriate values** to **write** into the device registers.
+ - To activate the controller, the driver gets a command from the operating system, then **translates it** into the **appropriate values** to **write** into **the device registers**.
  - The collection of all device registers forms the **I/O port space**.
 
 ##### Input and Output
+![enter image description here](https://lh3.googleusercontent.com/CZ8IwjEY2uLdSYYwRaan_2rPIzBFlHl5qzc9T8wzzFLeg2XBlqARV9GfRLTIGZcdLwh8kTzZVL9Q)
  - Input and output can be done in three ways:
-    1. In the simplest method, a `user program issues` a **system call**, which the kernel then translates into a **procedure call** to the **appropriate driver**.
-       -  The driver then starts the I/O and sits in a tight loop continuously polling the device to see if it is done (usually there is some bit that indicates that the device is still busy).
-       - When the I/O has completed, the driver puts the data (if any) where they are needed and returns.
+    1. In the simplest method, a `user program issues` a **system call/monitor call**, which the kernel then translates into a **procedure call** to the **appropriate driver**.
+       -  The driver then `starts the I/O` and sits in a tight loop continuously polling the device to see if it is done (usually there is some bit that indicates that the device is still busy).
+       - The controller starts the transfer of data from the device to its local buffer.
+       - When the I/O has completed, the driver `puts the data (if any) where they are needed` and `returns`.
        - The operating system then returns controls to the caller.
        - The method is called **busy waiting** and has the disadvantage of tying up the CPU polling the device until it is finished.
    2. The second method is for the driver to start the device and ask it to give an interrupt when it is finished.
-      - At that point, the driver returns.
+      - At that point, the driver returns, and the operating system may return control to the caller.
       - The operating system then blocks the caller if need be and looks for other work to do.
-      - When the controller detects the end of the transfer, it generates an **interrupt** to signal completion.
+      - When the **controller detects the end of the transfer**, it generates an **interrupt** to signal completion.
  ##### Interrupts
- ![enter image description here](https://lh3.googleusercontent.com/crHlQgh0bojrhAm8Z7r8TiKA5rZbqpewRRro5MK2ojG_oaPBptuccuaYZ0C8_t9BOcR9rksfQSTJ)
+ ![enter image description here](https://lh3.googleusercontent.com/crHlQgh0bojrhAm8Z7r8TiKA5rZbqpewRRro5MK2ojG_oaPBptuccuaYZ0C8_t9BOcR9rksfQSTJ)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/eglY5Tb5cL7hw3tHBmV37pQhoQBf9HwrM8pRzvXxacUj-1l4YlU7XDmXeNHbqD4cpEME20Q6g_Zs)\
+ &nbsp;
+ 
   - **In step 1 -->** 
     - The driver tells the controller what to do by writing into its device registers.
     - The controller then starts the device.
 - **In step 2 -->** 
-  - When the controller has finished `reading or writing the number of bytes it has been told to transfer`, it signals the `interrupt controller chip` using `certain bus lines`.
+  - When the controller has finished `reading or writing the number of bytes it has been told to transfer`, it `signals` the `interrupt controller chip` using `certain bus lines`.
 - **In step 3 -->**
-  - If the interrupt controller is ready to accept the interrupt (which it may not be if it is busy handling higher-priority one), it **`asserts`** a **`pin`** on the CPU chip telling it.  
+  - If the interrupt controller is ready to accept the interrupt (which it may not be if it is busy handling higher-priority one or if its disabled), it **`asserts`** a **`pin`** on the CPU chip telling it.  
  - **In step 4 -->**
-   - The interrupt controller puts the number of the device on the bus so the CPU can read it and know which device just finished (many devices may be running at the same time).
+   - The interrupt controller **`puts the number of the device on the bus`** so the CPU can read it and know which device just finished (many devices may be running at the same time).
   - **In step 5** -->
      - Once the CPU has decided to take the interrupt, the program counter and PSW are typically then pushed into the current stack and the CPU switched into kernel mode.
-     - The device number may be used as an `index` into `part of memory` to find the **address** of the **interrupt handler** for this device.
+     - The `device number` may be used as an `index` into `part of memory` to find the **address** of the **interrupt handler** for this device.
      - This part of memory is called **interrupt vector**.
-     - Once the interrupt handler (part of the driver for the interrupting device) has started, it removes the stacked program counter and PSW and saves them, then queries the device to learn its status.
+     - Once the interrupt handler (part of the driver for the interrupting device) has started, it `removes the stacked program counter` and `PSW` and saves them, then `queries the device` to learn its status.
      - When the handler is all finished, it returns to the previously running user program to the first instruction that was not yet executed.
 
 3. The third method for doing I/O makes use of special hardware: a **DMA (Direct Memory Access)** chip that can control the flow of bits between memory and some controller without constant CPU intervention.
@@ -647,7 +656,7 @@ into the disk address where the file is located can be cached to avoid repeated 
         - The device.
         - Memory addresses involved.
         - Direction.
-      - When the DMA chip is done, it causes an interrupt, which is handles as described above.\
+      - When the DMA chip is done, it causes an interrupt, which is handled as described above.\
   &nbsp;
    - Interrupts can (and often do) happen at highly inconvenient moments.
    - For example, while another interrupt handler is running.
@@ -774,7 +783,42 @@ into the disk address where the file is located can be cached to avoid repeated 
    20. Once it has all the device drivers, the operating system loads them into the kernel.
    21. Then it `initializes all its tables`, creates whatever `background processes (system process) or (system daemons)` are needed, and starts up a `login program or GUI`.
    22. On **Unix**, the first system process is **"init"**, and it starts many other daemons.
+### 1.3.8 Computer System Architecture
+#### Single-Processor Systems
+> Until recently, most computer systems used a single processor.
+- On a single-processor system, there is **`one main CPU`** capable of executing a `general-purpose instruction set`, including instructions from user processes.
+- Almost all single-processor systems have other **`special-purpose processors`** as well.
+  - They may come in the form of device-specific processors such as `hard disk, keyboard, and graphics controllers`.
+  - Or in` mainframes`, they may come in the form of more general-purpose processors, such as `I/O processors` that move data rapidly among the components of the system.\
+ &nbsp;
+  - All of these special-purpose processors run a `limited instruction set` and do no run user processors.\
+  &nbsp;
+  - Sometimes, they are managed by the operating system, in that the operating system sends them information about their task and monitors their status. 
+    - For example, a `disk-controller microprocessor` receives a sequence of requests from the main CPU and implements its own **disk queue and scheduling algorithm**.
+    - For example, a `micropessor inside the keyboard` converts the `keystrokes` into `codes` to be sent to the CPU.
+   - In other systems or circumstances, special-purpose processors are **low-level components** **built into the hardware**. The operating system cannot communicate with these processors. They do their job autonomously.
+#### Multiprocessor Systems
+> Within the past several years, **multiprocessor systems/ parallel systems/ multi-core systems** have begun to dominate the landscape of computing.
+#### Advantages
+1. **Increased throughput:**
+  - By increasing the number of processors, we expect to get more work done in less time.
+  - The speed-up ratio with *N* processors is not *N*, however; rather, it is `less than` *N*.
+  - When multiple processors cooperate on a task, a certain amount of **`overhead`** is incurred in keeping all the parts working correctly.
+  - This overhead, plus **`contention for shared resources`**, lowers the expected gain from additional resources.
+2. **Economy of a scale.**
+ - Multiprocessor systems can cost less than equivalent multiple single-processor systems, because they can share `peripherals`, `mass storage`, and `power supplies`.
+3. **Increased reliability**. 
+- If `functions` can be `distributed properly` among several processors, then the `failure` of one processor will not `halt` the system, only `slow it down`.
+- Increased reliability of a computer system is crucial in many applications.
+- The ability to continue providing service proportional to the level of surviving hardware is **graceful degeneration**.
+- Some systems go beyond graceful degeneration and are called **fault tolerant**, because they can suffer a failure of any single component and still continue operation.
 
+#### Fault Tolerance
+ - Requires a mechanism to allow the failure to be detected, diagnosed, and if possible, corrected.
+ - The system consists of **multiple pairs** of CPUs, working in **lockstep**.
+ - Both processors in the pair execute each instruction and `compare the results`.
+ - If the results differ, then one CPU of the pair is at fault, and `both are halted`.
+ - 
 ## 1.4 THE OPERATING SYSTEM ZOO
 ### 1.4.1 Mainframe Operating System
  - Mainframes are making something of a comeback :
