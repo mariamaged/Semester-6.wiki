@@ -783,7 +783,7 @@ into the disk address where the file is located can be cached to avoid repeated 
    20. Once it has all the device drivers, the operating system loads them into the kernel.
    21. Then it `initializes all its tables`, creates whatever `background processes (system process) or (system daemons)` are needed, and starts up a `login program or GUI`.
    22. On **Unix**, the first system process is **"init"**, and it starts many other daemons.
-### 1.3.8 Computer System Architecture
+### 1.3.7 Computer System Architecture
 #### Single-Processor Systems
 > Until recently, most computer systems used a single processor.
 - On a single-processor system, there is **`one main CPU`** capable of executing a `general-purpose instruction set`, including instructions from user processes.
@@ -799,6 +799,8 @@ into the disk address where the file is located can be cached to avoid repeated 
    - In other systems or circumstances, special-purpose processors are **low-level components** **built into the hardware**. The operating system cannot communicate with these processors. They do their job autonomously.
 #### Multiprocessor Systems
 > Within the past several years, **multiprocessor systems/ parallel systems/ multi-core systems** have begun to dominate the landscape of computing.
+
+![enter image description here](https://lh3.googleusercontent.com/b7Vc9wQbBvQ6qSSkXQmnbQ3Z9bsum2QNeRIDP9pmZBz1-iBmYyjmAwtUBChaxUORQXk_9QMsEm9M)
 #### Advantages
 1. **Increased throughput:**
   - By increasing the number of processors, we expect to get more work done in less time.
@@ -814,11 +816,41 @@ into the disk address where the file is located can be cached to avoid repeated 
 - Some systems go beyond graceful degeneration and are called **fault tolerant**, because they can suffer a failure of any single component and still continue operation.
 
 #### Fault Tolerance
- - Requires a mechanism to allow the failure to be detected, diagnosed, and if possible, corrected.
+ - Requires a mechanism to allow the failure to be `detected`, `diagnosed`, and if possible, `corrected`.
  - The system consists of **multiple pairs** of CPUs, working in **lockstep**.
  - Both processors in the pair execute each instruction and `compare the results`.
  - If the results differ, then one CPU of the pair is at fault, and `both are halted`.
- - 
+ - The process that was being executed is then moved to another pair of CPUs, and the instruction that failed is restarted.
+ - This solution is **expensive**, since it involves special hardware and considerable hardware duplication.\
+&nbsp;
+ - **Asymmetric multiprocessing:** in which each processor is assigned a specific task.
+   - A **boss** processor controls the system.
+   - The other processors look to the boss for instruction.
+   - Or have predefined tasks.
+   - This scheme defines a **`boss-worker`** relationship.
+   - The boss processor schedules and allocates work to the worker processors.
+  - **Symmetric multiprocessing:** in which each processor performs all tasks within the operating system.
+     - SMP means that all processors are peers; no boss-worker relationship exists between processors.
+    - Notice that each processor has its `own set of registers`, as well as `private or-local-cache`.
+    - However, all processors share `physical memory`.\
+    &nbsp;
+    - An example of a SMP system is AIX, a commercial version of **UNIX** designed by **IBM**.
+    - An AIX system can be configured to employ dozens of processors.
+    - The benefit of this model is that many processes can run simultaneously - *N* processes can run if there *N* processors - without causing performance to deteriorate significantly.\
+    &nbsp;
+    - However, we must carefully control I/O to ensure that the data reach the appropriate processor.
+    - Also, since the CPUs are separate, one may be sitting **`idle`** while another is **`overloaded`**, resulting in **`efficiencies`**.
+    - These inefficiencies can be avoided if the processors share certain data structures.\
+   &nbsp;
+    - The difference between symmetric and asymmetric multiprocessing may result from either **hardware** or **software**.
+    - Separate hardware can differentiate the multiple processors.
+    - The software can be written to allow only boss and multiple workers.\
+  &nbsp;
+   - A recent trend in CPU design is to include multiple computing **cores** on a **single chip**.
+   - They can be more efficient than multiple chips with single cores because on-chip communication is faster than between-chip communication.
+   - In addition, one chip with multiple cores uses significantly **less power** than multiple single-core chips.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/bA5H55nZGnIC9pk0FT81Ede36XGM6Xw1U86r2F36eblrYrCmh4ovK0yhIH6lTE_MUwIE7btb9OIe)
 ## 1.4 THE OPERATING SYSTEM ZOO
 ### 1.4.1 Mainframe Operating System
  - Mainframes are making something of a comeback :
