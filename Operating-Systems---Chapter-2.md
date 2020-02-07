@@ -37,11 +37,11 @@
 #### Program vs Process
  - A **process** is an activity of some kind.
    - It has a program, input, output, and a state.
-   - A single processor may be shared among several processes, with some scheduling algorithm being accustomed to determine when to stop work on one process and service a different one.
+   - A single processor may be shared among several processes, with some `scheduling algorithm` being accustomed to determine when to stop work on one process and service a different one.
  - A **program** is something that may be stored on disk, not doing anything. 
  - It is worth noting that --> if a program is running twice, it counts as two processes.
 
-### 1.2.2 Process Creation
+### 2.1.2 Process Creation
  - Four principal events cause processes to be created: 
 1. **System initialization**.
 2. **Execution of a process-creation system call by a running process**.
@@ -49,26 +49,26 @@
 4. **Initiation of a new batch job**.
 #### System Inialization
  - `Foreground processes:` processes that interact with users and perform work for them.
- - `Background processes:` process that run in the background and are not associated with particular users, but instead have some specific function.
+ - `Background processes:` processes that run in the background and are not associated with particular users, but instead have some specific function.
      - One background process may be designed to accept incoming email, sleeping most of the day but suddenly springing to life when email arrives.
      - Another background process may be designed to accept incoming requests for web pages hosted on that machine, waking up when a request arrives to service the request.
      - They are called **daemons**.
      - Large systems like UNIX commonly have dozens of them.
 - In Unix --> the ***ps*** program can be used to list the running processes.
-- In Windows --> the task manager can be used.
+- In Windows --> the ***task manager*** can be used.
 
 #### Execution of a process-creation system call by a running process
   - Creating new processes is particularly useful when the work to be done can easily be formulated in terms of several related, but otherwise independent interacting processes.
 > For example, if a large amount of data is being fetched over a network for subsequent processing,</br>
 > 1. It may be convenient to create one process to fetch the data and put them in a shared buffer.</br>
-> 2. While a second process removes the data items and process them.
+> 2. While a second process removes the data items and processes them.
  - In **interactive systems**, 
     - Users can start a program by typing a command.
     - Or double-clicking an icon.
  - Technically, in all these cases, a new process is created by having an existing process execute a process creation system call.
    - That process may be a **running user process**, **system process invoked from the keyboard or mouse**, or a **batch-manager process**.
-- After the **fork**, the two processes have the same `environmental strings`, `core/memory image`, and the same `open files/file descriptors`.
-- In both UNIX and Windows systems, after a process is created, the parent and child have their own distinct address spaces. If either process changes a word in its address space, the change is not visible to the other process.
+- After the **fork**, the two processes have the same `environmental strings/variables`, `core/memory image`, and the same `open files/file descriptors`.
+- In both UNIX and Windows systems, after a process is created, the parent and child have their own `distinct address spaces`. If either process changes a word in its address space, the change is not visible to the other process.
 ##### Unix
 - Usually, the child process then executes **execve** or similar system call to change its memory image and run a new program.
 - The reason for this two-step process is to allow the child to `manipulate its file descriptors` after the fork but before the execve in order to accomplish `redirection` of `standard input`, `standard output`, and `standard error`.
@@ -85,3 +85,59 @@
     - Priority information.
     - A specification of the window to be created for that process (if any).
     - A pointer to a structure in which information about the newly created process is returned to the caller.
+
+### 2.1.3 Process Termination
+1. Normal exit (voluntary).
+2. Error exit (voluntary).
+3. Fatal error (involuntary).
+4. Killed by another process (involuntary).
+#### Normal exit
+ - Most processes terminate because they have done their work.
+>When a compiler has compiled the program given to it, the compiler executes a system call to tell the operating system that it is finished.
+- **Unix:** this call is called `exit`.
+- **Windows:** this call is called `ExitProcess`.
+#### Error Exit
+> If a user types the command --> cc foo.c
+
+to compile the program foo.c and no such file exists, the compiler simply announces this fact and exists.
+ - Instead, they pop up a dialog box and ask the user to try again.
+#### Fatal Error
+- The reason for termination is an error caused by the process, often due to a **program bug**.
+- Examples include: 
+  - Executing an illegal machine instruction.
+  - Referencing non-existent memory.
+  - Dividing by zero.
+ - In some systems (**UNIX**), a process can tell the operating system that it wishes to handle certain errors itself, in which case the process is **signaled (interrupted)** instead of terminated when one of the errors occurs.
+#### Killed by Another Process
+- A process may execute a system call telling the operating system to kill some other process.
+- **Unix:** this system call is called `kill`.
+- **Windows:** this system call is called `TerminateProcess`.
+- In both cases, the killer must have the necessary `authorization` to do this.
+- In some system, when a process terminates, wither voluntarily or otherwise, all processes it created are immediately killed as well.
+    - Neither **Unix** or **Windows** work like this though.
+
+### 2.1.4 Process Hierarchies
+- In some systems, when a process creates another process, the parent process and child process continue to be `associated in certain ways`.
+   - The child process can itself create more processes, forming a **process hierarchy**.
+
+#### Unix
+- A `process` and `all of its children` and `further descendants` together form a **process group**.
+- When a user sends a signal from the keyboard, the signal is delivered to all members of the process group currently associated with the keyboard (`usually all active processes that were created in the current window`).
+- Individually, each process can:
+   - Catch the signal.
+   - Ignore the signal.
+   - Take the default action, which is to be killed the signal.\
+ &nbsp;
+ - A special process, called `init` is present in the boot image.
+ - When it starts running, it `reads a file` telling how much `terminals` there are.
+ - Then it forks off a new process per terminal.
+ - These processes wait for someone to log in.
+ - If a login is successful, the login process executes a shell to accept commands.
+ - These commands may start up more processes, and so forth.
+ - Thus, all processes in the whole system belong to a single tree, with *init* at the root.
+
+#### Windows
+- In contrast, Windows has no concept of process hierarchy. All processes are **equal**.
+- The only hint of a process hierarchy is when a process is created, the parent is given a special token (called a **handle**) that it can use to **control the child**.
+- However, it is free to pass this token to some other process, thus `invalidating the hierarchy`.
+- Processes in Unix cannot disinherit their children.
