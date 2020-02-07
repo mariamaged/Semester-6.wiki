@@ -1,4 +1,3 @@
-
 # Operating Systems - Introduction
 > A modern computer consists of:</br>
 > 1. One or more processors.</br>
@@ -847,10 +846,33 @@ into the disk address where the file is located can be cached to avoid repeated 
     - The software can be written to allow only boss and multiple workers.\
   &nbsp;
    - A recent trend in CPU design is to include multiple computing **cores** on a **single chip**.
-   - They can be more efficient than multiple chips with single cores because on-chip communication is faster than between-chip communication.
+   - They can be more efficient than multiple chips with single cores because **on-chip communication is faster** than between-chip communication.
    - In addition, one chip with multiple cores uses significantly **less power** than multiple single-core chips.\
  &nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/bA5H55nZGnIC9pk0FT81Ede36XGM6Xw1U86r2F36eblrYrCmh4ovK0yhIH6lTE_MUwIE7btb9OIe)
+## 1.4 Operating System Structures/Operations/Services
+### 1.4.1 Operating Systems Structure
+#### Multiprogramming
+ - Single users frequently have multiple programs running.
+ - The operating system keeps several job in memory simultaneously.
+ - The jobs are kept initially on the disk in the **job pool**.
+ -  Multiprogramming increases `CPU utilization` by organizing jobs (code and data) so that the CPU always has one to execute.\
+&nbsp;
+ - The operating system picks and begins to execute one of the jobs in memory.
+ - Eventually, the job may have to wait for some task, such as an `I/O operation` to complete.
+ - In a **non-multiprogrammed system,** the CPU would sit idle.
+ - In a **multiprogrammed system,** the operating system simply switches to, and executes, another job.   
+    - Eventually, the first job finishes waiting and gets the CPU back.\
+ &nbsp;
+> Multiprogramming does not provide for user interaction with the system.
+#### Time-sharing/ multi-tasking
+- It is a logical extension of multiprogramming.
+- In time-sharing systems, the CPU executes multiple jobs by switching among them, but the switches occur **so frequently** that the user can interact with each program while it is running.
+- Time-sharing requires an **interactive computer system**, which provides direct communication between the user and the system.
+- The user gives instruction to the operating system or to `a program directly`, using an input device such as keyboard, mouse, touch pad, or touch screen, and waits for immediate results on an output device.
+- Accordingly, the **response time** should be short-typically `less than one second`.\
+&nbsp;
+
 ## 1.4 THE OPERATING SYSTEM ZOO
 ### 1.4.1 Mainframe Operating System
  - Mainframes are making something of a comeback :
