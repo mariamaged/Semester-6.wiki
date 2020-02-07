@@ -628,6 +628,8 @@ into the disk address where the file is located can be cached to avoid repeated 
       - The operating system then blocks the caller if need be and looks for other work to do.
       - When the **controller detects the end of the transfer**, it generates an **interrupt** to signal completion.
  ##### Interrupts
+![enter image description here](https://lh3.googleusercontent.com/FgNyW4muMEplHt9Ljze5FnOkOmlOdFI0ARB5kB766nYniDFA1Y_dDKGZADSnz_v8574Cv_FPFJaf)\
+&nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/crHlQgh0bojrhAm8Z7r8TiKA5rZbqpewRRro5MK2ojG_oaPBptuccuaYZ0C8_t9BOcR9rksfQSTJ)\
  &nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/eglY5Tb5cL7hw3tHBmV37pQhoQBf9HwrM8pRzvXxacUj-1l4YlU7XDmXeNHbqD4cpEME20Q6g_Zs)\
