@@ -48,5 +48,101 @@
 
 > In reality, the distinction between different types of requirements is not as clear cut as these simple definitions suggest.
 
-- A user requirement concerned with security, such as a statement limiting `access to authorized users`, may appear to be a non-functional requirement.
-   - However, when developed in more detail, this requirement may generate other requirements that are clearly functional, such as the need to include user authentication facilities in the system. 
+- A user requirement concerned with security, such as a statement `limiting access to authorized users`, may appear to be a non-functional requirement.
+   - However, when developed in more detail, this requirement may generate other requirements that are clearly functional, such as the need to include `user authentication facilities` in the system. 
+
+### 4.1.1 Functional Requirements
+- These requirements depend on:
+   - The type of software being developed.
+   - The expected users of the system.
+   - The general approach taken by the organization when writing requirements.
+#### Examples for Mentcare System
+1. A user shall be able to search the appointment lists for all clinics.
+2. The system shall generate each day, for each clinic, a list of patients who are expected to attend appointments on that day.
+3. Each staff member using the system shall be uniquely identified by his or her eight-digit employee number.
+
+#### Few Notes on the Examples
+- These requirements show that functional requirements may be written at different levels of detail [contrast requirements 1 and 3].\
+&nbsp;
+- **`Imprecision`** in the requirements specification can lead to **disputes** between customers and software developers.
+- For example, the first Mentcare system requirement in the above list states that a user shall be to search the appointments lists for all clinics.
+  - The rationale for this requirement is that patients with mental health problems are sometimes confused.
+  - They may have one appointment at one clinic but actually go to a different clinic.
+  - If they have an appointment, they will be recorded as having attended, regardless of the clinic.\
+  &nbsp;
+  - **A medical staff member** specifying a search requirement may expect "search" to mean that, given a `patient name`, the system looks for that name in `all appointments at all clinics`.\
+  &nbsp;
+   - **System developers** may interpret the requirement so that is easier to implement.
+   - Their search function may require the user to `choose a clinic` and then carry out the search for `all patients who attended that clinic`.
+   - This involves more user input and so takes longer to complete the search.\
+&nbsp;
+ - **Completeness:** means that all services and information required by the user should be defined.
+ - **Consistency:** means that all requirements should not be contradictory.
+ - Large systems have many stakeholders, with different `backgrounds` and `expectations`.
+    - Stakeholders are likely to have different-and often inconsistent-needs.
+    - These inconsistencies may not be obvious when the requirements are originally specified, and the inconsistent requirements may only be discovered after **`deeper analysis`** or during **`system development`**.
+
+### 4.1.2 Non-functional Requirements
+- They may relate to **emergent system properties** such as:
+   - Reliability.
+   - Response time.
+   - Memory use.
+ - Alternatively, they may define **constraints** on the **system implementation**, such as:
+    - The capabilities of I/O devices.
+    - The data representations used in interfaces with other systems.
+  - Nonfunctional requirements arise through **user needs** because of:
+     - Budget constraints.
+     - Organizational policies.
+     - The need for inter-operability with other software or hardware systems.
+     - External factors, such as **`safety regulations`** or **`privacy legislation`**.
+  - Types of non-functional constraints:
+  1. ***Product requirements:*** These requirements specify or constrain the runtime behavior of the software.
+     - Performance requirements for how fast the system must execute.
+     - How much memory it requires.
+     - Reliability requirements that set out the acceptable failure rate.
+     - Security requirements.
+     - Usability requirements.
+   2. ***Organizational requirements:*** These requirements are broad system requirements derived from policies and procedures in the customer's and developer's organizations.
+      - `Operational process requirements` that define how the system will be used (for example, the authentication process).
+      - `Development process requirements` that specify the programming language.
+      - The `development environment or process standards` to be used.
+      - `Environmental requirements` that specify the operating environment of the system.
+   3. ***External requirements:*** This broad heading covers all requirements that are derived from factors external to the system and its development process.
+      - `Regulatory requirements` that set out what must be done for the system to be approved for use by a regulator.
+      - `Legislative requirements` that must be followed to ensure that the system operates within the law.
+      - `Ethical requirements` that ensure that the system will be acceptable to its users and the general public.
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/bw_JuqNcCMLjfkncz7qWUf6W5P4-sX1C871itdnnJIraJrY5P8DAGovsPw26vGVNgwf3EtV5TI5-)\
+ &nbsp;
+  - Non-functional requirements are often more **`critical`** than individual functional requirements.
+     - System users can usually find ways to work around a system function that doesn't really meet their needs.
+     - However, failing to meet a non-functional requirement can mean the whole system is `unusable`.
+     - **Aircraft system:** if it does not meed its `reliability requirements`, it will not be certified as `safe for operation`.
+     - **Embedded control system:** if it fails to meet its `performance requirements`, the `control functions` will not operate correctly.\
+ &nbsp;
+  - The implementation of these requirements may be spread throughout the system:
+     1. Non-functional requirements may affect the overall `architecture` of a system rather than individual components.
+        - For example, to ensure that performance requirements are met in an embedded system, you may have to organize the system `to minimize communications between components`.
+     2. An individual non-functional requirement, such as security requirement, may generate `several, related functional requirements` that define `new system services` that re required if the non-functional requirement is to be implemented. 
+
+#### Examples for Mentcare System
+![enter image description here](https://lh3.googleusercontent.com/FCQsKHP-J9EqioBhzFLXudjaAxn37myQBx9WJqVvfzbSTeZ1cLMRsvXadOXzyTdWEzVn9t4s_5Go)
+
+#### Few Notes on the Examples 
+ - Whenever possible, you should write non-functional requirements **quantitatively** so that they can be **objectively** tested.
+ - You can measure these characteristics when the system is being tested to check whether or not the system has met its non-functional requirements.\
+ &nbsp;
+ - In practice, customers for a system often find it difficult to translate their goals into measurable requirements.
+ - For some goals, such as **maintainability**, there are `no simple metrics` that can be used.\
+&nbsp;
+ - In other cases, even when quantitative specification is possible, customers may not be able to `relate` their needs to these specifications.
+ - The don't understand what some number defining the reliability (for example) means in their `everyday experience with computers`.\
+&nbsp;
+ - Furthermore, the **cost** of objectively verifying measurable, non-functional requirements can be **very high**, and the  customers paying for the system may not think the costs are **justified**.\
+&nbsp;
+ - Non-functional requirements often conflict with and interact with other functional or non-functional requirement.
+ - For example, the identification requirement requires a **card reader** to be installed with each computer that connect to the system.
+ - However, there may be another requirement that requests **mobile access** to the system from doctors' or nurses' tablets or mobiles.
+ - These are not normally equipped with card readers so, in these circumstances, some **`alternative identification method`** may have to be supported.
+##### Metrics
+![enter image description here](https://lh3.googleusercontent.com/NpdtnhO-Q7kILvkxhRljt0f5_8BqzeYaQ392nBrQkzBr8T5Hsb5FVHbKGW14xpM32mK1COMEK0hX)
