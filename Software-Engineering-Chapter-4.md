@@ -110,9 +110,9 @@
    3. ***External requirements:*** This broad heading covers all requirements that are derived from factors external to the system and its development process.
       - `Regulatory requirements` that set out what must be done for the system to be approved for use by a regulator.
       - `Legislative requirements` that must be followed to ensure that the system operates within the law.
-      - `Ethical requirements` that ensure that the system will be acceptable to its users and the general public.
+      - `Ethical requirements` that ensure that the system will be acceptable to its users and the general public.\
  &nbsp;
- ![enter image description here](https://lh3.googleusercontent.com/bw_JuqNcCMLjfkncz7qWUf6W5P4-sX1C871itdnnJIraJrY5P8DAGovsPw26vGVNgwf3EtV5TI5-)\
+![enter image description here](https://lh3.googleusercontent.com/bw_JuqNcCMLjfkncz7qWUf6W5P4-sX1C871itdnnJIraJrY5P8DAGovsPw26vGVNgwf3EtV5TI5-)\
  &nbsp;
   - Non-functional requirements are often more **`critical`** than individual functional requirements.
      - System users can usually find ways to work around a system function that doesn't really meet their needs.
@@ -146,3 +146,53 @@
  - These are not normally equipped with card readers so, in these circumstances, some **`alternative identification method`** may have to be supported.
 ##### Metrics
 ![enter image description here](https://lh3.googleusercontent.com/NpdtnhO-Q7kILvkxhRljt0f5_8BqzeYaQ392nBrQkzBr8T5Hsb5FVHbKGW14xpM32mK1COMEK0hX)
+
+## 4.2 Requirements Engineering Processes
+![enter image description here](https://lh3.googleusercontent.com/o331gqJv5Ik5P2y0PUq-4XdvX8FzygsuBPHQ-YaQ7IrLVNI_whc4x993sIoBaJ9aijLOuvyjgs3v)\
+&nbsp;
+- The amount of **time** and **effort** devoted to each **activity** in an `iteration` depends on:
+     - The the stage of the overall process.
+     - The type of system being developed.
+     - The budget that is available.
+ - **Early in the process**, most effort will be spent on understanding `high-level business and functional requirements, and the user requirements for the system`.
+ - **Later in the process**, in the outer rings of the spiral, more effort will be devoted to eliciting and understanding the `non-functional requirements and more detailed system requirements`.\
+&nbsp;
+ - Agile development can be used instead of `prototyping` so that the requirements and the system implementations are developed together.\
+&nbsp;
+ - In virtually all systems, requirements change.
+     - The people involved develop a better understanding of what they want the software do.
+     - The organization buying the system changes.
+     - Modifications are made to the system's hardware, software, and organizational environment.
+
+## 4.3 Requirements Elicitation
+- During requirements engineering, `software engineers` work with `stakeholders` to find out about the:   
+   - Application domain.
+   - Work activities.
+   - Services and system features that the stakeholders want.
+   - The required performance of the system.
+   - Hardware constraints.
+ - Eliciting and understanding understanding requirements from system stakeholders is a difficult process:
+    1. Stakeholders often don't know what they want from a computer system except in the most `general terms`; they may find it hard to `articulate` what they want the system to do; they make `unrealistic demands` because they don't know `what is and what is not feasible`.
+    2. Stakeholders in a system naturally express requirements in their own terms and with implicit knowledge of their own work. Requirements engineers, without experience in the **customer's domain**, may not understand these requirements.
+    3. Different stakeholders, with diverse requirements, may express their requirements in different ways. Requirements engineers have to discover all **potential sources of requirements** and discover **commonalities** and **conflicts**.
+    4. Political factors may influence the requirements of a system. Managers may demand certain system requirements because these will allow them to increase their influence in the organization.
+    5. The economic and business **`environment`** in which the analysis takes place is **`dynamic`**. It inevitably changes during the analysis process. The importance of particular requirements may change. New requirements may emerge from new stakeholders who were not originally consulted.
+ - Each organization will have its own version or `instantiation` of this general model, depending on local factors:
+    - The expertise of the staff.
+    - The type of system being developed.
+    - The standards used.\
+&nbsp;
+ - The process activities are:
+ 1. *Requirements discovery and understanding*.
+    - This is the process of interacting with stakeholders of the system to discover requirements.
+    - **Domain requirements** from stakeholders and **documentation** are also discovered during this stage.
+2. *Requirements classification and organization*.
+   - This activity takes the **`unstructured collection`** of requirements.
+   - Groups *`related`** requirements.
+   - Organizes them into **`coherent clusters`**.
+3. *Requirements prioritization and negotiation*. 
+    - Inevitably, when multiple stakeholders are involved, requirements will conflict.
+    - This activity is concerned with prioritizing requirements and finding and resolving requirements conflicts through negotiation.
+  4. *Requirements documentation*.
+     - The requirements are documented and input into the next round of the spiral.
+     - An **`early draft`** of the software requirements documents may be produced at this stage.
