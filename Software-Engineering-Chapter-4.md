@@ -188,7 +188,7 @@
     - **Domain requirements** from stakeholders and **documentation** are also discovered during this stage.
 2. *Requirements classification and organization*.
    - This activity takes the **`unstructured collection`** of requirements.
-   - Groups *`related`** requirements.
+   - Groups **`related`** requirements.
    - Organizes them into **`coherent clusters`**.
 3. *Requirements prioritization and negotiation*. 
     - Inevitably, when multiple stakeholders are involved, requirements will conflict.
@@ -196,3 +196,48 @@
   4. *Requirements documentation*.
      - The requirements are documented and input into the next round of the spiral.
      - An **`early draft`** of the software requirements documents may be produced at this stage.
+
+### 4.3.1 Requirements Elicitation Techniques
+- Two fundamental techniques:
+  1. Interviewing, or talking to people about what they do.
+  2. Observation or ethnography, where you watch doing their job to see what **artifacts** they use, how they use them, and so on.
+#### 4.3.1.1 Interviewing
+1. **Closed interviews**, where the stakeholder answers a pre-defined set of questions.
+2. **Open interviews**. The requirements engineering team explores a range of issues with system stakeholders and hence develops a better understanding of their needs.\
+&nbsp;
+ - Eliciting domain knowledge through interviews can be difficult:
+    1. All application specialists use **jargon** specific to their area of work.
+    2. Some domain knowledge is so familiar to stakeholders that they either find it difficult to explain or they think it is so fundamental that it isn't worth mentioning.
+       - For example, for a librarian, it goes without saying, that `all acquisitions are catalogued before they are added to the library`.
+       - However, this may not be obvious to the interviewer, and so it isn't taken into consideration in the requirements.\
+ &nbsp;
+ - To be an effective interviewer, you should bear two things in mind:
+   1. You should be `open-minded`, `avoid-preconceived ideas about the system` and `willing to listen to the stakeholders`.
+      - If the stakeholder comes up with surprising requirements, then you should be willing to change your mind about the system.
+   2. You should prompt the interviewee to get discussions going by using a `spring-board question` or a `requirements proposal`, or by `working together on a prototype system`. They find it much easier to talk in a **defined context** rather than in **general terms**.
+
+#### 4.3.1.2 Ethnography
+- An **analyst** immerses himself or herself in the `working environment` where the system will be used.
+- The day-to-day work is observed, and notes are made of the **actual tasks** in which participants are involved.
+- The value of ethnography is that it helps discover `implicit` system requirements that reflect the actual ways that people work, rather than formal processes defined by the organization.\
+&nbsp;
+ - `Ethnography is particularly effective for discovering two types of requirements`:
+ 1. Requirements derived from the way in which people actually work, rather than the way in which business process definitions say they ought to work.
+   - <u>Example</u>:
+   -  **Air traffic controllers** may switch off a conflict alert system that detects aircraft with intersecting flight paths, even though normal control procedures specify that it should be used.
+     - **The conflict alert system** is sensitive and issues audible warnings even when planes are far apart.
+     - Controllers may find these distracting and prefer to use other strategies to ensure that planes are not on conflicting flight paths.
+ 2. Requirements derived from **`cooperation and awareness of other people's activities`**.
+ - <u>Example</u>:
+ - **Air traffic controllers** may use an awareness of other controllers' work to predict the number of aircraft that will be entering their sector.
+ - They then modify their control strategies depending on that predicted workload.
+ - Therefore, an automated ATC system should allow controllers in a sector to have `some visibility of the work in adjacent sectors`.\
+&nbsp;
+##### Advantages and Disadvantages
+ - Ethnography is helpful to understand existing systems, but this understanding doe not always help with innovation.
+ - **Innovation** is particularly relevant for new product development.\
+&nbsp;
+ - Ethnographic studies can reveal critical process details that are often missed by other requirements elicitation techniques.
+ - However, because of its focus on the **`end user`**, this approach is not effective for discovering **`broader organizational or domain requirements`** or for suggestion innovation.
+ 
+
