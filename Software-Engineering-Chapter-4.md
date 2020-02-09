@@ -234,10 +234,83 @@
  - Therefore, an automated ATC system should allow controllers in a sector to have `some visibility of the work in adjacent sectors`.\
 &nbsp;
 ##### Advantages and Disadvantages
- - Ethnography is helpful to understand existing systems, but this understanding doe not always help with innovation.
+ - Ethnography is helpful to understand existing systems, but this understanding does not always help with innovation.
  - **Innovation** is particularly relevant for new product development.\
 &nbsp;
  - Ethnographic studies can reveal critical process details that are often missed by other requirements elicitation techniques.
  - However, because of its focus on the **`end user`**, this approach is not effective for discovering **`broader organizational or domain requirements`** or for suggestion innovation.
- 
+
+### 4.3.2 Stories and Scenarios
+> They are a `description` of how the system can be used for a `particular task`.
+
+ - They describe:
+    - What people do.
+    - What information they use and produce.
+    - What systems they may use in the process.
+  - **Stories:** are written as `narrative text` and present a high-level description of system use.
+  - **Scenarios:** are usually structured with specific information collected such as `inputs` and `outputs`.
+
+#### Example Story for iLearn System
+![enter image description here](https://lh3.googleusercontent.com/dV0_IqqYujkOOA5FOhhRl12NZoT0MlWTBCyp8EpSad9nurouFatdBq46gWJ50Aqo3X1S6ItGqJLB)
+
+#### Example Scenario for iLearn System
+![enter image description here](https://lh3.googleusercontent.com/yk4UzRQYA6BGR0yBNqoT91kj5r-nmWPCBj2Gkk5ey9ab7Syo_doK46KnhzI9MyCWV2FK0D53lfUj)\
+&nbsp;
+ - A scenario starts with an `outline` of the `interaction`.
+ - During the **`elicitation process`**, **`details are added`** to create a **`complete description`** of that interaction.
+ - At its most general, a scenario may include:
+1. A description of what the system and users expect when the scenario starts.
+2. A description of the normal flow of events in the scenario.
+3. A description of what can go wrong and how resulting problems can be handled.
+4. Information about other activities that might be going on at the same time.
+5. A description of the system state when the scenario ends.
+
+## 4.4 Requirements Specification
+ - Requirements specification is the process of writing down the user and system requirements in a **requirements document**.
+ - Ideally, the user and system requirements are:
+    - Clear.
+    - Unambiguous.
+    - Easy to understand.
+    - Complete.
+    - Consistent.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/2ETIAeTqPPJTPDpEb9xGPN1BBxCcIFMMsSbjGe2tG2tfcLzKRFOjqvxdkuWAJ3lvmkvHNZSuL-nM)\
+ &nbsp;
+  - Ideally, the system requirements should only describe the `external behavior` of the system and its `operational constraints`.
+  - They should not be concerned with how the system should be **`designed`** and **`implemented`**.
+  - However, it is neither possible to exclude all design information:
+    1. You may have to design an initial architecture of the system to help structure requirements specification.
+    2. In most cases, systems must interoperate with existing systems which constrain the design and impose requirements on the new system.
+    3. The use of a specific architecture to satisfy non-functional requirements, such as N-version programming to achieve reliability, maybe necessary. An external regulator who needs to clarify that the system is safe may specify that an architectural design that has been already certified should be used.
+
+### 4.4.1 Natural Language Specification
+- It is `expressive`, `intuitive`, and `univesal`.
+- It is also potentially `vague` and `ambiguous`, and its interpretation `depends on the background of the reader`.
+- As a result, there have been many proposals for alternative ways to write requirements.\
+&nbsp;
+ - To minimize misunderstandings when natural language requirements:
+1. Invent a **standard format** and ensure that all requirement definitions adhere to that format. Standardizing this format makes `omission` less unlikely and requirements easier to check. I suggest that, wherever possible, you should write the requirement in **one or two sentences** of natural language.
+ 2. Use language consistently to distinguish between mandatory and desirable requirement. 
+    - **Mandatory** requirements are requirements that the system must support and are usually written using `"shall"`.
+    - **Desirable** requirements are not essential and are written using `"should"`.
+2. Use text highlighting (bold, italic, or color) to pick out key parts of the requirement.
+3. Do not assume that readers understand technical, software engineering language. It is easier for words such as "architecture" and "module" to be misunderstood. Whenever possible, you should avoid use of `jargon`, `abbreviations` and `acronyms`.
+4. Whenever possible, you should try to associate a rationale with each user requirement. The **rationale** should explain `why` the requirement has been included and `who` proposed the requirement, so that you know whom to `consult` if the requirement changed.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/rBJeaLCsW7HYEBLpZRSXX6a1poX3UxtEqX-MiwWeiQYtHUZMv8vIqObQHE2XiJG0a66bKPvNBJd4)
+
+### 4.4.2 Structured Specifications
+- The approach maintains most of the **expressiveness** and **understandability** of natural language but ensures that some **uniformity** is imposed on the specification.
+- Structured language `notations` use `templates` to specify system requirements.
+- The specification may use `programming language constructs` to show `alternatives` and `iteration` , and may highlight key elements using shading or different fonts.\
+&nbsp;
+ - You define one or more standard templates for requirements and represent these templates as `structured forms`.
+ - The specification maybe structured around:
+   -  The objects manipulated by the system.
+   - The functions performed by the system.
+   - The events processed by the system.
+- The following information should be included:
+1. A description of the function or entity being specified.
+2. A description of its inputs.
+3. 
 
