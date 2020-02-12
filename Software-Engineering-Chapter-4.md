@@ -302,7 +302,7 @@
 ### 4.4.2 Structured Specifications
 - The approach maintains most of the **expressiveness** and **understandability** of natural language but ensures that some **uniformity** is imposed on the specification.
 - Structured language `notations` use `templates` to specify system requirements.
-- The specification may use `programming language constructs` to show `alternatives` and `iteration` , and may highlight key elements using shading or different fonts.\
+- The specification may use `programming language constructs` to show `alternatives` and `iteration` , and may highlight key elements using `shading` or `different fonts`.\
 &nbsp;
  - You define one or more standard templates for requirements and represent these templates as `structured forms`.
  - The specification maybe structured around:
@@ -310,7 +310,49 @@
    - The functions performed by the system.
    - The events processed by the system.
 - The following information should be included:
-1. A description of the function or entity being specified.
-2. A description of its inputs.
-3. 
+  1. A description of the function or entity being specified.
+  2. A description of its inputs and the origin of these inputs.
+  3. A description of its outputs and destination of these outputs.
+  4. Information about the information needed for the computation or other entities in the system that are required.
+  5. A description of the action to be taken.
+  6. If a functional approach is taken, a **`precondition`** setting out what must be true before the function is called, and a **`postcondition`** specifying what is true after the function is called.
+  7. A description of the side effects (if any) of the operation.
+ - **Tables** and **graphical models** can show:
+    - How computations proceed.
+    - How users interact with the system.
+    - How the system state changes.
+    - How sequences of actions are performed.
+    - Tables are particularly useful when there are a number of possible alternative situations and you need to describe the action to be taken for each of these.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/IjHiGFSDMmvAR4ERRTmChsRoviNJThj9GEdPLDBrp-8IXau999CF8xV80fzLkrdCJ_tXwVSbpX09)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/cn5NtYE0gXwCvF-0l2sWcETYo3cx_zTKB00pqIx1kAg2lhShLhcpxmQdtb17n-KVpIKpXoOkAs1p)
 
+### 4.4.3 Use Cases
+> Use cases are a way of describing **Interactions between users and a system** using a `graphical model` and `structured text`.
+
+ - In their simplest form, a use case identifies the `actors involved` in an interaction and names the `type of interaction`.
+ - Actors in the process, who maybe human or other systems, are represented as **stick figures**.
+ - Each class of interaction is represented as a **named ellipse**.
+ - Lines link the actors with the interaction.
+ - Optionally, arrowheads may be added to lines to show how the interaction is initiated.\
+&nbsp;
+ - You then add `additional information` describing the interaction with the system.
+ - The additional information may be a `textual description` or more `graphical models such as the UML sequence or state charts`.
+ - A brief description of the Setup Consultation use case:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/4KsFF1m3SdSxpUepRsbqzwhColJHUvgpCX6fDZpOzq4VOE3QnGevVQSo0EX9-u59duaDKdwntgwo)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/vOuRKcUOZPSMrUjvaWpJiH086xVXCh_T5Zm0fPpHoBX2wB0vMsyT6YaaItSQ1ZicRNBoIBEpN4s7)
+
+### 4.4.4 The software requirements document
+> Debate `for detailed SRS (Software Requirements Specification)`:
+ - Essential when systems are outsourced for development.
+ - When different teams develop different parts of the system.
+ - When a detailed analysis of the requirements is mandatory.
+> Debate `against detailed SRS (Software Requirements Specification)` and `for agile incremental requirements`.
+ - Requirements change so rapidly that a requirements document is out of date as soon as it is written, so the effort is largely wasted.
+ - Rather than a formal document, agile approaches often collect user requirements incrementally and write these on `cards` or `whiteboards` as `short user stories`.
+ - The user then prioritizes these stories for implementation in the next increment of the system.
+ - For `business systems` where requirements are `unstable`, this approach is a good one.
+ - However, it is easy to forget the requirements that apply to the system as a whole when focusing on the functional requirements for the next system release.
