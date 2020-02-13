@@ -23,3 +23,43 @@
 3. *Sequence diagrams*, which show the interactions between actors and the system and between system components.
 4. *Class diagrams*, which shows the object classes in the system and the associations between these classes.
 5. *State diagrams*, which show how the system reacts to internal and external events.
+
+## 5.1 Context Modeling
+- At an `early stage` of the system specification, you should decide on the **system boundaries**.
+  - What is and what is not part of the system being developed.
+  - You may decide that `automated support` for some business processes should be implemented in the software being developed.
+  - But that other processes should be `manual` or supported by `different systems`.
+  - You should look at possible `overlaps in functionality` with existing systems and decide where `new functionality` should be implemented.
+  - These decisions should be made early in the process to limit the system **`costs`** and the **`time`** needed for understanding the system requirements and design.
+- <u> Example:</u> 
+   - `Mentcare patient information system`.
+   - Intended to manage information about patients attending mental health clinics and the treatments that have been prescribed.\
+   &nbsp;
+   - <u>Decision 1</u>: You have to decide whether the system should focus **exclusively** on collecting information about consultations (`using other systems to collect personal information about patients`).
+   - <u>Decision 2</u>: Or whether it should also collect personal patient information.\
+   &nbsp;
+   - **Advantage for decision 1:** you avoid duplicating data.
+   - **Disadvantage for decision 2:** using other systems may make it slower to access information, and if these systems are unavailable, then it may be impossible to use the Mentcare system.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/49E09wJWzPu1izZ4gdKW1n_SgfOtS9gO5Zj6LBCcGzmvODnAnXtS_KKh5W-LRlkVCZEdN26rwvdY)
+
+#### Context Models
+- Context models normally show that the environment includes several other automated systems.
+- However, they do not show the `types of relationships` between the systems in the environment and the system that is being specified.
+- External systems might (1)`produce data for` or (2)`consume data from` the system.
+- They might (3)`share data with` the system, or they might (4)`be connected directly`, through a network or not connected at all.
+- They might be (5)`physically co-located` or (6)`located in separate buildings`.\
+&nbsp;
+> UML activity diagrams may be used to show the business processes in which systems are used.
+
+![enter image description here](https://lh3.googleusercontent.com/bFJx5RqzCmnMo9-FSurE1ZnX7wE_qUiyG9-qhmWwHqKFOdC86VlgYFSSPpZWIJ7HiEurBqe5Tgsa)\
+&nbsp;
+ - **Start of process:** indicated by a filled circle.
+ - **End of process:** indicated by a filled circle inside another circle.
+ - **Activities:** indicated by rectangles with round corners and represent the specific sub-processes that must be carried out.
+ - **Flow of work:** are represented by arrows from one activity to another.
+   - Arrows may be annotated with guards (in square brackets) that specify when the flow is followed.
+ - **Activity coordination:** indicated by a solid bar.
+   - When the flow from more than one activity leads to a solid bar, then all of these activities must be complete before progress is possible.
+   - When the flow from a solid bar leads to a number of activities, these may be executed in parallel.
+   - Therefore, in Figure 5.2, the activities to `inform social care` and the `patient's next of kin`, as well as to `update the detention register`, may be **concurrent**.
