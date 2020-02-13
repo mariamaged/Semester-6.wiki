@@ -329,6 +329,7 @@
 ![enter image description here](https://lh3.googleusercontent.com/cn5NtYE0gXwCvF-0l2sWcETYo3cx_zTKB00pqIx1kAg2lhShLhcpxmQdtb17n-KVpIKpXoOkAs1p)
 
 ### 4.4.3 Use Cases
+![enter image description here](https://lh3.googleusercontent.com/ZUsyLhR24Wv9sH7UnO0gMpd3MIKy_1fK-JWKKZPWscCxQtIIWwPdJNXMaVVP7Uo2FdBFh_IyL_VH)
 > Use cases are a way of describing **Interactions between users and a system** using a `graphical model` and `structured text`.
 
  - In their simplest form, a use case identifies the `actors involved` in an interaction and names the `type of interaction`.
@@ -356,3 +357,6 @@
  - The user then prioritizes these stories for implementation in the next increment of the system.
  - For `business systems` where requirements are `unstable`, this approach is a good one.
  - However, it is easy to forget the requirements that apply to the system as a whole when focusing on the functional requirements for the next system release.
+ #### Users of SRS
+ ![enter image description here](https://lh3.googleusercontent.com/4WX9wVOSeeOycVxLPmFbOdobQw9obpC_MNZHoXQ3Mr94mOvUw_aPN6LhhKHtcdMaB-wRJMCLfbjj)\
+ &nbsp; ![enter image description here](https://lh3.googleusercontent.com/lduZFobylcrwJ02F5IoYdLksqvQa6Z0wMD7wPGdxM7acyFFf5XBtinlP2gp2_5ZPTRphmklXZFiA)
