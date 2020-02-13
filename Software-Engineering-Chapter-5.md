@@ -63,3 +63,37 @@
    - When the flow from more than one activity leads to a solid bar, then all of these activities must be complete before progress is possible.
    - When the flow from a solid bar leads to a number of activities, these may be executed in parallel.
    - Therefore, in Figure 5.2, the activities to `inform social care` and the `patient's next of kin`, as well as to `update the detention register`, may be **concurrent**.
+
+## 5.2 Interaction Modeling
+> All systems involve interaction of some kind.
+
+ 1. **User interaction, which involves user inputs and outputs**.
+ 2. **Interaction between the software system being developed and other systems in its environment**.
+ 3. **Interaction between the components of a software system**.
+- `User interaction` modeling is important as it helps to identify user requirements.
+- `System-to-system interaction` modeling highlights the communication problems that may arise.
+- `Components interaction` modeling helps us understand if a proposed system structure is likely to deliver the required system performance and dependability.\
+&nbsp;
+ - Two approaches to interaction modeling:
+ 1. `Use case modeling`, which is mostly used to model interactions between a system and external agents (human users or other systems).
+ 2. `Sequence diagrams`, which are used to model interactions between system components, although external agents may also be included.
+
+### 5.2.1 Use Case Modeling
+- A use case can be taken as a `simple description` of what a user `expects` from a system in that interaction.
+- Each use case represents a `discrete task` that involves `external interaction` with a system.
+- In its simplest form, a use case is shown as an **ellipse**, with the actors involved in the use case represented as **stick figures**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/vW443iHqLB58KKLEjJkJyNXYmbHYzeNY3CiM08D39ZnLJheDdBwK3Au5mLTi-fC8_gg67u01ycPk)\
+&nbsp;
+ - Use case diagrams give a simple overview of an interaction, and you need to add more detail for complete interaction description.
+ - This can be a **`textual description`**, a **`structured description`** in a table, or a **`sequence diagram`**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/c5WG48LafC3KEbebO7uD-h31ZwYspr5UmPuLaDgS09tjUUqoNvlh26WQd0VuJZwVBKI6MGzHykU-)\
+&nbsp;
+- **Composite** use case diagrams show a number of different use cases.
+-  Sometimes, it is possible to include all possible interactions within a system in a single composite use case diagram. 
+- However, this may be impossible because of the number of use cases.
+- In such cases, you may develop several diagrams, each of which shows `related` use cases.
+  - For example, Figure 5.5 shows all of the use cases in the Mentcare system in which the actor "Medical Receptionist" is involved.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/e5ueBiO2BTRK2_opd1rgs9RWdtvqoPeYUa9yX18S-523Zybk_u-jr1fIvrv9LdcmRWqCLHFiWQCt) 
