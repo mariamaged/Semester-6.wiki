@@ -96,4 +96,85 @@
 - In such cases, you may develop several diagrams, each of which shows `related` use cases.
   - For example, Figure 5.5 shows all of the use cases in the Mentcare system in which the actor "Medical Receptionist" is involved.\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/e5ueBiO2BTRK2_opd1rgs9RWdtvqoPeYUa9yX18S-523Zybk_u-jr1fIvrv9LdcmRWqCLHFiWQCt) 
+![enter image description here](https://lh3.googleusercontent.com/e5ueBiO2BTRK2_opd1rgs9RWdtvqoPeYUa9yX18S-523Zybk_u-jr1fIvrv9LdcmRWqCLHFiWQCt)
+
+### 5.2.2 Sequence Diagrams
+> A sequence diagram shows the sequence of interactions that take place during a particular use or use case instance.
+1. The `object` and `actors` involved are listed along the top of the diagram, with a `dotted line drawn vertically` from these .
+2. `Annonated arrows` indicate interactions between objects.
+3. `The rectangle on the dotted line` indicates the `lifeline` of the object concerned. You read the sequence of interaction from top to bottom.
+4. `The annotations on the arrows` indicate the calls to the objects, their parameters, and the return values.
+5. `A box named alt` is used with the conditions in square brackets, with alternative interaction options separated by a dotted line.
+
+#### Example 1
+![enter image description here](https://lh3.googleusercontent.com/S9Oaoehagbm8HSC1K4RujDxP3pgf9TW-g_5vRbGgqJyFd4aC0UEtQ4akteJWPnaUmuYkfyu8ok0F)
+
+#### Description
+1. The medical receptionist triggers the `ViewInfo method` in an **`instance P`** of the **PatientInfo class**, supplying the patient's identifier, PID to identify the required information. P is a user interface object, which is displayed as a `form` showing patient information.
+2. The instance P calls the database to return the information required, supplying the receptionist's identifier to allow security checking.
+3. The database checks with an authorization system that the receptionist is authorized for this action.
+4. If *`authorized`*, the patient information is returned and is displayed on a form on the user's screen. If *`authorization fails`*, then an error message is returned. The box denoted by "alt" in the top-left corner is a choice box indicating that one of the contained interactions will be executed. The condition that selects the choice is shown in square box.
+
+#### Example 2
+![enter image description here](https://lh3.googleusercontent.com/jljQwRuFuojA9wohaf6SfVbA5oDZ7K80SY6XOHXBzEqmsnG9gNtGCeReMmrfC2sktTvSniiqxdK4)
+
+#### Description
+1. The receptionist logs on to the PRS.
+2. Two options are available (as shown in the "alt" box). These allow:
+   - The direct transfer of updated patient information in the Mentcare database to the PRS.
+   - The direct transfer of summary health data from the Mentcare database to the PRS.
+3. In each case, the receptionist 's permissions are checked using the authorization system.
+4. Personal information may be transferred directly from the user interface object to the PRS. Alternatively, a summary record may be created from the database, and that record is then transferred.
+5. On completion of the transfer, the PRS issues a status message and the user logs off.
+
+## 5.3 Structural Modeling
+> Structural models of software display the organization of a system in terms of components that make up the system and their relationships.
+ - Structural models may be:
+   - **Static models**, which show the organization of the system design.
+   - **Dynamic models**, which show the organization of the system when it is executing.
+ - You create structural models of the system when you discussing and designing the `system architecture`.
+
+### 5.3.1 Class Diagrams 
+> Class diagrams are used when developing an **object-oriented system model** to show the **classes** in the system and the **associations** between these classes.
+
+![enter image description here](https://lh3.googleusercontent.com/fDu5tGFmDi_oP3cYumALEmFGZYkeDrfyS7wDHXNvz9_JeE7pgjhxcNFeGKoJAP-tWE_Bqmszb6PN)\
+&nbsp;
+ - You can name associations to give an indication of the type of relationship that exists.
+ - In Figure 5.8 each end of the association is annotated with a 1, meaning that there is a **`1:1 relationship`** between objects of this class.  
+   - That is, each patient has exactly one patient record, and each record maintains information about exactly one patient.
+ - In Figure 5.9, other multiplicities are shown.
+     - You can define that an **`exact number of objects are involved (e.g., 1..4)`**, or by using a *, indicate that there are an **`indefinite`** number of objects involved in the association.
+     - For example, the (1..*) multiplicity on Figure 5.9 on the relationship between `Patient` and `Condition` shows that a patient may suffer from several conditions and that the same condition may be associated with several patients.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/4FPOUjHPU3CRnzaz_em02Kxt2jiuFUIGibq19fDTjA7eVOVlYAXWH9r8027PbG0bSGuMzmFrtFG6)\
+&nbsp;
+ - At this level of detail, class diagrams look like **semantic data models**.
+    - Semantic data models are used in database design.
+    - The show the data entities, their associated attributes, and the relations between these entities.
+    - You can think of `entities` as `simplified object classes`.
+    - You can think of `attributes` as `object class attributes`.
+    - You can think of `relations` as `named associated between object classes`.
+  - In the UML, you show attributes and operations by extending a simple rectangle that represents a class.
+     1. The name of the object class in the `top section`.
+     2. The class attributes are in the `middle section`. This includes the `attibute names` and, optionally, `their types`. 
+     3. The operations (called methods in Java and other OO programming languages) associated with the object class are in the `lower section` of the section.
+
+### 5.3.2 Generalization
+> **Generalization** is an everyday technique that we use to manage complexity.
+ - Rather than learn about the detailed characteristics of everything that we experience, we learn about `general classes` (animals, cars, houses,etc.) and learn the characteristics of these classes.
+ - `General statements` apply to all `class members`; for example, all rodents have teeth for gnawing.\
+ &nbsp;
+***
+       Good Design Practice
+  - If changes are proposed, then you do not have to look at all classes in the system to see if they are affected by the change.
+  - You can make the change at the most general level.
+  - In object-oriented languages, such as Java, generalization is implemented using the **`class inheritence mechanisms`** built into the language.
+***
+![enter image description here](https://lh3.googleusercontent.com/L7lAnfzIlutCd-NsbFUxhZbLdxWau-XZV1Ff6uail1Y91KtC8qOKq59LnxL8onepfqODYu3slpN0)\
+&nbsp;
+ - The generalization is shown as **arrowheads pointing up to the most general class**.
+ - In a generalization, the attributes and operations associated with higher-level classes are `also associated` with the lower-level classes.
+ - The lower-level classes are subclasses that `inherit` the `attributes` and `operations` from their superclasses.
+ - These lower-level classes then add more specific attributes and operations.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/cZh2Yuii83COGHbsh-AdxfUafy8zWaF15nPNlq3jG1wAHV-y-2kEsEl25PPK3_8uLCflK94Wx7qo)
