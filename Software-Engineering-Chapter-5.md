@@ -263,5 +263,44 @@
 
 ### 5.4.3 Model-driven Engineering
 - Model-driven development is an approach to software development `whereby models rather than programs` are the `principal outputs` of the development process.
-- The programs that execute on hardware/software platform are generated automatically from the models.
-> Proponents of MDE argue that this raises the level of abstraction in software engineering so that engineers no longer have to be concerned with programming language details or the specifics of execution platforms.
+- The programs that execute on hardware/software platform are `generated automatically` from the models.
+       
+## 5.5 Model-driven Architecture
+- The MDA method recommends that three types of abstract system model should be produced:
+1. A *computation independent model (CIM)*. CIMS model the important domain abstractions used in a system and so are sometimes called **`domain models`**. 
+    - You may develop several different CIMs, reflecting different views of the system. 
+   - For example, there may be a **security** CIM in which you identify important security abstractions such as an `asset`, and a `role` and a `patient record CIM`, in which you describe abstractions such as patients and consultations.
+2. A *platform-independent model (PIM)*. PIMs model the `operation` of the system without reference to its `implementation`.
+   - A PIM is usually described using UML models that show the `static system structure` and `how it responds to external and internal events`.
+3. *Platform-specific models (PSM)*. PSMs are transformations of the platform-independent model with a separate PSM for each **application platform**.
+   - In principle, there maybe layers of PSM, with each layer adding some platform-specific detail.
+   - So, the first level PSM could be middle-ware specific but database-independent.
+   - When a specific database has been chosen, a database-specific PSM can be generated.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/VeAtP3_DkQsH74k8SW9YvcIEbPwQPcmlZ9ZSJkRPRLC50Z2pFJTpPpaHlvKBYfj-O2HgZBxzXUPk)
+***
+    Advantages of MDE
+ - Proponents of MDE argue that this raises the level of abstraction in software engineering so that engineers no longer have to be concerned with **programming language details** or the **specifics of execution platforms**.
+    - This reduces the likelihood of errors.
+    - Speeds up the design and implementation process.
+    - Allows for the creation of reusable, platform-independent application models.
+ - By using `powerful tools`, `system implementations` can be generated for `different platforms` from the `same model`.
+ - Therefore, to adapt the system to some new platform technology, you write a **model translator** for that platform.
+ - When this is available, all platform-independent models can then be rapidly re-hosted on the new platform.
+***
+
+    Translation of high-level CIM model to PIM model.
+ - Remains a research problem.
+ - For production systems, use intervention is normally required.
+ - A particularly difficult for automated model transformation is the need to link the concepts used in different CIMs.
+ - For example, the concept of a role in security that includes role-driven access control may have to be mapped onto the concept of a staff member in hospital CIM.
+ - Only a person who understands both security and the hospital environment can make this mapping.
+
+****
+
+    Translation from PIM to PSM
+ - Simpler technical problem.
+ - `Commercial tools` and `open-source tools` are available that provide translators from PIMs to common platforms such as **Java** and **J2EE**.
+ - They use an extensive library of platform-specific rules and patterns to convert from PIM to a PSM.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/soQE0bEoXNWYVucqDug7TH-r6J9MhA5twD5-FymyNU63j_uTjkTp0JsIGTPfiWwoTKzAcq75Khi_)
