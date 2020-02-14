@@ -226,3 +226,86 @@ to compile the program foo.c and no such file exists, the compiler simply announ
 - Adding yet another 8 GB would increase CPU utilization only from 79% to 91%.
 - Thus, raising the CPU utilization by only another 12%.
 - Using this mode, the computer's owner might decide that the first addition was a good investment, but that the second was not.
+
+## 2.2 Threads
+- In traditional operating systems, each process has an `address space` and a `single thread of control`.
+- Nevertheless, in many situations, it is desirable to have `multiple threads of control` in the same address space **`running in quasi-parallel`**, as though they were (almost) separate processes (except for the shared address space). 
+### 2.2.1 Thread Usage
+> The main reason for having threads is that in many applications, `multiple activities` are going on at once.
+
+> Some of these may block from time to time.
+
+> By decomposing such an application into multiple sequential threads that run in quasi-parallel, the programming model `becomes simpler`.
+
+- **Argument 1:** with threads, we can add a new element: the ability for parallel entities to share an address space and all of its data among themselves.
+- **Argument 2:** since they are lighter in weight than processes, they are easier to create and destroy than processes.
+   - In many systems, creating a thread goes 10-100 times faster than creating a process. 
+ - **Argument 3:** threads yield no performance gain when all of them are CPU bound, but when there is **`substantial computing`** and also **`substantial I/O`**, having threads allows these **`activities to overlap`**, thus speeding up the application. 
+#### *Analogies*
+ - Suppose that the user is writing a book.
+ - From the author's point of view, it is easier to keep the entire book as a single file to make it easier to `search for topics`, `perform global substitutions`, and so on.
+ - Alternatively, each chapter might be a separate file.
+ - However, having every section and subsection as a separate file is a real nuisance when global changes have to be to the entire book, since then hundreds of files have to be individually edited, one at a time.
+ - For example, if a proposed standard xxxx is approved just before the book goes to press, all occurrences of "Draft Standard xxxx" have to be changed to "Standard xxxx" at the last minute.
+ - If the entire book is one file, typically a single command can do all the substitutions.
+ - In contrast, if the book is spread over 300 files, each one must be edited separately.\
+ &nbsp;
+  - Now consider what happens when the user suddenly deletes one sentence from page 1 of an 800-page book.
+  - After checking the changed page for correctness, he now wants to make another change on page 600 and types in a command telling the word processor to go that page (possibly by searching for a phrase occurring only there).
+  - The word processor is now forced to reformat the entire book up to page 600 on the spot because it does not know what the first line of page 600 will be until it has processed all the previous pages.
+  - There may be a substantial delay before page 600 can be displayed, leading to an unhappy user.\
+ &nbsp;
+  - Suppose that the word processor is written as a **two-threaded program**.
+  - `One thread` interacts with the user.
+  - `Other thread` handles formatting in the background.
+  - As soon as the sentence is deleted from page 1, the `interactive thread` tells the `reformatting thread` to reformat the whole book.
+  - Meanwhile, the interactive thread continues to listen to the keyboard and mouse and responds to simple commands like scrolling page 1 while the other thread is computing madly in the background.
+  - With a little luck, the reformatting will be completed before the user asks to see page 600, so it can be displayed instantly.
+- Many word processors have a feature of automatically `saving the entire file to disk` `every few minutes` to protect the user against losing a day's work in an event of a `program crash`, `system crash`, or `power failure`.
+- The third thread can handle the **disk backups** without interfering with the other two.\
+&nbsp;
+ - An electronic spreadsheet is a program that allows a user to maintain a matrix, some of whose elements are data provided by the data.
+ - Other elements are computed based on the input data using potentially complex formulas.
+ - When a user changes one element, may have to be recomputed.
+ - `A background thread`does the recomputation.
+ - `An interactive thread` can allow the user to make additional changes while the computation is going on.
+ - `A third thread` can handle periodic backups to disk on its own.
+![enter image description here](https://lh3.googleusercontent.com/7fBOAa_NZMRHXg838k4bv6J4r8VH0oBIeF8rtSLvhUmQ2O1mT3NZKKkhVtf1SbnYFtBqy3dyqvna)\
+&nbsp;
+ - it should be clear that having three separate processes would not work here because all three threads need to operate on the document.
+ - By having three threads instead of three processes, they *`share a common memory`* and thus all have the access to the document being edited.
+ - With three processes, this would be impossible.
+
+#### Web Server Example
+- Requests for pages come in and the requested page is sent back to the client.
+- At most Websites, some pages are **`more commonly accessed`** than other pages.
+ - Web servers use this fact to improve performance by maintaining a collection of heavily used pages in main memory to eliminate the need to go to disk to get them.
+ - Such a collection is called a **cache**.\
+ &nbsp;
+  - **Dispatcher:** reads incoming requests for work from the network.
+     - After examining the request, it chooses an `idle (i.e.,blocked)` **worker thread** and hands it the request, possibly by writing a pointer to the message into a **`special word associated with each thread`**.
+     -  The dispatcher the  wakes up the sleeping worker, moving it from `blocked state to ready state`.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/7V2hPqsisk9Bj9BK1tBoQlbkpixx3f4c4l14dGesl4R7FauKDGBB4ajWW2NsweIkRrmVltWVeN-C)\
+ &nbsp;
+  - When the worker wakes up, it checks to see if the request can be satisfied from the Web page cache, to which all threads have access.
+  - If not, it starts a **read operation** to get the page from the disk and **blocks** until the disk operation completes.
+  - When the thread blocks on the disk operation, another thread is chosen to run, possibly the dispatcher, in order to acquire more work, or probably another worker than is now ready to run.\
+  &nbsp;
+> This model allows the server to be written as a `collection of sequential threads`.
+  - **The dispatcher's program** consists of an `infinite loop` for getting a work request and handing it off a worker.
+  - **The worker's code** consists of an `infinite loop` consisting of accepting a request from the dispatcher and checking the Web cache to see if the page is present.
+     - If so, it is returned to the client, and the worker blocks waiting for a new request.
+     - If not, it gets the page from the disk, returns it to the client, and blocks waiting for a new request.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/4mgvaIV0Phxy4XynFgy-b46rn8aKAxY3yWE12l0GJ3W5e9Jo5vclSNJtzdTHeHnlHdNGZklKC58C)\
+ &nbsp; 
+  > Consider how the Web server could be written in the absence of threads.
+ - One possibility is to have it operate as a single thread.
+ - The main loop of the Web server:
+    - Gets a request.
+    - Examines it.
+    - Carries it out to completion before getting the next one.
+ - While waiting for the disk, the server is **idle** and does not process any other incoming requests.
+ - The net result is that `many fewer requests/second` can be processed.
+ - Thus, threads `gain considerable performance`, but each thread is programmed sequentially, in the usual way.
