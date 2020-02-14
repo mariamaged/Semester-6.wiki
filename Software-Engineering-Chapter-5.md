@@ -178,3 +178,90 @@
  - These lower-level classes then add more specific attributes and operations.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/cZh2Yuii83COGHbsh-AdxfUafy8zWaF15nPNlq3jG1wAHV-y-2kEsEl25PPK3_8uLCflK94Wx7qo)
+
+### 5.3.3 Agregation
+> Objects in real world are often made up of different parts. 
+ - For example, a `study pack` for a course may be composed of a:
+    - Book.
+    - PowerPoint Slides.
+    - Quizzes.
+    - Recommendations for further reading.
+ - The UML provides a special type of association between classes called aggregation, which means that one object (the whole) is composed of other objects (the parts).
+ - To define aggregation, a **diamond shape** is added to the link next to the class that represents the whole.\
+ &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/bylIiUONX1tJDaPvMeFtDGf5mCNl2dvG7PhvWajLgLKYkBR4GXcLLvNYlE2xz3XPrUWmxeBKZXYV)\
+&nbsp;
+ - Figure 5.13 shows that a patient record is an aggregate of Patient and an indefinite number of consultations.
+ - That is, the record maintains personal patient information as well as an individual record for each consultation with a doctor.
+
+## 5.4 Behavioral Models
+> Behavioral models are models of the `dynamic behavior` of a system as it `executes`.
+ - This shows `what happens or what is supposed to happen` when a system responds to a stimulus from its environment.
+ - **These stimuli** may be either `data` or `events`:
+1. Data becomes available that has to be processed by the system. The availability of the data triggers the processing.
+2. An event happens that triggers system processing. Events may have associated data, although this is not always the case.
+***
+
+    Driven by data
+ - **Many business systems** are **`data-processing systems`** that are primarily driven by data. 
+ - They are controlled by the data input to the system, with relatively little external event processing.
+ - For example, a phone billing system will accept information about calls made by a customer, calculate the costs of these calls, and generate a bill for that customer.
+***
+
+    Driven by events
+ - **`Real-time systems`** are usually event-driven, with limited data processing. 
+ - For example, a landline phone switching system responds to events such as "handset activated" by generating a dial tone, pressing keys on handset by capturing the phone number, and so on.
+
+### 5.4.1 Data-driven Modeling
+- Data-driven models show the `sequence of actions involved in processing` **input data** and generating an **associated output**.
+- They can be used during the analysis of requirements as they show end-to-end processing in a system.
+- Data Flow Diagrams (DFD) can be represented in the UML as `activity diagrams`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/YkYzcVIwDKdii1nkuF-9ZdUOOfk9440GHYCALZwDm7yt0x4v8Glwoz-YgsibvtziOhjRzio66l45)\
+&nbsp;
+ - An alternative way of showing the sequence of processing in a system is to use UML sequence diagrams.
+ - If you draw these so that the messages are only sent from `left to right`, then they show the sequential data processing in the system.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/RVIs5PO6Y8tIdzm_rsbr1Mju6WkuSs2GzQwkhFcw_WJAvSQF-U9xA9qrafI1HbbQs2ehp3qHOw5u)
+
+### 5.4.2 Event-driven Modeling
+- It is based on the assumption that a system has a `finite number of states` and that events (stimuli) may cause a `transition` from one state to another.
+- For example, a system controlling a valve may move from a state "Valve open" to "Valve close" when an operator command (the stimulus) is received.
+#### Oven Example
+![enter image description here](https://lh3.googleusercontent.com/j5jOhYC_fn5U4L3zkUu7yx7VitDkZrPYaAramQFfVhCrlxb8y4HS-KOgSyT76gsqI4smissq0Mfn)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/hFE86D_Q1tLaqhqjbYXa_SsAKbaViTGeY6VFy_uw9nT_7B9L1_poJMShuQZbPR7oTEPftJ_t1GMU)
+ - This simple oven has:
+    - A switch to select full or half power.
+    - A numeric keypad to input the cooking time.
+    - A Start/Stop button.
+    - An alphanumeric display.
+  - I have assumed that the sequence of actions in using a miocrowave is as follows:
+    1. Select the power level (either half power or full power).
+    2. Input the cooking time using a numeric keypad.
+    3. Press **Start** and the food is cooked for the given time.
+ - For safety reasons, the oven should not operate when the door is open, and, on completion of cooking, a buzzer is sounded.
+ - The oven has a simple display that is used to display `various alerts and warning messages`.\
+&nbsp;
+ - In UML state diagrams, `rounded rectangles` represent `system states`.
+ - They may include a `brief description` (following "do") of the `actions` taken in that state.
+ - The labeled arrows represent stimuli that force a transition from one state to another. 
+ - You can indicate start and end states using filled circles, as in activity diagrams.\
+&nbsp;
+ - The problem with state-based modeling is that the number of possible states increases rapidly.
+    - For large systems, therefore, you need to hide detail in the models.
+    - One way to do this is by using the notation of a **"superstate"** that encapsulates a number of separate states.
+    - This superstate looks like a single state on high-level model but is then **`expanded`** to show more detail on a separate diagram.\
+ &nbsp;
+  > The **Operation** superstate includes a number of sub-states.
+  - It shows that an operation starts with a `status check` and that if any problems are discovered an alarm is indicated and operation is deactivated.
+  - Cooking involves running the microwave generator for the specific time.
+  - On completion, a buzzer is sounded.
+  - If the door is opened during the operation, the system moves to the disabled state.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/5LvCHxbZM3CAL-7In0uFHcGHmfrfVeLz0qr0o4dlkbeQPmRtikxh1830gynker81wrUn2Hy4cPQ_)
+
+### 5.4.3 Model-driven Engineering
+- Model-driven development is an approach to software development `whereby models rather than programs` are the `principal outputs` of the development process.
+- The programs that execute on hardware/software platform are generated automatically from the models.
+> Proponents of MDE argue that this raises the level of abstraction in software engineering so that engineers no longer have to be concerned with programming language details or the specifics of execution platforms.
