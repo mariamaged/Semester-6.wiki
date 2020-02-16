@@ -69,3 +69,20 @@
 ![enter image description here](https://lh3.googleusercontent.com/eTqDaSiosOU4yH5g26ZWQfHJaxMv8ZF6zjGdQQaykXgjXns-q39Lg_h2Jbb9NXccYczoEsZgi-QM)\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/At0ZQHPbPNEPIqgUryPGt88LZq6Wk-TSIo9bjZq0volt_i42_4GtA8pZ9W_hpcEJLtraIET_Pf3j)
+
+### Passsword Security for CLI Access from the Console
+- By default, the console requires no password at all.
+- And no password to reach enable mode for users that happened to connect from the console.\
+&nbsp;
+ - The output of the `EXEC command` **show running-config** is shown below.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/CeQmnzoLCtjzKGFY2xDrDP4MlBLLh0dwrCld4pMRwNWLyhBaVfMF2ST7AlwO-xYcQartJ-CJ3x9x)\
+&nbsp;
+1. **hostname Certskills1** sets the hostname to Certskills1.
+   - That's why the command prompt begins with the hostname of the switch.
+> Note that the lines with a `!` in them are `comment lines`.
+2. **enable secret love** configuration command defines the password that all users must use to reach enable mode.
+3. **line console 0**.
+   - The first line is the command that identifies the console, basically meaning "these next commands apply to the console only". 
+   - The **login** command tells IOS to perform `simple password checking` (at the console). Remember, by default, the switch does not ask for a password for `console users`.
+   - **password faith** command defines the password the console user must type when prompted.
