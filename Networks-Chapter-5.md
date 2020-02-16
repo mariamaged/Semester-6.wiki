@@ -83,10 +83,73 @@
  - When this happens, all of the nodes receive multiple frames at the `same time`.
  - Typically, when there is a **collision**, none of the receiving nodes can make any sense of any of the frames that were transmitted.
  - In a sense, the signals of the colliding frames becomes `inextricably tangled together`.
- - Thus, all the frames involved in the collision are `lost`, and the broadcast channel is wasted during the collision interval.\
+ - Thus, all the frames involved in the collision are `lost`, and the broadcast channel is `wasted` during the collision interval.\
 &nbsp;
  - A multiple access protocol for a broadcast channel of rate ***R*** bits per second should have the following desirable properties:
  1. When only one node has data to send, that node has a throughput of **R** bits per second.
- 2. When ***M*** nodes have data to send, each of these nodes has a throughput of ***R/M*** bit per second. This does not necessarily imply that each of the ***M*** nodes always have an `instantaneous rate` of ***R/M*** bits per second, but rather that each node should have an `average rate` of ***R/M*** bits per second over some suitably defined interval of time.
- 3. The protocol is **decentralized**; that is, there is no `master node` that represents a `single point of failure` for the network.
- 4. The protocol is simple, so that is  inexpensive to implement.
+ 2. When ***M*** nodes have data to send, each of these nodes has a throughput of ***R/M*** bits per second. 
+    - This does not necessarily imply that each of the ***M*** nodes always have an `instantaneous rate` of ***R/M*** bits per second.
+    - But rather that each node should have an `average rate` of ***R/M*** bits per second over some suitably defined interval of time.
+ 4. The protocol is **decentralized**; that is, there is `no master node` that represents a `single point of failure` for the network.
+ 5. The protocol is `simple`, so that is `inexpensive` to implement.
+
+### 5.3.1 Channel Partitioning Protocols
+![enter image description here](https://lh3.googleusercontent.com/RpIFtjrTtdhqIFUwmNf8HrDLm_RAEWwOvNhn5ERjcYjqVocJCkTfMCddG6TVdsnNaKZKCcvvNPeG)
+#### TDM (Time Division Multiplexing)
+> Suppose that the channel support *N* nodes and that the transmission rate of the channel is *R* bits per second.
+ - TDM divides the channel into **time frames** and further divides each time frame into **N** time slots.
+ - Each time slot is then assigned to one of the **N** nodes.
+ - Whenever a node has a packet to send, it transmits the packet's data during its assigned time slot in the resolving TDM frame.
+ - Typically, slot sizes are chosen so that a single packet can be transmitted during a slot time.
+***
+    Advantages 
+  - It eliminates collisions and is perfectly fair.
+  - Each node gets a dedicated transmission rate of *R/N* bps during each frame time.
+***
+
+    Drawbacks
+  - A node is limited to an average of *R/N* bits per second even when it is the only node with packets to send.
+  - A node must always wait for its turn in the transmission sequence-again, even when it is the only node with a frame to send.
+
+#### FDM (Frequency Division Multiplexing)
+ - FDM divides the *R* bps channel into different frequencies (each with bandwidth of *R/N*) and assigns each frequency to one of the *N* nodes.
+ - FDM shares both the advantages and drawbacks of TDM.
+ - It avoids collision and divides the bandwidth fairly among the *N* nodes.
+ - However, FDM also shares a principal disadvantage with TDM- a node is limited to a bandwidth of *R/N*, even when it is the only node with packets to send.
+
+#### CDMA (Code Division Multiple Access)
+- CDMA assigns a different ***code*** to each node.
+- Each node then uses its unique code to `encode the data bits` it sends.
+- If the codes are chosen carefully, CDMA networks have the wonderful property that ***different nodes*** can transmit ***simultaneously*** and yet have their respective receivers correctly receive a sender's encoded data bits in spite of interfering transmission by other nodes.
+
+## 5.4 Switched Local Area Networks
+![enter image description here](https://lh3.googleusercontent.com/NO2JzYtd_HVbC-p4dG2q0qyi2zT8_X9kYkhTqE7YqI27h8g14OZH9LT3khjQaYxk8sd4we2kJEfO)\
+&nbsp;
+ - Switches operate at the link-layer.
+    - They switch link-layer frames (rather than network-layer datagrams).
+    - Don't recognize network-layer addresses.
+    - Don't use **`routing algorithms`** like **`RIP`** or **`OSPF`** to determine paths through the network of layer-2 switches.
+
+### 5.4.1 Link-Layer Addressing and ARP
+- Hosts and routers have link-layer addresses.
+#### MAC addresses
+- In truth, it is not hosts and routers that have link-layer addresses but rather their `adapters` that have link-layer addresses.
+- A host or router with multiple network interfaces will thus have **multiple** `link-layer addresses` associated with it, just as it would have **multiple** `IP addresses`.\
+&nbsp;
+ - It is important to note, however, that link-layer switches do not have link-layer addresses associated with their `interfaces` that connect to hosts and routers.
+ - This is because the job of the link-layer switch is to carry datagrams between hosts and routers.
+ - A switch does this job **`transparently`**, that is, without the host or router having to explicitly address the frame to the intervening switch.\
+ &nbsp;
+ - A link-layer address is variously called a **LAN address/ physical address/ MAC address**.
+ - For most LANs (Ethernet and 802.11 wireless LANs), the MAC address is `6 bytes long`, giving <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{48}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{48}" title="\large 2^{48}" /></a> possible MAC address.
+ - These 6 bytes addresses are typically expressed in `hexadecimal notation`, with **`each byte`** of the address expressed as a `pair of hexadecimal numbers`.
+ - Although MAC addresses were designed to be permanent, it is now possible to change an adapter's MAC address via `software`.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/Lb6FpvIJVlsi22tfsH7GV8sSRZnFfJPcowIP_-a_ULkyJLNjkafKRvQWW1uhHDWbgE33HgVuITkl)\
+ &nbsp;
+ - When an adapter wants to send a send a frame to some destination adapter, the sending adapter inserts the `destination adapter's MAC address` into the frame and then sends the frame into the LAN.
+ - A switch occasionally broadcasts an incoming frame onto all of its interfaces.
+ - Thus, an adapter may receive a frame that isn't addressed to it.
+ - Thus, when an adapter receives a frame, it will check to see whether the destination MAC address in the frame matches its own MAC address.
+ - **`If there is a match`**, the adapter extracts the enclosed datagram and passes the datagram up the protocol stack.
+ - **`If there isn't a match`**, the adapter discards the frame, without passing the network-layer datagram up.
