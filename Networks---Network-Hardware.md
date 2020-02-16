@@ -1,28 +1,4 @@
 # Networks - Network Hardware
->  There are two types of transmission technology that are in widespread use: 
-    1. **Broadcast links**.
-    2. **Point-to-point links**.
-### Point-to-point links
-   - Connect individual pairs of machines.
-   - To go from the source to the destination on a network made up of point-to-point links, short messages, called **`packets`** in certain contexts, may have to first visit `one or more intermediate machines`.
-   - Often `multiple routes`, of `different lengths`, are possible, so finding `good ones` is important in point-to-point networks. 
-   - Point-to-point transmission with **exactly one sender** and **exactly one receiver** is sometimes called **unicasting**.
-   
-### Broadcast network
-- The `communication channel` is `shared` by all machines on the network.
-- Packets sent by any machine are received by all the others.
-- An `address field` within each packet specifies the `intended recipient`.\
-&nbsp;
-- Upon receiving a packet, a machine checks the address field.
-- **`If the packet is intended for the receiving machine`**, the machine processes the packet.
-- **`If the packet is intended for some other machine`**, it is just ignored.\
-&nbsp;
-- **A wireless network** is an common example of a broadcast network, with communication shared over a `coverage region` that depends on the (1) `wireless channel` and the (2) `transmitting machine`. \
-&nbsp;
--  Broadcast systems usually also allow the possibility of addressing a packet to ***all destinations*** by using a **`special code`** in the address field.
-- When a packet with this code is transmitted, it is received and processed by every machine on the network.
-- This mode of operation is called **broadcasting**.
-- Some broadcast systems also support transmission to a subset of the machines, which is known as **multicasting**.
 
 > An alternative criterion for classifying networks is by `scale`.
 
