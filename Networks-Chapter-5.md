@@ -141,7 +141,7 @@
  - A switch does this job **`transparently`**, that is, without the host or router having to explicitly address the frame to the intervening switch.\
  &nbsp;
  - A link-layer address is variously called a **LAN address/ physical address/ MAC address**.
- - For most LANs (Ethernet and 802.11 wireless LANs), the MAC address is `6 bytes long`, giving <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{48}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{48}" title="\large 2^{48}" /></a> possible MAC address.
+ - For most LANs (Ethernet and 802.11 wireless LANs), the MAC address is `6 bytes long`, giving <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^{48}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^{48}" title="\large 2^{48}" /></a> possible MAC addresses.
  - These 6 bytes addresses are typically expressed in `hexadecimal notation`, with **`each byte`** of the address expressed as a `pair of hexadecimal numbers`.
  - Although MAC addresses were designed to be permanent, it is now possible to change an adapter's MAC address via `software`.\
  &nbsp;
@@ -152,4 +152,54 @@
  - Thus, an adapter may receive a frame that isn't addressed to it.
  - Thus, when an adapter receives a frame, it will check to see whether the destination MAC address in the frame matches its own MAC address.
  - **`If there is a match`**, the adapter extracts the enclosed datagram and passes the datagram up the protocol stack.
- - **`If there isn't a match`**, the adapter discards the frame, without passing the network-layer datagram up.
+ - **`If there isn't a match`**, the adapter discards the frame, without passing the network-layer datagram up.\
+&nbsp;
+ - However, sometimes a sending adapter *does* want all the other adapters on the LAN to receive and *process* the frame it is about to send.
+ - In this case, the sending adapter inserts a special **MAC broadcast address/ string of consecutive 1s/ FF-FF-FF-FF** into the destination address field of the frame.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/9WZi6yawpLjOx-m-0YmV4f91KAbU1AwPnVd-L5X38xEee3060LAXo0qqlF1KW70QVLT9LWYSzdmo)
+
+#### Address Resolution Protocol
+> Because there are both network-layer addresses and link-layer addresses, there is a need to translate between them.
+
+> For the internet, this is the job of the **Address Resolution Protocol (ARP)**.
+ - Assume that the switch broadcasts all frames; that is, whenever a switch receives a frame on one interface, it forwards the frame on all of its other interfaces.
+ - Suppose that the host with IP address `222.222.222.220` wants to send an IP datagram to host `222.222.222.222`.
+ - In this example, both the source and destination are the **`same subnet`**.\
+ &nbsp;
+  - **`An ARP module`** in the sending host takes any IP address on the same LAN as input, and returns the correct MAC address.
+  - ARP resolves IP addresses only for hosts and router interfaces on the **`same subnet`**.\
+&nbsp;
+ - Each host and router has an **ARP table** in its **memory**, which contains mapping of IP addresses to MAC addresses.
+ - The ARP table also contains a **time-to-live (TTL) value**, which indicates when each mapping will be `deleted from the table`.
+ - Note that a table does not necessarily contain an entry for every host and router on the subnet.
+    - Some may have never been entered.
+    - Others may have expired.
+ - A typical expiration time for an entry is `20 minutes` from when an entry is placed in an ARP table.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/mRW2CI29VoI81CSAIj7qviVoYr8osI9W4PhKIdNBw71sH1k8DVsCOnYtAPTtYlSa9YrPLxij4oOE)\
+&nbsp;
+> What happens if the ARP table doesn't currently have an entry for the destination.
+
+ - In this case, the sender uses the **ARP protocol** to resolve the address.
+    1. First, the sender constructs a special packet called an **ARP packet**.
+    2. An ARP packet has several fields, including the `sending and receiving IP and MAC addresses`.
+    3. Both ARP `query` and `response` packets have the `same format`.
+    4. The purpose of the query is to query all the other hosts and routers on the subnet to determine the MAC address corresponding to the IP that is being resolved.
+    5. 222.222.222.220 passes an ARP query packet to the adapter along with an indication that the adapter should send the packet to the MAC broadcast address, namely FF-FF-FF-FF-FF-FF.
+    6. Each of these ARP modules checks to see if its IP address matches the destination IP address in the ARP packet.
+    7. The one with a match sends back to the querying host a response ARP packet with the desired mapping.
+    8. The querying host 222.222.222.220 can then update its ARP table and send its IP datagram, encapsulated in a data-link layer frame whose destination MAC is that of the host or router responding to the earlier ARP query.
+
+#### Sending a Datagram off the Subnet
+![enter image description here](https://lh3.googleusercontent.com/oVhOc1LYVPd-XOAWQ-RGcc29IUql8kiKBs3AX4YOppqi2ZpTFtO2TkJZWqmfCJFsXYdnlTcd1OPD)\
+&nbsp;
+ - Suppose that host 111.111.111.111 wants to send an IP datagram to host 222.222.222.222.
+ - In order for the datagram to go from 111.111.111.111 to a host on Subnet 2, the datagram must first be sent to the router interface 111.1111.111.110 which is the IP address of the **`first hop router`** on the path to the final destination.
+ - Thus, the appropriate MAC address for the frame is the address of the adapter for router interface 111.111.111.110, namely, **`E6-E9-00-17-BB-4B`**.
+ - The sending host acquires the MAC address for router interface 111.111.111.110 using **ARP**.
+ - The router now has to determine the correct interface on which the datagram is to be forwarded.
+ - This is done by consulting a **`forwarding table`** in the router.
+ - The forwarding tells the router that the datagram is to be forwarded via router interface 222.222.222.220.
+ - This interface then passes the datagram to its adapter, which encapsulates the datagram in a new frame and sends the frame in Subnet 2.
+ - This time, using ARP, the destination MAC address of the frame is indeed the MAC address of the ultimate destination.
