@@ -203,3 +203,19 @@
  - The forwarding tells the router that the datagram is to be forwarded via router interface 222.222.222.220.
  - This interface then passes the datagram to its adapter, which encapsulates the datagram in a new frame and sends the frame in Subnet 2.
  - This time, using ARP, the destination MAC address of the frame is indeed the MAC address of the ultimate destination.
+
+### 5.4.2 Ethernet
+> Since its invention in mid-1970, Ethernet has continued to evolve and grow and has held on to its dominant position.
+
+> Switched Ethernet was also introduced in the early 1990s, which further increased its effective data rates.
+
+> Finally, because Ethernet has been so popular, Ethernet hardware (in particular, adapters and switches) has been a commodity and is remarkably cheap.
+ - **Bus topology:** Ethernet with a bus topology is a broadcast LAN-all transmitted frames travel to and are processed by **all** adapter connected to the bus.
+ - **Hub-based star topology:** the hosts (and routers) are directly connected to a hub with **`twister-pair copper wire`**.
+    - A **hub** is a physical-layer device that acts on `individual bits` rather than frames.
+    - When a bit, representing zero or a one, arrives from one interface, the hub simply (1)`recreates the bit`, (2) `boosts its energy strength`, and (3) `transmits the bit onto all the other interfaces`.
+    - Thus, Ethernet with a hub-based star topology is also a broadcast LAN-whenever a hub receives a bit from one of its interfaces, it sends a `copy` out on all of its interfaces at the same time.
+    - In particular, if a hub receives frames from two different interfaces at the same time, a **collision occurs** and the nodes that created the frames must retransmit.
+
+#### Ethernet Frame Structure
+
