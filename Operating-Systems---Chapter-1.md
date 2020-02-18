@@ -628,9 +628,7 @@ into the disk address where the file is located can be cached to avoid repeated 
       - The operating system then blocks the caller if need be and looks for other work to do.
       - When the **controller detects the end of the transfer**, it generates an **interrupt** to signal completion.
  ##### Interrupts
-![enter image description here](https://lh3.googleusercontent.com/FgNyW4muMEplHt9Ljze5FnOkOmlOdFI0ARB5kB766nYniDFA1Y_dDKGZADSnz_v8574Cv_FPFJaf)\
-&nbsp;
- ![enter image description here](https://lh3.googleusercontent.com/crHlQgh0bojrhAm8Z7r8TiKA5rZbqpewRRro5MK2ojG_oaPBptuccuaYZ0C8_t9BOcR9rksfQSTJ)\
+ ![enter image description here](https://lh3.googleusercontent.com/FgNyW4muMEplHt9Ljze5FnOkOmlOdFI0ARB5kB766nYniDFA1Y_dDKGZADSnz_v8574Cv_FPFJaf)![enter image description here](https://lh3.googleusercontent.com/crHlQgh0bojrhAm8Z7r8TiKA5rZbqpewRRro5MK2ojG_oaPBptuccuaYZ0C8_t9BOcR9rksfQSTJ)\
  &nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/eglY5Tb5cL7hw3tHBmV37pQhoQBf9HwrM8pRzvXxacUj-1l4YlU7XDmXeNHbqD4cpEME20Q6g_Zs)\
  &nbsp;
@@ -645,7 +643,7 @@ into the disk address where the file is located can be cached to avoid repeated 
  - **In step 4 -->**
    - The interrupt controller **`puts the number of the device on the bus`** so the CPU can read it and know which device just finished (many devices may be running at the same time).
   - **In step 5** -->
-     - Once the CPU has decided to take the interrupt, the program counter and PSW are typically then pushed into the current stack and the CPU switched into kernel mode.
+     - Once the CPU has decided to take the interrupt, the program counter and PSW are typically then pushed into the`current control stack` and the CPU switched into kernel mode.
      - The `device number` may be used as an `index` into `part of memory` to find the **address** of the **interrupt handler** for this device.
      - This part of memory is called **interrupt vector**.
      - Once the interrupt handler (part of the driver for the interrupting device) has started, it `removes the stacked program counter` and `PSW` and saves them, then `queries the device` to learn its status.
@@ -1312,6 +1310,50 @@ else {
 execve(command,parameters,0);
 }
 ```
+ - Processes in `UNIX` have their memory divided up into three segments:
+    - **The text segment**.
+    - **The data segment**.
+    - **The stack segment**.
+ - The data segment `grows upwards`.
+ - The stack `grows downwards`.
+ - Between them is a gap of unused address space.
+ - The stack grows into the gap automatically, as needed, but expansion of the data segment is done explicitly by using a system call, **brk**, which specifies the new address where the data segment is to end.
+ - This call, however, is not defined by the POSIX standard, since programmers are encouraged to use the ***malloc*** `library procedure` for `dynamically allocating storage`, and the underlying implementation of ***malloc*** was not thought to be a suitable subject for standardization since few programmers use it directly and it is doubtful that anyone even notices that **brk** is not in **POSIX**.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/plAm5g1DlTW9FLGftgXGzMw9GYHDTfjzTUiXSIv2aZvmFC1bgB_aUKuGLxbDe0X2sNOl9OwvcUV5)
+### 1.6.2 System Calls for File Management
+![enter image description here](https://lh3.googleusercontent.com/Vzhwijqi6kAEbGZ4w1e1fzBHa6SZVR_OPB8tC9LbaTriNrPCx0wnwBvl-mrJ3Uroe_zJcr4pOVcC)
+> To read or write a file, it must first be opened.
+ - This call specifies the **`file name`** `to be opened`, either as an `absolute path name` or `relative to the working directory`, as well as a code of:
+    1. *O_RDONLY*. [Read Only].
+    2. *O_WRONLY*. [Write Only].
+    3. *O_RDWR*. [Read and Write].
+ - To create a new file, the 0_CREAT parameter is used.
+ - The **file descriptor** returned can then be used for reading or writing.
+ - Afterward, the file can be closed by **close**, which makes the file descriptor available for reuse on a subsequent **open**.\
+&nbsp;
+> Although most programs read and write files `sequentially`, for some application, programs need to be able to access any part of file at `random`.
+- Associated with each file is a **pointer** that indicates the **current position** in the file.
+   - When reading (or writing) sequentially, it normally points to the next byte to be read (written).
+   - The **`Iseek`** call changes the value of the position pointer, so that subsequent calls to **read** or **write** can begin anywhere.
+   - `Parameter 1:` file descriptor for the file.
+   - `Parameter 2:` file position.
+   - `Parameter 3:` whether the file position is relative to the beginning of the file, the current position, or the end of the file.
+   - `Return Value:` the absolute position in the file (in bytes) after changing the pointer.\
+&nbsp;
+ - For each file, UNIX keeps track of the **file mode**:
+     - Regular file.
+     - Special file.
+     - Directory.
+ - As well as:
+    -  Size.
+    - Time of last modification.
+    - Other information.
+ - Programs can ask to see this information via the **stat** system call.
+ - `Parameter 1:` specifies the file to be inspected.
+ - `Parameter 2:` pointer to a structure where the information is to be put.
+ - Programs can ask to see this information via the **fstat** system call if the file is open.
+ 
 ## 1.8 The World According to C
 ### 1.8.1 The C Language
 - Java, Python and C are all `imperative languages` with `data types`, `variables`, and `control statements`.
