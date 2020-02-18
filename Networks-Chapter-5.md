@@ -121,7 +121,50 @@
 - CDMA assigns a different ***code*** to each node.
 - Each node then uses its unique code to `encode the data bits` it sends.
 - If the codes are chosen carefully, CDMA networks have the wonderful property that ***different nodes*** can transmit ***simultaneously*** and yet have their respective receivers correctly receive a sender's encoded data bits in spite of interfering transmission by other nodes.
+### 5.3.2 Random Access Protocol
+> In random access protocol, a transmitting node always transmits at the full rate of the channel, namely, *R* bps.
+ - When there is a collision, each node involved in the collision ***repeatedly retransmits its frame*** until its frame gets through without collision.
+ - But when a node experiences a ***collision***, it doesn't necessarily retransmit the frame ***right away***.
+ - `Instead it waits a random delay before retransmitting the frame`.
+ - Because the random delays are `independently chosen`, it is possible that one of the nodes will pick a delay that is sufficiently less than the delays of the other colliding nodes and will therefore be able to sneak its frame into the channel without a collision.
 
+#### Carrier Sense Multiple Access (CSMA)
+> There are two important rules for polite human conversation:
+ - *Listen before speaking*.
+   - If someone else is speaking, wait until they are finished.
+   - In the networking world, this is called **carrier sensing** - `a node listen to the channel before transmitting`.
+   - If a frame other node is currently being transmitted into the channel, a node then waits until it detects no transmissions for a short amount and then begins transmission.
+- *If someone else begins talking at the same time, stop talking*.
+   - In the networking world, this is called **collision detection**- `a transmitting node listens to the channel while it is transmitting`.
+   - If it detects that another node is transmitting an interfering frame, it **`stops transmitting`** and waits a **`random amount of time`** before repeating the **`sense-and-transmit-when-idle cycle`**.\
+ &nbsp;
+ 
+![enter image description here](https://lh3.googleusercontent.com/5QOlhCajBDppQcgy-We_pWH8FAxU-vaazBy31XUu6P1iCYKvqysaZcx1G1T8OJjyJ3J-FYXn-Bhl)\
+&nbsp;
+ - These two rules are embodied in the family of **carrier sensing multiple access (CSMA)** and **CSMA with collision detection (CSM/CD)**.
+ - `The horizontal axis` shows the `position of each node in space`.
+ - `The vertical axis` represents `time`.\
+&nbsp;
+ - At time t0, node B sends the channel is `idle`, as no other nodes are currently transmitting
+ - Node B thus begins transmitting, with its bits **`propagating in both direction (right and left)`** along the broadcast medium.
+ - The **`downward propagation`** of B's bits in Figure 5.12 with increasing time indicates that a **`nonzero amount of time`** is needed for B's bits actually to propagate along the broadcast medium.\
+ &nbsp;
+ - At time t1 (t1 > t0) , node D has a frame to send.
+ - Although node B is currently transmitting at time t1, the bits being transmitted by B have yet to reach D, and thus D senses the channel idle at t1.
+ - In accordance with the CSMA protocol, D thus begins transmitting its frame.
+ - A short time later, B's transmission begins to interfere with D's transmission at D.\
+ &nbsp;
+ - It is evident that the end-to-end delay **channel propagation delay** of a **broadcast channel**- `the time its takes for a signal to propagate from one of the nodes to another`- will play a `crucial role` in `its performance`.
+ - The longer this propagation delay, the larger the chance that a carrier-sensing node is not yet able to sense a transmission that has already begun at another node.
+
+#### Carrier Sense Multiple Access With Collision Detection
+![enter image description here](https://lh3.googleusercontent.com/9-I6S4V18BbAX6_6iF_CKkGPOjxJ-TAMYJNwfY9zrp8y8YubLrFpDtN6Brw2LiHs2CRQgGwll4Zj)\
+&nbsp;
+1. The adapter obtains a datagram from the network layer, prepares a link layer frame and puts the frame adapter buffer.
+2. If the adapter senses that the channel is idle (that is, there is no signal energy entering the adapter from the channel), it starts to transmit the frame. If, on the other hand, the adapter senses that the channel is busy, it waits until it senses no signal energy and then starts to transmit the frame.
+3. While transmitting, the adapter monitors for the presence of signal energy coming from other adapters using the broadcast channel.
+4. If the adapter transmits the entire frame without detecting signal energy from other adapters, the adapter is finished with the frame. If, on the other hand, the adapter detects signal energy from other adapters while transmitting, it aborts the transmission (that is, it stops transmitting its frame).
+5. After aborting, the adapter waits a random amount of time and then return to step 2.
 ## 5.4 Switched Local Area Networks
 ![enter image description here](https://lh3.googleusercontent.com/NO2JzYtd_HVbC-p4dG2q0qyi2zT8_X9kYkhTqE7YqI27h8g14OZH9LT3khjQaYxk8sd4we2kJEfO)\
 &nbsp;
@@ -210,9 +253,9 @@
 > Switched Ethernet was also introduced in the early 1990s, which further increased its effective data rates.
 
 > Finally, because Ethernet has been so popular, Ethernet hardware (in particular, adapters and switches) has been a commodity and is remarkably cheap.
- - **Bus topology:** Ethernet with a bus topology is a broadcast LAN-all transmitted frames travel to and are processed by **all** adapter connected to the bus.
+ - **Bus topology:** Ethernet with a bus topology is a broadcast LAN-all transmitted frames travel to and are processed by **all** adapters connected to the bus.
  - **Hub-based star topology:** the hosts (and routers) are directly connected to a hub with **`twister-pair copper wire`**.
-    - A **hub** is a physical-layer device that acts on `individual bits` rather than frames.
+    - A **hub** is a `physical-layer device` that acts on `individual bits` rather than frames.
     - When a bit, representing zero or a one, arrives from one interface, the hub simply (1)`recreates the bit`, (2) `boosts its energy strength`, and (3) `transmits the bit onto all the other interfaces`.
     - Thus, Ethernet with a hub-based star topology is also a broadcast LAN-whenever a hub receives a bit from one of its interfaces, it sends a `copy` out on all of its interfaces at the same time.
     - In particular, if a hub receives frames from two different interfaces at the same time, a **collision occurs** and the nodes that created the frames must retransmit.
@@ -251,43 +294,5 @@
    - Keep in mind that the adapter A aims to transmit the frame at 10 Mbps, 100 Mbps, or 1 Gbps, depending on the type of Ethernet LAN.
    - However, because nothing is absolutely perfect, adapter A will not transmit the frame at exactly the target rate.
 
-### 5.3.2 Random Access Protocol
-> In random access protocol, a transmitting node always transmits at the full rate of the channel, namely, *R* bps.
- - When there is a collision, each node involved in the collision ***repeatedly retransmits its frame*** until its frame gets through without collision.
- - But when a node experiences a ***collision***, it doesn't necessarily retransmit the frame ***right away***.
- - `Instead it waits a random delay before retransmitting the frame`.
- - Because the random delays are `independently chosen`, it is possible that one of the nodes will pick a delay that is sufficiently less than the delays of the other colliding nodes and will therefore be able to sneak its frame into the channel without a collision.
 
-#### Carrier Sense Multiple Access (CSMA)
-> There are two important rules for polite human conversation:
- - *Listen before speaking*.
-   - If someone else is speaking, wait until they are finished.
-   - In the networking world, this is called **carrier sensing** - `a node listen to the channel before transmitting`.
-   - If a frame other node is currently being transmitted into the channel, a node then waits until it detects no transmissions for a short amount and then begins transmission.
-- *If someone else begins talking at the same time, stop talking*.
-   - In the networking world, this is called **collision detection**- `a transmitting node listens to the channel while it is transmitting`.
-   - If it detects that another node is transmitting an interfering frame, it **`stops transmitting`** and waits a **`random amount of time`** before repeating the **`sense-and-transmit-when-idle cycle`**.\
- &nbsp;
- 
-![enter image description here](https://lh3.googleusercontent.com/5QOlhCajBDppQcgy-We_pWH8FAxU-vaazBy31XUu6P1iCYKvqysaZcx1G1T8OJjyJ3J-FYXn-Bhl)\
-&nbsp;
- - These two rules are embodied in the family of **carrier sensing multiple access (CSMA)** and **CSMA with collision detection (CSM/CD)**.
- - `The horizontal axis` shows the `position of each node in space`.
- - `The vertical axis` represents `time`.\
-&nbsp;
- - At time t0, node B sends the channel is `idle`, as no other nodes are currently transmitting
- - Node B thus begins transmitting, with its bits **`propagating in both direction (right and left)`** along the broadcast medium.
- - The **`downward propagation`** of B's bits in Figure 5.12 with increasing time indicates that a **`nonzero amount of time`** is needed for B's bits actually to propagate along the broadcast medium.\
- &nbsp;
- - At time t1 (t1 > t0) , node D has a frame to send.
- - Although node B is currently transmitting at time t1, the bits being transmitted by B have yet to reach D, and thus D senses the channel idle at t1.
- - In accordance with the CSMA protocol, D thus begins transmitting its frame.
- - A short time later, B's transmission begins to interfere with D's transmission at D.\
- &nbsp;
- - It is evident that the end-to-end delay **channel propagation delay** of a **broadcast channel**- `the time its takes for a signal to propagate from one of the nodes to another`- will play a `crucial role` in `its performance`.
- - The longer this propagation delay, the larger the chance that a carrier-sensing node is not yet able to sense a transmission that has already begun at another node.
 
-#### Carrier Sense Multiple Access With Collision Detection
-![enter image description here](https://lh3.googleusercontent.com/9-I6S4V18BbAX6_6iF_CKkGPOjxJ-TAMYJNwfY9zrp8y8YubLrFpDtN6Brw2LiHs2CRQgGwll4Zj)\
-&nbsp;
-1. 
