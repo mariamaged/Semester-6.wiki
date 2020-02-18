@@ -40,7 +40,12 @@
    - A single processor may be shared among several processes, with some `scheduling algorithm` being accustomed to determine when to stop work on one process and service a different one.
  - A **program** is something that may be stored on disk, not doing anything. 
  - It is worth noting that --> if a program is running twice, it counts as two processes.
-
+### Process Associations
+ - The following are associated with processes:
+   - A section of virtual memory that forms its usable address space and holds the process memory image/core image.
+   - Protected access to processors, other processes (for interprocess communication), files, and I/O resources (devices and channels).\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/e1t9m1fkTl0d_ey33CJLm00hjLwY9RDx2DiamLdoeAMwOOsnFp2s6FyVadMXJ1oOOe---79K-FLh)
 ### 2.1.2 Process Creation
  - Four principal events cause processes to be created: 
 1. **System initialization**.
@@ -229,18 +234,47 @@ to compile the program foo.c and no such file exists, the compiler simply announ
 
 ## 2.2 Threads
 - In traditional operating systems, each process has an `address space` and a `single thread of control`.
-- Nevertheless, in many situations, it is desirable to have `multiple threads of control` in the same address space **`running in quasi-parallel`**, as though they were (almost) separate processes (except for the shared address space). 
+- Nevertheless, in many situations, it is desirable to have `multiple threads of control` in the same address space **`running in quasi-parallel`**, as though they were (almost) separate processes (except for the shared address space). \
+&nbsp;
+- Multithreading refers to the ability of an OS to support `multiple, concurrent paths of execution` within a single process.
+- **MS-DOS** is an example of an OS that supports a single user process and a single thread.
+- **Other operating systems, such as some variants of UNIX**, support multiple user processes but only support one thread per process.
+- **A java runtime environemnt** is an example of a system of one process with multiple threads.
+- **Windows, Solaris, and many modern version of UNIX** support the use of multiple processes, each of which supports multiple threads.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/--ZqUUsJv-8P-xEsdyYGet1tJQ_E5--61hItHuLKdVpzz1zPf5UcKp44AEtXN1tOK5gl8tEapHGY)\
+&nbsp;
+- Within a process, there may be one or more threads, each with the following:
+    - A thread execution state.
+    - A saved thread context when not running; one way to view a thread is an `independent program counter` operating within a process.
+    - An execution stack.
+    - Some per-thread static storage for local variables.
+    - Access to the memory and resources of its process, shared with all other threads in that process.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/uBXPoMWf4hfP3g0GD-J6I_h6Mp-g9zRpgHwjsJqYWGkLXYCKJd5gSRcJir6LVZT-PK2WIOhawBGi)\
+&nbsp;
+ - All the threads of a process share the state and resources of that process.
+ - They reside in the same address space.
+ - They have access to the same data.
+ - When one thread alters an item in memory, other threads see the results if and when they access that item.
+ - If one thread opens a file with read privileges, other threads in the same process can also read from that file.
 ### 2.2.1 Thread Usage
-> The main reason for having threads is that in many applications, `multiple activities` are going on at once.
 
-> Some of these may block from time to time.
 
 > By decomposing such an application into multiple sequential threads that run in quasi-parallel, the programming model `becomes simpler`.
 
 - **Argument 1:** with threads, we can add a new element: the ability for parallel entities to share an address space and all of its data among themselves.
-- **Argument 2:** since they are lighter in weight than processes, they are easier to create and destroy than processes.
+- **Argument 2:** since they are lighter in weight than processes, they are:
+   -  Easier/faster to create than processes.
+   - Easier/faster to terminate than processes.
    - In many systems, creating a thread goes 10-100 times faster than creating a process. 
- - **Argument 3:** threads yield no performance gain when all of them are CPU bound, but when there is **`substantial computing`** and also **`substantial I/O`**, having threads allows these **`activities to overlap`**, thus speeding up the application. 
+   - It takes less time to switch between two threads within the same process than to switch between processes.
+   - Threads enhance `efficiency in communication` between different executing programs. 
+   - In most operating systems, communication between independent processes requires the intervention of the kernel to provide `protection` and the mechanisms needed for communication. 
+   - However, because threads within the same process share memory and files, they can communicate with each other without invoking the kernel.
+ - **Argument 3:** threads yield no performance gain when all of them are CPU bound, but when there is **`substantial computing`** and also **`substantial I/O`**, having threads allows these **`activities to overlap`**, thus speeding up the application. \
+&nbsp;
+
 #### *Analogies*
  - Suppose that the user is writing a book.
  - From the author's point of view, it is easier to keep the entire book as a single file to make it easier to `search for topics`, `perform global substitutions`, and so on.
@@ -250,6 +284,7 @@ to compile the program foo.c and no such file exists, the compiler simply announ
  - If the entire book is one file, typically a single command can do all the substitutions.
  - In contrast, if the book is spread over 300 files, each one must be edited separately.\
  &nbsp;
+ ##### Foreground and background work
   - Now consider what happens when the user suddenly deletes one sentence from page 1 of an 800-page book.
   - After checking the changed page for correctness, he now wants to make another change on page 600 and types in a command telling the word processor to go that page (possibly by searching for a phrase occurring only there).
   - The word processor is now forced to reformat the entire book up to page 600 on the spot because it does not know what the first line of page 600 will be until it has processed all the previous pages.
@@ -261,6 +296,8 @@ to compile the program foo.c and no such file exists, the compiler simply announ
   - As soon as the sentence is deleted from page 1, the `interactive thread` tells the `reformatting thread` to reformat the whole book.
   - Meanwhile, the interactive thread continues to listen to the keyboard and mouse and responds to simple commands like scrolling page 1 while the other thread is computing madly in the background.
   - With a little luck, the reformatting will be completed before the user asks to see page 600, so it can be displayed instantly.
+
+##### Asynchronous processing
 - Many word processors have a feature of automatically `saving the entire file to disk` `every few minutes` to protect the user against losing a day's work in an event of a `program crash`, `system crash`, or `power failure`.
 - The third thread can handle the **disk backups** without interfering with the other two.\
 &nbsp;
