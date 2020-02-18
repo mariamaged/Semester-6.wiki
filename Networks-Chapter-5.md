@@ -218,4 +218,76 @@
     - In particular, if a hub receives frames from two different interfaces at the same time, a **collision occurs** and the nodes that created the frames must retransmit.
 
 #### Ethernet Frame Structure
+![enter image description here](https://lh3.googleusercontent.com/123O75RY2ClIMTHAR1aevfSqjvlgcIFZMBtDGIlJ2LJLYj44B0fWTDraXnMwFjnz105-V0YBZz9x)\
+&nbsp;
+- ***Datafield (46 to 1,500 bytes):*** 
+   - This field carries the IP datagram.
+   - The Maximum Transmission Unit (MTU) of Ethernet is 1,500 bytes.
+   - This means that if the IP datagram exceeds 1,500 bytes, then the host has to frgament the datagram.
+   - The minimum size of the data field is 46 bytes.
+   - This means that if the IP datagram is less than 46 bytes, the data field has to be "stuffed" to fill it out to 46 bytes.
+   - When stuffing is used, the data passed to the network layer contains the stuffing as well as IP datagram.
+   - The network layer uses the **`length field`** in the IP datagram to **`remove the stuffing`**.
+- ***Destination Address (6 bytes):*** 
+   - This field contains the MAC address of the destination adapter, BB-BB-BB-BB-BB-BB.
+   - When adapter B receives an Ethernet frame whose destination address is either BB-BB-BB-BB-BB-BB or the MAC broadcast address, it passes the contents of the frame's data field to the network layer.
+ - ***Source Address (6 bytes):*** 
+    - This field contains the MAC address of the adapter that transmits the frame into the LAN.
+  - ***Type field (2 bytes):***
+     - The type field permits Ethernet to multiplex network-layer protocols.
+     - To understand this, we need to keep in mind that hosts can use other network-layer protocols besides IP.
+     - In fact, a given host may support **`different protocols`** for **`different applications`**.
+     - For this reason, when the Ethernet frame arrives at adapter B, adapter B needs to know **`to which network-layer protocol`** it should pass (that is, demultiplex) the contents of the data field.
+     - **IP** and other network-layer protocols (for example, **Novel IPX or AppleTalk**) each have their `own, standardized type number`. 
+     - Furthermore, the ARP protocol has its own type number, and if the arriving frame contains an ARP packet, the ARP packet will be demultiplexed up to the ARP protocol.
+     - Note that the type field is analogous to `protocol field` in the network-layer datagram, and the port number fields in the transport layer segment.
+ - ***Cyclic redundancy check (CRC)(4 bytes):*** 
+    - The purpose of the CRC field is to allow the `receiving adapter`, adapter B, to detect `bit errors` in the frame.
+ - ***Preamble (8bytes):*** 
+   - The Ethernet frame begins with an 8-byte preamble field.
+   - Each of the `first 7 bytes` has a value of `10101010`.
+   - The `last byte` is `10101011`.
+   - The `first 7 bytes` of the preamble serve to "wake up" the **`receiving adapters`** and to **`synchronize their clocks`** to that of the sender's clock.
+   - Keep in mind that the adapter A aims to transmit the frame at 10 Mbps, 100 Mbps, or 1 Gbps, depending on the type of Ethernet LAN.
+   - However, because nothing is absolutely perfect, adapter A will not transmit the frame at exactly the target rate.
 
+### 5.3.2 Random Access Protocol
+> In random access protocol, a transmitting node always transmits at the full rate of the channel, namely, *R* bps.
+ - When there is a collision, each node involved in the collision ***repeatedly retransmits its frame*** until its frame gets through without collision.
+ - But when a node experiences a ***collision***, it doesn't necessarily retransmit the frame ***right away***.
+ - `Instead it waits a random delay before retransmitting the frame`.
+ - Because the random delays are `independently chosen`, it is possible that one of the nodes will pick a delay that is sufficiently less than the delays of the other colliding nodes and will therefore be able to sneak its frame into the channel without a collision.
+
+#### Carrier Sense Multiple Access (CSMA)
+> There are two important rules for polite human conversation:
+ - *Listen before speaking*.
+   - If someone else is speaking, wait until they are finished.
+   - In the networking world, this is called **carrier sensing** - `a node listen to the channel before transmitting`.
+   - If a frame other node is currently being transmitted into the channel, a node then waits until it detects no transmissions for a short amount and then begins transmission.
+- *If someone else begins talking at the same time, stop talking*.
+   - In the networking world, this is called **collision detection**- `a transmitting node listens to the channel while it is transmitting`.
+   - If it detects that another node is transmitting an interfering frame, it **`stops transmitting`** and waits a **`random amount of time`** before repeating the **`sense-and-transmit-when-idle cycle`**.\
+ &nbsp;
+ 
+![enter image description here](https://lh3.googleusercontent.com/5QOlhCajBDppQcgy-We_pWH8FAxU-vaazBy31XUu6P1iCYKvqysaZcx1G1T8OJjyJ3J-FYXn-Bhl)\
+&nbsp;
+ - These two rules are embodied in the family of **carrier sensing multiple access (CSMA)** and **CSMA with collision detection (CSM/CD)**.
+ - `The horizontal axis` shows the `position of each node in space`.
+ - `The vertical axis` represents `time`.\
+&nbsp;
+ - At time t0, node B sends the channel is `idle`, as no other nodes are currently transmitting
+ - Node B thus begins transmitting, with its bits **`propagating in both direction (right and left)`** along the broadcast medium.
+ - The **`downward propagation`** of B's bits in Figure 5.12 with increasing time indicates that a **`nonzero amount of time`** is needed for B's bits actually to propagate along the broadcast medium.\
+ &nbsp;
+ - At time t1 (t1 > t0) , node D has a frame to send.
+ - Although node B is currently transmitting at time t1, the bits being transmitted by B have yet to reach D, and thus D senses the channel idle at t1.
+ - In accordance with the CSMA protocol, D thus begins transmitting its frame.
+ - A short time later, B's transmission begins to interfere with D's transmission at D.\
+ &nbsp;
+ - It is evident that the end-to-end delay **channel propagation delay** of a **broadcast channel**- `the time its takes for a signal to propagate from one of the nodes to another`- will play a `crucial role` in `its performance`.
+ - The longer this propagation delay, the larger the chance that a carrier-sensing node is not yet able to sense a transmission that has already begun at another node.
+
+#### Carrier Sense Multiple Access With Collision Detection
+![enter image description here](https://lh3.googleusercontent.com/9-I6S4V18BbAX6_6iF_CKkGPOjxJ-TAMYJNwfY9zrp8y8YubLrFpDtN6Brw2LiHs2CRQgGwll4Zj)\
+&nbsp;
+1. 
