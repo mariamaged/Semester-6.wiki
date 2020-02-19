@@ -20,32 +20,34 @@
 > 3. All this activity has to be managed, and a **multiprogramming system** supporting **multiple processes** comes in handy here.
 
 - In a multiprogramming system, the CPU switches from process to process quickly, running `each` for **tens** or **hundreds** of **milliseconds**.
-- While, strictly speaking, at any one instant the CPU is running only one process, in the course of 1 second it may work on several of them, giving the `illusion of parallelism`.
-- Sometimes people speak of **pseudo-parallelism** in this context, to contrast it with the true hardware parallelism of **multiprocessor systems** (which have two or more CPUs sharing the same physical memory).
-
+- While, strictly speaking, at any one instant the CPU is running only one process, in the course of 1 second it may work on several of them, giving the **`illusion of parallelism`**.
+- Sometimes people speak of **`pseudo-parallelism`** in this context, to contrast it with the true hardware parallelism of **`multiprocessor systems`** (which have two or more CPUs sharing the same physical memory).
+- Conceptually, each process has its **OWN VIRTUAL CPU**.\
+&nbsp;
+- With the CPU switching back and forth among the processes, the `rate at which a process performs it computation` will **`not be uniform`** and probably **`not even reproducible`** if the same processes are run again.
+ - Thus, processes must not be programmed with `built-in assumptions about timing`.
 ### 2.1.1 The Process Model
-> A process is just an instance of an executing program, including the current values of the `program counter`, `registers`, and `variables`.</br>
-
-> Conceptually, each process has its **OWN VIRTUAL CPU**.</br>
-
-> In reality, of course, the real CPU switches back and forth from process to process.
 
 ![enter image description here](https://lh3.googleusercontent.com/YwqheAXkBH8_gEk_5ZFJBnD36FIL-tirw__RaZfObzqq_lU2nGjjIWf3gu3PYB1KqyzmPFtsbe4Q)
- - With the CPU switching back and forth among the processes, the rate at which a process performs it computation will **not be uniform** and probably **not even reproducible** if the same processes are run again.
- - Thus, processes must not be programmed with built-in assumptions about timing.
+
 
 #### Program vs Process
- - A **process** is an activity of some kind.
-   - It has a program, input, output, and a state.
-   - A single processor may be shared among several processes, with some `scheduling algorithm` being accustomed to determine when to stop work on one process and service a different one.
+
  - A **program** is something that may be stored on disk, not doing anything. 
+ - A **process** is
+    - A program in execution.
+    - An instance of a program running on a computer.
+    - The entity that can be assigned to and executed on a processor.
+    - A unit of activity characterized by the execution of a sequence of instructions, a current state, and a an associated set of system resources.
  - It is worth noting that --> if a program is running twice, it counts as two processes.
 ### Process Associations
  - The following are associated with processes:
    - A section of virtual memory that forms its usable address space and holds the process memory image/core image.
    - Protected access to processors, other processes (for interprocess communication), files, and I/O resources (devices and channels).\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/e1t9m1fkTl0d_ey33CJLm00hjLwY9RDx2DiamLdoeAMwOOsnFp2s6FyVadMXJ1oOOe---79K-FLh)
+![enter image description here](https://lh3.googleusercontent.com/e1t9m1fkTl0d_ey33CJLm00hjLwY9RDx2DiamLdoeAMwOOsnFp2s6FyVadMXJ1oOOe---79K-FLh)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/jNnwmdfIgClWPoTo_YRNYgZuCu8GZZezrznih5gvWijsFQu8X6s4WRP3fTCHTnPAk664MUde-iUF)
 ### 2.1.2 Process Creation
  - Four principal events cause processes to be created: 
 1. **System initialization**.
@@ -175,6 +177,46 @@ to compile the program foo.c and no such file exists, the compiler simply announ
    - Otherwise, it may have to wait in ***ready*** state for a little while until the CPU is available and its turn comes.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/E47sPSw9bTP1KehWGJe6nKgc6yNkvWSsNNsblKHP3tS7lcI9EEMhgR3-Hq86AAKgnOsEaDNHKNri)
+### Process Control Block
+- We can group the process control block information into three general categories:
+  1. Process identification.
+  2. Process state information.
+  3. Process control information.
+***
+     Process Identification
+1. In virtually all operating systems, each process is assigned to a `unique numeric identifier`.
+    - It may be an `index` into the `primary process table entry`.
+    - Otherwise, there must be a `mapping` that allows the OS to locate the appropriate tables based on the process identifier.
+2. In addition to these process identifiers, a process may be assigned a `user identifier` that indicates the `user` responsible for the job.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/DAcVjQcZFNKCPH0o0lxCSMWHdOoWEsvufYlwRZul58XBl7v4V1SbUxsI5PNvJrvCbJfiCWqjzml8)
+***
+
+    Process State Information
+  - Consists of the contents of the processor register.
+  - While a process is running, of course, this information is in the registers.
+  - When a process is interrupted, all of this register information must be saved so that it can be restored when the process resumes execution.
+  - The nature and number of registers involved depends on the design of the processor.\
+  &nbsp;
+  - Typically, the register set will include:
+    - **`User-visible registers`**.
+    - **`Control and status registers`**.
+    - **`stack pointers`**.
+ - Of particular note, all processor designs include a register or set of registers, often known as the **program status word (PSW)**, that contains `status information`.
+    - The PSW typically contains `condition codes` plus other `status information`.
+    - A good example of a processor status word is that on **`Intel x86 processors, referred to as the EFLAGS register`**.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/BYv3yfCp109ieV-g2Wmz8bLt8qZ0dJCmh_f9i6LKsvdz7SZJEP3qGaiQZJ05bkF2PbWGfp2mrfXj)\
+ &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/GxA1TPUEGUlzy4cw0bEESlez_uUHiDfTRmKoz52_cxcJYGL-OHDMdMbJ6rn-_HbuS_M1DS4SxiqT)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/3kBYMbfZ502B8sjp4V-RXdnST4ZMcDX_ilYzWgiDDHwCicx3nGxiWxnmIzJ7lDKpB39iNyV-yGXJ)
+***
+
+    Process Control Information
+ - This is the information needed by the OS to control and coordinate the various active processes.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/c-TSLCtv1EzjpzHWWWPAUjzX_ch2MXcw59tJUDgfnz_G_xpLLTrQVfDd0DWKrXeyxsZaDr1Bcmgh)
 
 ### 2.1.6 Implementation of Processes
 - To implement the process model, the operating system maintains a table, called the **process table**, with one entry per process (**process control blocks**).
