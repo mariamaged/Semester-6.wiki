@@ -91,7 +91,7 @@ Action, Transaction
   - Declares an interface for executing an operation.
  - **ConcreteCommand (PasteCommand, OpenCommand)**
     - Defines a binding between a receiver object and an action.
-    - implements Execute by invoking the corresponding operation(s) on Receiver.
+    - Implements Execute by invoking the corresponding operation(s) on Receiver.
  - **Client (Application)**
     - Creates a ConcreteCommand object and sets its receiver.
  - **Invoker (MenuItem)**
