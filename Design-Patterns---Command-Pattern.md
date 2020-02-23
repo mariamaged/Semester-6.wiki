@@ -4,10 +4,11 @@
     - `Parameterize` clients with different requests.
     - Queue or log requests.
     - Support undoable operations.
+    
 ## Also Know As
 Action, Transaction
 
-##         Motivation
+## Motivation
 - Sometimes it is necessary to issue `requests to objects` without knowing anything about the:
    - Operation being requested.
    - Or the receiver of the request.
@@ -47,4 +48,54 @@ Action, Transaction
 3. Adds the document to the receiving application.
 4. Opens the document.\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/yLIcKSeVaO21shLp73BywtuRX0VSfT5nyeFlqDzoH_m3oiSqWRcMnoxdG_IDKsDFzlw-2lgK6i5-)
+![enter image description here](https://lh3.googleusercontent.com/yLIcKSeVaO21shLp73BywtuRX0VSfT5nyeFlqDzoH_m3oiSqWRcMnoxdG_IDKsDFzlw-2lgK6i5-)\
+&nbsp;
+ - Sometimes a MenuItem needs to execute a ***sequence*** of commands.
+    - For example, a MenuItem for `centering a page at normal size` could be constructed from a:
+      - **`CenterDocumentCommand`** object.
+      - **`NormalSizeCommand`** object.
+ - Because it is common to string commands together in this way, we can define a **`MacroCommand`** to allow a MenuItem to execute an `open-ended number` of commands.
+ - MacroCommand is a `concrete Command subclass` that simply executes a sequence of Commands.
+ - MacroCommand has `no explicit receiver`, because the commands it sequences define their own receiver.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/u0cfU6L9RmSSX6CUvLx1asPVsddDUBtZEg6eVKSuLz9e1N5-0XzhIdPIMUZNsYf4a8uvjuHNPaWF)
+
+## Applicability
+- Use the Command pattern when you want to:
+   - Parameterize objects by an action to perform, as MenuItem objects did above.
+     - You can express such parameterization in a `procedural language` with a **callback** function, that is, a function that's registered somewhere to be called at a `later point`.
+     - Commands are an object-oriented replacement for callbacks.
+   - Specify, queue, and execute requests at different times.
+     - A Command object can have a `lifetime independent` of the `original request`.
+     -  If the receiver of a request can be represented in an `address space-independent way`, then you can transfer a command object for the request to a different process and fulfill the request there.
+  - Support undo.
+     - The Command's Execute operation can **store state for reversing its effect** in the command itself.
+     - The Command interface must have an added `Unexecute operation` that `reverses the effects` of a previous call to Execute.
+    - Execute commands are stored in a **history list**.
+    - Unlimited-level undo and redo is achieved by traversing the list backwards and forwards calling Execute and UnExecute, respectively.
+   - Support logging changes so that they can be reapplied in case of a `system crash`. 
+       - By augmenting the Command interface with `load and store operations`, you can keep a `persistent log of changes`. 
+       - Recovering from a crash involves reloading logged commands from disk and reexecuting them with the Execute operation.
+  - Structure a system around **`high-level`** operations built on **`primitives`** operations. 
+    - Such a structure is common in **information systems** that support **transactions**.
+    - A transaction encapsulates a `set of changes to data`.
+    - The Command pattern offers a way to model transactions.
+    - Commands have a common interface, letting you invoke all transactions the same way.
+    - The pattern also makes it easy to extend the system with `new transactions`.
+
+## Structure
+![enter image description here](https://lh3.googleusercontent.com/U8FeB3LTFqHEM2tWhdy3AbinKw4UcvA7LTRlDN69LV7NeQLALUkwkZY2wP70ZvtMmrN_dz6HUSUw)
+
+## Participants
+- **Command** 
+  - Declares an interface for executing an operation.
+ - **ConcreteCommand (PasteCommand, OpenCommand)**
+    - Defines a binding between a receiver object and an action.
+    - implements Execute by invoking the corresponding operation(s) on Receiver.
+ - **Client (Application)**
+    - Creates a ConcreteCommand object and sets its receiver.
+ - **Invoker (MenuItem)**
+   - Asks the command to carry out the request.
+ - **Receiver (Document, Application)**
+    - Knows how to perform the operations associated with carrying out a request.
+    - Any class may serve as a receiver.
