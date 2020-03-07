@@ -102,6 +102,10 @@
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/j4qujbj50Qw9a5E-wRSRR02qDTA8qSRs_NitaNndF0L8z-Yd34rlT2JvcGEHSnvKWcXTJnO60mHM)\
 &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/J8IlBDhQjQMtwNbSeiSaOg50WcCpjxzMNyXPQ03FV7obQVrOQ9BC_mbRR-UljjXOVTL92cYoSEVZ)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/j9jX_nxpO8O9aD3X9yrp37UhRsxB3P9EchCaqLtA2W5Wz-lfyaMhLBmGgESycrjteCa7DbEQ4ELm)\
+&nbsp;
  - `Larger` blocks exploit **`spatial locality`**.
  - Increasing the block size usually decreases the miss rate.
  - The miss rate may go up eventually if the block size becomes significant fraction of the cache size.
