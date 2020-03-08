@@ -174,3 +174,37 @@
     Elaboration 3
   - Since MIPS supports negative constants, there is no need for subtract immediate in MIPS.
 
+## RISC vs CISC
+### RISC (Reduced Instruction Set Computer)
+1. Simplicity = Regularity
+   - Fixed size instruction.
+   - 3 Register operands in every arithmetic operation.
+   - Register fields at the same place in every instruction format.
+2. Smaller is faster. 
+   - A small number of registers.
+3. Try to make the common case fast: 
+   - Most procedures can be satisfied with up to 4 arguments.
+   - 2 registers for a return value.
+   - 8 saved registers.
+   - 10 temporary registers without every going to memory.
+4. Good design = good comprises.
+   - Keep all the instructions at the same length, thereby requiring different kinds of instructions formats for different kinds of instructions.
+
+### CISC Philosophy (Complex Instruction Set Computer)
+- Each instruction can execute **several** low-level operations such as:
+   - A load from memory.
+   - An arithmetic operation.
+   - And a memory store.
+
+#### Advantages
+- Supports higher-level languages.
+- Smaller program sizes.
+- Fewer calls to main memory.
+- Less RAM needed.
+
+#### Disadvantages
+  - Greater overhead in decoding instructions, therefore slowdown of execution.
+  - Designing the chip is complex.
+  - Harder to use register efficiently.
+  - Higher power consumption.
+  - Many specialized instructions aren't used frequently enough to justify their existence -- approximately 20% of the available instructions are used in a typical program.
