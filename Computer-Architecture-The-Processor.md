@@ -208,3 +208,53 @@
   - Harder to use register efficiently.
   - Higher power consumption.
   - Many specialized instructions aren't used frequently enough to justify their existence -- approximately 20% of the available instructions are used in a typical program.
+
+## 2.5 Representing Instructions in the Computer
+- Instructions are kept in the computer as a series of high and low electronic signals and may be represented as number.
+- In fact, each piece of an instruction can be considered as an **`individual numbers`**, and placing these numbers side by side forms the instruction.\
+&nbsp;
+ - Since registers are referred to in instructions, there must be a convention to **map register names into numbers**.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/WwNHd9FXyP5NxHMQ1iybx8wTKBELLaFFJSPJfAh4ALEWD4CDT53lNtXrIef29cpQO7bnO2NJ36Th)\
+ &nbsp;
+ - The layout of this instruction is called the **`instruction format`**.
+ - As you can see from counting the number of bits, this MIPS instruction takes exactly 32 bits-the same size as a data word.
+   - In keeping with our design principle that `simplicity favors regularity`, all `MIPS instructions are 32 bits long`.
+   - To distinguish it from assembly language, we call the numeric version of instructions **machine language** and a sequence of such instructions **machine code**.
+
+#### Conversion from Hexadecimal to Binary
+![enter image description here](https://lh3.googleusercontent.com/ffjFztoRdVBYUEi7Wfoj-GKV72K-M2VL2tdGH4hpR-ks05Rur46uzGb4O7VM05_wwuBWkFnMnxtF)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/aKgz45W_9L1W2kXffDabv7svTA9ZIHZq3nkWYxg4fUUGqzShaPcYOVQ-7JnQ6_EM_EBsWLJ4Mj07)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/Y8IUOSRDxHbmyUtLclUQeUWVUf5hbuAyvw5OtoWlACSuKZOWY45ZPPl1r8qxzB4c8TqVLR60aivw)
+
+### MIPS Fields
+#### R-format (Register Format)
+![enter image description here](https://lh3.googleusercontent.com/HaVWLjl-ZtUp4ClQ47K_gy1h_cw1dEhSkr_WWA1MlmsKBOD6wOPa6brmvtS3sDxayrbgWa2x7Tzk)
+ - **op**: Basic operation of the instruction, traditionally called the **`opcode`**.
+ - **rs**: The first register source operand.
+ - **rt**: The second register operand.
+ - **rd**: The register destination operand. It gets the result of the operation.
+ - **shamt**: Shift Amount. 
+ - **funct**: Function. This field, often called the *function code*, selects the specific variant of the operation in the op field.\
+&nbsp;
+> A problem occurs when an instruction needs longer fields than those shown above.
+ - For example, the load word instruction must specify two registers and a constant.
+     - If the address were to use one of the 5-bit fields in the format above, the constant within the load word instruction would be **`limited to 32`**.
+     - This constant is used to select elements from arrays or data structures, and it often needs to be much larger than 32.
+     - This 5-bit is too small to be useful. 
+
+#### I-format (Instruction Format)
+- Used for immediate and data transfer instructions.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/x5qOJPQfaCxzX1UuKFLAoL1bkqXBfIPEY8n9T4OBSRJ7ajgHSaJSgYe6OECdLvWONL5j0YJIpuKV)\
+&nbsp;
+ - The  16-bit address means a load word instruction can load any word within a region of `32,768 bytes` of the address in the base register `rs`.
+ - Similarly, add immediate is limited to constants no larger than `+-2^15`.\
+&nbsp;
+ - The formats are distinguished by the values in the opcode.
+ - Each format is assigned a distinct set of values in the first field (op) so that the hardware knows whether to treat the last half of the instruction as three fields (R type) or as a single field (I-type).\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/A7BvhPVRyVNv9-dBolvBeFTI1ar2APGOZVo9b9IRwnrKAB6bAeVhR4zvg1BGKIzEhajpDL_1CHjR)
+
