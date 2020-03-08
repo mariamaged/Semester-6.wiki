@@ -275,7 +275,7 @@
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/ZfusBX6nWWaP1vCeKcjFb7XuIzzQ6eHJVvIWlZSSKZqVu3dLUFHA1VQBvTfV4SXnQf6zrvDAozuS)\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/ZfusBX6nWWaP1vCeKcjFb7XuIzzQ6eHJVvIWlZSSKZqVu3dLUFHA1VQBvTfV4SXnQf6zrvDAozuS)\
+![enter image description here](https://lh3.googleusercontent.com/G3nwMF1TL1pG39HZCY3IMXOkh8VyuSPtFKx4MZyTMntxWgGPv3BD7vJWdBMfYyCoJm2f72hzCxlX)\
 &nbsp;
  - The design considerations for a primary and secondary cache are significantly different, because the presence of the other cache changes the best choice versus a single-level cache.
  - In particular, a two-level cache structure allows the primary cache to focus on:
