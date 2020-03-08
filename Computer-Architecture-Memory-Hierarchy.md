@@ -185,3 +185,99 @@
    ![enter image description here](https://lh3.googleusercontent.com/4ruRbP6Sz7okTb6kI21PtbkVTjOaljgf8Ou_Bhg_bU3RO8ZCNzvfBSPw02dfDlVBZwluUNYWZMoM)\
 &nbsp;
 - Similarly, increasing the clock rate without changing the memory system also increases the performance lost due to cache misses.
+
+### 1. Reducing Cache Misses by More Flexible Placement of Blocks [Less Miss Rate]
+- **Fully associative:** At the other scheme is a scheme where a block can be placed in ***`any`*** location in the cache.
+  - A block in memory may be associated with any entry in the cache.
+  - To find a given block in a fully associative cache, `all the entries in the cache must be searched` because a block can be placed any one.
+  - To make the `search practical`, it is done in `parallel` with a **`comparator`** associated with `each cache entry`.
+  - These comparators significantly `increase the hardware costs`, effectively making fully associative placement practical only for caches with `small number of blocks`.
+ - **Set associative:** the middle range of designs between direct mapped and fully associative.
+   - In a set-associative cache, there are a `fixed number of locations` where each block can be placed.
+   - A set-associated cache with *n* locations for a block is called an **n-way set-associative cache**.
+   - An **n-way set associative cache** consists of a number of sets, each of which consists of n blocks.
+   - Each block in the memory maps to a unique set in the cache given by the `index field`, and a block can be placed in **any** element of that set.
+   - Thus, a set associative placement combines direct-mapped and fully associative placement: 
+      1. A block is directly mapped into a set.
+      2. Then blocks in the set are searched for a match.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/G0a7n_z6-ML_i6NVcVVd_vGk3kw_V2WSjHRNaSqbEzkUe6AgvvgfQyjA1EtnFKDW1KXzPOBZBsp_)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/gbfdcGGvNLTcE3IpwJdCm1uk93jJmq2MpAVSum0Y-V-PmH_052Zb6CQTQru7rs2DjB9eyeu7JBM-)\
+&nbsp;
+- Since the block may be placed in any element of the set, *all the tags of all the elements of the set* must be searched.
+- In a fully associative cache, the block can go anywhere, *all tags of all the blocks in the cache* must be searched.\
+&nbsp;
+ - The **advantage** of **`increasing`** the **`degree of associativity`** is that it usually **`decreases the miss rate`** .
+ - The **main disadvantage** is a **`potential increase in the hit time`**.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/e0GC89EcgjW3dTe6tXrxGLVGD-FxqaMW4LMXzBGOQJ4pkB8dKTb4G91VTBArhoak1sgjvwof8ubC)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/vXemv4IyVeEJ6JU3v-tdZyb7yV3HLkrdwKNfA7Yuo_GhSzBZJB9qsQXhIRgtmED2gLw2EsLZTKgO)\
+&nbsp;
+> How much of a reduction in the miss rate is achieved by associativity?
+  - Figure 5.16 shows the improvement for a `64 KiB data cache with a 16-word block`
+  - And associativity ranging from direct mapping to eight-way.
+  - Going from one-way to two-way associativity decreases the miss rate by about 15%, but there is little further improvement in going to higher associativity.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/YL_Qg7UEm9ms6voMS-R7UhaJ3d7EqN_3phh3vtCTAkqwR31QDyvN9eFMn4tHc-C5YyvO5ekr_gWh)
+
+### Locating a Block in the Cache
+> Now, let's consider the task of finding a block in a cache that is set associative.
+- Just as in direct-mapped cache, each block in a set-associative includes an address tag that gives the block address.
+- The tag of every cache block within the appropriate set is checked to see if it matches the block address from the processor.
+- The `index value` is used to select the set containing the `address of interest`, and the tags of all the blocks in the set must be searched.
+- Because speed is of essence, **`all the tags`** in the selected set are **`searched in parallel`**.
+- As in a fully associative cache, a sequential search would make the hit time of a set associative cache too slow.\
+&nbsp;
+#### Some Comparisons
+- If the total cache size is kept the same, `increasing` the `associativity` increases the `number of blocks per set`, which is the number of simultaneous compares needed to perform the search in parallel.
+- Each increase in by a factor of 2 in associativity doubles the number of block per set and halves the number of sets.
+- Accordingly, each factor-of-2 increase in associativity:
+   - Decreases the number of the index by 1 bit.
+   - Increases the number of the tag by 1 bit.
+   - In a fully associative cache, there is effectively one set, and all of the blocks must be checked in parallel.
+   - Thus, there is no index, and the `entire address`, excluding the block offset, is compared against the tag of every block.\
+&nbsp;
+ - In a direct mapped cache, only a `single comparator` is needed, because the entry can be in only one block, and we access the cache simply by indexing.
+ - Figure 5.18 shows that a four-way set associative cache,
+   1. Four comparators are needed.
+   2. Together with a 4-to-1 multiplexor to choose one among the four potential members of the selected set.
+ - The costs of an associative cache are the `extra comparators` and `any delay imposed by having to do the compare and select` from among the elements of the set.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/szDL8KFtC6krJRKHjwbvuQ54BhPbkECbpuIP8tnim3gQkei9hTh1Vz5yGGZnSn4Y1nKryWzLnS-y)
+
+> The choice among direct-mapped, set associative, or fully associative mapping in any memory hierarchy will depend on the `cost of a miss` versus the `cost of implementing associativity`, both in `time` and `in extra hardware`.
+
+### Choosing Which Block to Replace
+1. When a miss occurs in a `direct-mapped cache`, the request block can go in **`exactly one position`**, and the block occupying that block must be replaced.
+2. In an `associative cache`, we have a choice of where to place the requested block, and hence a choice of which block to replace.
+   -  In a `fully associative cache`, all blocks are candidates for replacement.
+   - In a `set associative cache`, we must choose among the blocks in the selected set.\
+&nbsp;
+> The most commonly used scheme is **least recently used (LRU)**, which we used in the previous example.
+ - In a a LRU scheme, the block replaced is the one that has been `unused for the longest time`.
+ - LRU replacement is implemented by keeping track of when each element in a set was used relative to the other elements in the set.
+ - For a two-way set-associative cache, tracking when the two elements were used can be implemented by keeping a **single bit in each set** and **`setting the bit to indicate an element whenever that element is referenced`**.
+ - As associativity increases, implementing LRU gets harder.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/1WM2Pm-WYRLeAXKIGC9GISAmILa85xNKUkPBNvWS64QBH4s02N9i7_o4tVTn9R2tTvoGTJjQedah)
+
+
+### Reducing the Miss Penalty Using Multilevel Caches
+> All modern computers make use of caches.
+> To close the gap further between the `fast clock rates` of `modern processors` and the `increasingly long time required to access DRAMs`, most microprocessors support an `additional level of caching`.
+- This second-level cache is normally on the `same chip` and is accessed whenever a miss occurs in the primary cache.
+   - If the second-level cache contains the desired data, the miss penalty for the first level cache will be essentially the `access time of the second level cache`, which will be much less than the access time of main memory.
+  - If neither the primary nor the secondary cache contains the data, a main memory access is required, and a larger miss penalty is incurred.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/ZfusBX6nWWaP1vCeKcjFb7XuIzzQ6eHJVvIWlZSSKZqVu3dLUFHA1VQBvTfV4SXnQf6zrvDAozuS)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/ZfusBX6nWWaP1vCeKcjFb7XuIzzQ6eHJVvIWlZSSKZqVu3dLUFHA1VQBvTfV4SXnQf6zrvDAozuS)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/ZfusBX6nWWaP1vCeKcjFb7XuIzzQ6eHJVvIWlZSSKZqVu3dLUFHA1VQBvTfV4SXnQf6zrvDAozuS)\
+&nbsp;
+ - The design considerations for a primary and secondary cache are significantly different, because the presence of the other cache changes the best choice versus a single-level cache.
+ - In particular, a two-level cache structure allows the primary cache to focus on:
+   - **`Minimizing hit time`** to to yield a `shorter clock cycle` or `fewer pipeline stages`.
+   - While allowing the second cache to focus on miss rate to reduce the penalty of long memory access times.
