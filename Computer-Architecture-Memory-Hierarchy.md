@@ -113,3 +113,75 @@
      - As a result, a block will be bumped out of the cache before many of its words are accessed.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/cyQJKE07Vr5kZu8B3RoimJjs0kvxVmE5sqQyuee3sqmEJmrByi2xBrWPGMTXc5C3a-JDWGEKkiks)
+
+
+## 5.4 Measuring and Improving Cache Performance
+1. One focuses on `reducing the miss rate` by `reducing the probability` that two different memory blocks will contend for the same cache location.
+2. The second technique `reduces the miss penalty` by `adding an additional level to the hierarchy`.
+     - This technique called ***multi-level caching***, first appeared in high-end computers selling for more than 100,00 in 1990.
+     - Since then it has become common on personal mobile devices selling for a few hundred dollars.\
+&nbsp;
+- CPU time can be divided into 
+   - The **`clock cycles`** that the CPU spends **`executing the program`**.
+      - We assume that the costs of cache accesses that are `hits` part of the normal CPU execution cycles.
+   - The **`clock cycles`** that the CPU spends **`waiting for the memory system`**.
+      - The memory-stall clock cycles come primarily from cache `misses`. 
+ 
+![enter image description here](https://lh3.googleusercontent.com/M_7J7-wqCl4Mqr8QAy5ODtorx-9o8V2Nza0KpnIzLhNqU1K7ST70EkA_uu_1GaEE05B51OnN6Jsq)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/MPps075Jqhc_FOOA8X-yBhZ_6ohlQQNzbva99QPslGK6XLktEBXF2bCRM4ZM9fdMsEHgmW_FhXwH)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/3C5Lmr0ssUIOD0Z_IiJUveDui2hak2Dfwtz9yejOD-tm7xcqI4bS62pBwdlxy6TYA_KBMcpZtbsi)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/KV6l5lOO3CdVgUy68HjWmIe45VLaQCfS8UTniVo4QFvc1MFWxYgDyqk7yghabzgMLeiP-Wu08r5_)
+
+### Handling Writes
+> Suppose on a store instruction, we wrote the data into only the data cache (without changing main memory); then, after the write into the cache, memory would have a different value from that in the cache.
+ - In such a case, the cache and memory are said to be ***inconsistent***.
+ - The simplest way to keep the main memory and the cache consistent is always to write the data into **`both`** the memory and the cache: this scheme is called `write-through`.\
+&nbsp;
+ - The other key aspect of writes is what occurs on a `write miss`.
+   1. We first fetch the words of the block from memory. 
+   2. After the block is fetched and placed into the cache, we can overwrite the word that caused the miss into the cache block.
+   3. We also write the word to main memory using the full address.\
+&nbsp;
+ - Although this design handles writes very simply, it would not provide very **good performance**.
+    - With a `write-through scheme`, every write causes the data to be written to main memory.
+   - These writes will take a long time, likely at least `100 processor clock cycles`, and could `slow down the processor` considerably.
+      - For example, suppose 10% of the instructions are stores.\
+ &nbsp;
+  - One solution to this problem is top use a **write buffer**.
+     - A write buffer stores the data while it is waiting to be written to memory.
+     - After writing the data into the cache and into the write buffer, the processor can continue execution.
+     - When a write into main memory completes, the entry in the write buffer is freed.
+     - If the `write buffer is full` when the processor reaches a write, the processor must `stall` until there is an empty location in the write buffer.
+       - Of course, if the rate at which the memory can complete writes is less than the rate at which the processor is generating writes, **`no amount of buffering can help`**, because writes are being generated faster than the memory system can accept them.\
+&nbsp;
+ - The `rate at which writes are generated` may also be ***less*** than the `rate at which the memory can accept them`, and yet stalls may still occur.
+    - This can happen when the writes occur in ***bursts***.
+    - To reduce the occurrence of such stalls, processors usually **`increase the depth of the write buffer`** beyond a **`single entry`**.
+***
+ - In most write-through cache organizations, the `read and write miss penalties` are the same (the time to fetch the block from memory).
+ - If we assume that the `write buffer stalls are negligible`, we can combine the reads and writes by using a single miss rate and miss penalty:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/LqOeLKutxfeYVMIe46XYV_Suhv94Z7vUbDuMcE72jY9wbL0-v8Eez2ro7SZh2jG5fO6hFBuf-JQX)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/T4iEE0Bb-siQEwXcTCM5sN0lLDDCGIqd9n5qBam1TXlPdy3UMrrTeReqdqLcV1osw_t3Og-B7vFo)
+
+### Calculating Cache Performance
+![enter image description here](https://lh3.googleusercontent.com/xxMjbb12nigOWdoE9ZRARd3Wme6M_8MgJFr0U3IIMDl3k4JxgrCstw98fj-oYz1vZ2WGIxHYd_w2)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/28nXLPigINOZ9Lbo862NBjv_T53tRSY9F_tYtmmf1ZCBxWNQLwRa_bbhlOfHOMcv3ywrOPsSwN9T)\
+&nbsp;
+> What happens if the processor is made faster, but the memory system is not?
+ - The amount of time spent on memory stalls will take up an increasing fraction of the execution time; **`Amdahl's Law reminds us of this fact`**.
+ - Suppose that we speed the computer in the previous computer by reducing its CPI from `2 to 1` without `changing the clock rate`, which might be done with an `improved pipeline`.
+   - The system with cache misses would then have a CPI of 1 + 3.44  = 4.44, and the system with perfect cache would be:\
+  &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/I5YWkiQEdIgAtvZGxSWsaKw1A0LckUpxYdI2mybPT5O0T4S_O0rgEJGnfQ4rwTq-SQEAkKN9wwtU)\
+&nbsp;
+   - The amount of execution time spent on memory stalls would have risen from:\
+   &nbsp;
+   ![enter image description here](https://lh3.googleusercontent.com/4ruRbP6Sz7okTb6kI21PtbkVTjOaljgf8Ou_Bhg_bU3RO8ZCNzvfBSPw02dfDlVBZwluUNYWZMoM)\
+&nbsp;
+- Similarly, increasing the clock rate without changing the memory system also increases the performance lost due to cache misses.
