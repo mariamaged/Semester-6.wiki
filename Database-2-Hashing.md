@@ -105,5 +105,65 @@
 
 ## Dynamic Hashing
  - These hashing schemes take advantage of the fact that the result of applying a hashing function is a **`nonnegative number`** and hence can be represented as an **`binary number`**.
- - The access structure is built on the **`binary representation`** of the hashing function result, which is a string of bits.
+ - The access structure is built on the **`binary representation`** of the hashing function result, which is a **`string of bits`**.
     - We call this the **`hash value`** of a record.
+    - Records are distributed among buckets based on the values of the **`leading bits`** in their hash values.\
+&nbsp;
+### Extensible Hashing
+![enter image description here](https://lh3.googleusercontent.com/T-VofDMNI21eUSku-iHHG6MEWBKUAQdXKGnE96x9F9npxNrpdGxIzgKZZf1sHo5qoQkKc7zmQapC)\
+&nbsp;
+- A type of **directory**- an array of **`2^d`** bucket addresses-is maintained, where *`d`* is called the **global depth** of the directory.
+- The **integer value** corresponding to the **`first (high-order)`** *d* bits of a hash value is used as an index to the array to determine a directory entry, and the address in that entry determines the bucket in which the corresponding records are stored.
+- However, there does not need to be a distinct bucket for each of the 2^d directory locations. 
+  - A **local depth d'**-stored with each bucket-specifies the number of bits on which the bucket contents are based.
+ - The value of *d* can be increased or decreased by one at a time, thus doubling or halving the number of entries in the director array.
+    - **Doubling** is needed if a bucket, whose local depth d' is equal to the global depth, **`overflows`**.
+    - **Halving** occurs if d>d' for all the buckets after some deletions occur.
+  - Most record retrievals require two block accesses-one to the directory and the other to the bucket.
+***
+### Rephrasing from Other Book
+1. There is a level of `indirection` for the buckets.
+    - That is, an array of pointers to blocks represents the buckets, instead of the array holding the data blocks themselves.
+2. The array of pointers can grow.
+    - Its length is always a `power of 2`, so in a `growing step` the `number of buckets doubles`.
+3. However, there does not have to be a data block for each bucket.
+   - Certain buckets can share a block if the total number of records in these buckets can fit in the block.
+4. The hash function *h* computes for each key a sequence of *k* bits for some large *k*, say 32.
+   - However, the bucket numbers will at all times use some smaller number of bits, say *i* bits, from the beginning or end of this sequence.
+    - The bucket array will have 2^i entries when *i* is the number of bits used.
+### Insertion into Extensible Hashtable
+1. If d' < d and an overflow occurs, then nothing needs to be done to the bucket array. We:
+  - Split Block B into two.
+  - Distribute records in B to the two blocks, based on the value of their **`(j+1)st bit`** - records whose key has 0 in that bit stay in *B* and those with 1 there go to the new block.
+  - Put **`(j+1)`** in each block's "nub" d' local depth header to indicate the number of bits used to **`determine membership.
+  - Adjust the pointers in the bucket array so entries that formerly pointed to *B* now point either to *B* or the new block, depending on their (j+1)st bit.
+  - Note that splitting block *B* may not solve the problem, since by chance all the records of *B* may go into one of the two blocks into which it was split.
+     - If so, we need to **`repeat the process`** on the overfull block, using the next higher value of *j* and the block that is still overfull.
+
+#### Examples
+![enter image description here](https://lh3.googleusercontent.com/_iHVbDIWKxT-8SY91EEtq_NDtsLrVIhfmUHiIp6krklX12nqoCB6eGqaGKi56s1cCEW43T_nJJu7)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/wvGpZ3iuvWBRO5O62r83HzW7hujokjqm6DeNdRaI_3O5qLOTaj3KxaXJgjcFZTGI1ZQ0hDQlZNAH)
+
+#### Example Doubling the Global Depth [Because of Overflow of a Bucket With Local Depth Equal to Global Depth]
+##### Example 1
+![enter image description here](https://lh3.googleusercontent.com/EgnZmRlHxI9vyvUrEHWY1jLwO4By65ttiDeks1QdtojHhgf84CdQwliJ7_85eBj-bwKWHf7gDuR2)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/LBhy40bL4Ve13FtyeqMwivqgOQvW4A8gwplI8oM7gdskzOX_KQkGOHj7dVrak6d4ZWPxP7vJ852l)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/xHFb67d0f4VIDvMv0ZzcWO3_rTYrWT0ipuqJf6FUzdOb0BYqgaXisvSbdMlG8PLF7ft6rPTxJNUv)
+
+##### Example 2
+![enter image description here](https://lh3.googleusercontent.com/ClDSJX8hFgC7GmaIXPxKUWCuM3_j0qMZBgqKhtg41gjXlUuj267Ig6uiADuwkfyIj14B2Zi1Fmgc)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/5xoXBZLBCr85oW7hE0ncTFFOq6rnSdhzy06dNdbyaPwGpi_aFVCTZJ0zUyzORXsIcWhqAPOHYxf6)
+
+#### Example Overflow of Bucket With Different Local Depth than Global Depth
+![enter image description here](https://lh3.googleusercontent.com/FTOOe1bEs7i081-IEt9cjYTxXBGefeqwwseVfTwYi8XKRemhiQOVYTXu1vUH61BSGTpkL5Bn5EEj)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/HIeZ3TFXK7u5oN9Pm6sGoSUKtmNabyVYnvV1ZiGhZgvIYma9CudF6lqORBrS_C2FO-l1lUI2t2PU)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/MiqHSi_IApKc0TPfvf7f21CCTZwzlu7t5NkLk60V3nkQZ9EgxBZim_op2rVTZ8DNHjkLrAJ_lVRm)
+***
+
+
