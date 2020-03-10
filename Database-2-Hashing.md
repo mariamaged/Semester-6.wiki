@@ -135,10 +135,15 @@
 1. If d' < d and an overflow occurs, then nothing needs to be done to the bucket array. We:
   - Split Block B into two.
   - Distribute records in B to the two blocks, based on the value of their **`(j+1)st bit`** - records whose key has 0 in that bit stay in *B* and those with 1 there go to the new block.
-  - Put **`(j+1)`** in each block's "nub" d' local depth header to indicate the number of bits used to **`determine membership.
+  - Put **`(j+1)`** in each block's "nub" d' local depth header to indicate the number of bits used to **`determine membership`**.
   - Adjust the pointers in the bucket array so entries that formerly pointed to *B* now point either to *B* or the new block, depending on their (j+1)st bit.
   - Note that splitting block *B* may not solve the problem, since by chance all the records of *B* may go into one of the two blocks into which it was split.
-     - If so, we need to **`repeat the process`** on the overfull block, using the next higher value of *j* and the block that is still overfull.
+     - If so, we need to **`repeat the process`** on the overfull block, using the **`next higher value`** of *j* and the block that is still overfull.
+     - Or, we can use overflow chains if there are many duplicate values.\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/rAxoiblKYvLW6iH5b-djRKDlwAPkjIVjCk9YQbyaMjwMz_jEswffv5udr_EQ_zVHazkPygKN6sUq)\
+ &nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/6wbYVl5WeMGPBk91W7LWCZOAEJNtBpua28N9mCmJ86s4iFF_opxt7eDby-fyy77DRlUup1OlfYsR)
 
 #### Examples
 ![enter image description here](https://lh3.googleusercontent.com/_iHVbDIWKxT-8SY91EEtq_NDtsLrVIhfmUHiIp6krklX12nqoCB6eGqaGKi56s1cCEW43T_nJJu7)\
@@ -165,5 +170,18 @@
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/MiqHSi_IApKc0TPfvf7f21CCTZwzlu7t5NkLk60V3nkQZ9EgxBZim_op2rVTZ8DNHjkLrAJ_lVRm)
 ***
+
+    Advantages of extensible hashing
+ - The `performance` of the `file` `does not degrade` as the `file grows`, as opposed to `static external hashing` where collisions increase and the `corresponding chaining causes additional accesses`.\
+&nbsp;
+ - In addition, `no space is allocated` in extendible hashing for `future growth`, but additional buckets can be allocated `dynamically as needed`.
+ - The **space overhead** for the **`directory table`** is **`negligible`**.
+ - The maximum directory size is 2^k, where *k* is the number of bits in the hash value.\
+&nbsp;
+ - Another advantage is that splitting causes `minor reorganization` in most cases, since only the records in one bucket are redistributed to the two new buckets.
+ - The only time a reorganization is more expensive is when the directory has to be doubled (or halved).\
+&nbsp;
+- A disadvantage is that the directory must be searched before accessing the buckets themselves, resulting in two block accesses instead of one in static hashing.
+- This performance penalty is considered minor and hence the scheme is considered quite desirable for dynamic files.
 
 
