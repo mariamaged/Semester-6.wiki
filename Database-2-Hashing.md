@@ -214,26 +214,65 @@
 - This is necessary for linear hashing to work.\
 &nbsp;
 #### Principals of Linear Hashing
-- The number of bits used to number the entries of the bucket array is [<a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;log_2(n)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;log_2(n)" title="\large log_2(n)" /></a>], where **n** is:
-   - The **`current number of buckets`**.  
-  - Always chosen so the `average number` of `records per bucket` is a `fixed fraction`, say `80%`, of the number of records that fill one block.
-- These bits are always are taken from the **`right (low-order) end of the bit sequence`** that is produced by the hash function.\
+ - **n**: the current number of buckets.  
+- **i**: the number of bits used to number the entries of the bucket array is [<a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;log_2(n)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;log_2(n)" title="\large log_2(n)" /></a>].
+   - These bits are always are taken from the **`right (low-order) end of the bit sequence`** that is produced by the hash function.
+- **r**: the total number of records.\
 &nbsp;
 - Since blocks `cannot always be split`, `overflow blocks are permitted`, although the average number of overflow blocks per bucket will be much less than 1.
- - Suppose *i* bits of the hash function are being used to number array entries, and a record with key *K* is intended for bucket <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a>; that is, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a> are the last i bits of h(K).
-   - Then let <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a> be *m*, treated as an *i-bit binary integer*. 
-   - If m < n, then the bucket numbered *m* exists, and we place the record in that bucket.
-   - If <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;n&space;<=m&space;<&space;2^i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;n&space;<=m&space;<&space;2^i" title="\large n <=m < 2^i" /></a>, then the bucket *m* does not yet exists, so we place the record in bucket <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;m&space;-&space;2^{i-1}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;m&space;-&space;2^{i-1}" title="\large m - 2^{i-1}" /></a>.
 
-#### Example
+### Insertion into Linear Hash Tables
+1. When we insert a new record, we determine its bucket by the algorithm outlined.
+   - We compute h(K), where *K* is the key of the record, and we use the *i* bits at the end of the bit sequence h(k) as the bucket number, *m*.
+   - If m < n, we put the record in bucket *m*.
+   - If m >= n, we put the record in bucket <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;m&space;-&space;2^{i-1}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;m&space;-&space;2^{i-1}" title="\large m - 2^{i-1}" /></a>.
+   - If there is no room in the designated bucket, then we create an overflow bucket, add it to the chain for that bucket, and put the record there.
+2. Each time we insert, we compare the current number of records *r* with the threshold ratio of r/n, and if the ratio is too high, we `add the next bucket to the table`.
+   - The value of n is always chosen so the `average number` of `records per bucket` is a `fixed fraction`, say `80%`, of the number of records that fill one block.
+   - The ratio `r/n` will be limited so that the typical bucket will need about `one disk block`.
+   - We shall the policy of choosing *n*, the number of buckets, so that there are no more than **`1.7n`** records in the file; i.e., **`r <= 1.7n`**.
+   - That is, the since blocks hold two records, the average occupancy of a bucket `does not exceed` **`85% of the capacity of a block`**.
+   - Note that the bucket we add bears no relationship to the bucket into which the insertion occurs.
+   - If the binary representation of the number of bucket we add is `1a2...ai`, then we split the bucket numbered 0a2...ai, putting records into one or the other bucket, depending on their last *i* bits.
+4. The last important detail is what happens when *n* exceeds <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;2^i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;2^i" title="\large 2^i" /></a>.
+   - Then, *i* is incremented by 1.
+   - Technically, all the bucket numbers get an additional 0 in front of their bit sequences.
+   - But there is no need to make any physical change, since these bit sequences, interpreted as integers, remain the same.
+
+#### Examples
 ![enter image description here](https://lh3.googleusercontent.com/FEosazi6rN-TaAiI1szO8AuxQzmVi_uOSPEwaGEDgrTHcrsI69zyIHXItkVXyQ_MTCbMXD1263BY)\
 &nbsp;
  - All records whose hash value ends in 0 go in the first bucket.
  - Those whose hash value ends in 1 go in the second.\
 &nbsp;
- - The ratio `r/n` will be limited so that the typical bucket will need about `one disk block`.
- - We shall the policy of choosing *n*, the number of buckets, so that there are no more than **`1.7n`** records in the file; i.e., **`r <= 1.7n`**.
- - That is, the since blocks hold two records, the average occupancy of a bucket does not exceed 85% of the capacity of a block.
+##### Example 1
+![enter image description here](https://lh3.googleusercontent.com/SwHxObmlxraQH57ONSCFcC7IaK7QeeyzXhoyMUCSk1uhiOVHrChZjcK9SXtSp8UAq3vvasce3-1P)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/Dp0EX8uLjJ5sH_e7jjjVYa0fs-rzekNFMVBzQLSYpP_d_8RL4VN1IiVdLZmo-J0-sHe09NKP7ZGA)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/Qu8ZjbMGH6MSikXYq1NhgRbaOQqA7U5RP_i1AW8X1LmyvOaVVeJeQQsfn-Y8gG4o87-8wUqne9ti)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/DNbcvCn8Bonxwdzzul-HqmDbiQQeD9_JHmp61oY-_RfdHQDGymzxCFsEl8lmqopMksMEOj670nqt)
 
+##### Example 2 for Growth
+![enter image description here](https://lh3.googleusercontent.com/Muk0gLM3CC51HKVcVaMDss7ZfV3I7oR3I6nuD5iQs_RMkykBxA_WYkRM1dy4LsLW1OBOKgIfbYlS)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/eIHKbPISFh4kX6_JzE8PsOBWk8k2lqVfZQpRuyZTrFMfdW7wMTiEbJxgfsALLc6tkhj2A-8yrPIY)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/3YHZNzIkgvQXWw7kx514IRq2q1IYaPDdD6leFM8pGPuCdS7Y9Tz56mbCZ9LE3qJytkk-G7aZ6Fam)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/EZWGwdqoj6s2fMRRaXQi7GecUihM3MKYgh6EWw6H_ktdVUIjeoEvFI2YZQlR2gOiNcAZ9rqjCnlG)
+***
 
-
+    Advantages and Disadvantages of Linear Hashing
+- **Advantages:**
+   - Can handle growing files
+     - With less wasted space.
+     - With no full reorganizations.
+   - No indirection like extensible hashing.
+- **Disadvantages:**
+   - Can still have overflow chains.
+#### SQL for Creating Hashes
+```sql
+CREATE INDEX IndexName ON TableName USING HASH(ColumnName);
+```
