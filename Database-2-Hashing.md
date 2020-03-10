@@ -106,9 +106,8 @@
 ## Dynamic Hashing
  - These hashing schemes take advantage of the fact that the result of applying a hashing function is a **`nonnegative number`** and hence can be represented as an **`binary number`**.
  - The access structure is built on the **`binary representation`** of the hashing function result, which is a **`string of bits`**.
-    - We call this the **`hash value`** of a record.
-    - Records are distributed among buckets based on the values of the **`leading bits`** in their hash values.\
-&nbsp;
+- We call this the **`hash value`** of a record.
+
 ### Extensible Hashing
 ![enter image description here](https://lh3.googleusercontent.com/T-VofDMNI21eUSku-iHHG6MEWBKUAQdXKGnE96x9F9npxNrpdGxIzgKZZf1sHo5qoQkKc7zmQapC)\
 &nbsp;
@@ -172,16 +171,69 @@
 ***
 
     Advantages of extensible hashing
- - The `performance` of the `file` `does not degrade` as the `file grows`, as opposed to `static external hashing` where collisions increase and the `corresponding chaining causes additional accesses`.\
+1. The `performance` of the `file` `does not degrade` as the `file grows`, as opposed to `static external hashing` where collisions increase and the `corresponding chaining causes additional accesses`.\
 &nbsp;
- - In addition, `no space is allocated` in extendible hashing for `future growth`, but additional buckets can be allocated `dynamically as needed`.
- - The **space overhead** for the **`directory table`** is **`negligible`**.
- - The maximum directory size is 2^k, where *k* is the number of bits in the hash value.\
+2. In addition, `no space is allocated` in extendible hashing for `future growth`, but additional buckets can be allocated `dynamically as needed`.
+   - The **space overhead** for the **`directory table`** is **`negligible`**.
+   - The maximum directory size is **`2^k`**, where *k* is the **`number of bits in the hash value`**.\
 &nbsp;
- - Another advantage is that splitting causes `minor reorganization` in most cases, since only the records in one bucket are redistributed to the two new buckets.
- - The only time a reorganization is more expensive is when the directory has to be doubled (or halved).\
+3. Another advantage is that splitting causes `minor reorganization` in most cases, since only the records in one bucket are redistributed to the two new buckets.
+    - The only time a reorganization is more expensive is when the directory has to be doubled (or halved).\
 &nbsp;
-- A disadvantage is that the directory must be searched before accessing the buckets themselves, resulting in two block accesses instead of one in static hashing.
-- This performance penalty is considered minor and hence the scheme is considered quite desirable for dynamic files.
+4. When looking for a record, we never need to search **`more than one data block`**.\
+&nbsp;
+5. We also have to examine an entry of the **`directory`**, but if the directory is **`small enough`** to be kept in **`main memory`**, then there is no disk I/O needed to access the directory.
+***
+
+    Disadvantages
+
+1. A disadvantage is that the directory must be searched before accessing the buckets themselves, resulting in **`two block accesses`** instead of one in static hashing.
+   - This `performance penalty` is considered `minor` and hence the scheme is considered quite `desirable for dynamic files`.\
+&nbsp;
+7. When the directory needs to be doubled in size, there is `substantial amount of work to be done` (when *i* is large). This work `interrupts access to the data file`, or makes `certain insertions appear to take a long time`.\
+&nbsp;
+
+9. When the directory is doubled in size, it may no longer fit in main memory, or may crowd out the other data that we would like to hold in main memory. As a result, a system that was performing well might suddenly start using more disk I/Os per operation.
+10. If the number of records per block is small, then there is likely to be one block that needs to be split well in advance of the logical time to do so. For instance, if there are `two records per block` as in our running example, there might be one sequence of 20 bits that begins the key of three records, even though the total number of records is much less than 2^20. In that case, we would have to use i = 20, and a million-bucket array, even though the number of blocks holding records was much smaller than million.
+
+### Linear Hashing
+- The idea behind linear hashing is to allow a hash file to expand and shrink its number of buckets dynamically ***without needing*** a directory.
+- This strategy grows the number of buckets more slowly.\
+&nbsp;
+ > Suppose that the file starts with M buckets numbered 0,1, ..., M - 1 and uses the mod hash function h(K) = k mod M.
+
+> This hash function is called the `initial hash function h_i`.
+
+> Overflow because of collisions is still needed and can be handled by maintaining individual overflow chains for each bucket.
+
+- However, when a collision leads to an overflow record in any file bucket, the **first** bucket in the file-bucket 0- is split into two buckets:
+   - The original bucket 0.
+   - A new bucket M at the end of the file.
+- The `records` originally in bucket 0 are `distributed` between the two buckets based on a different hashing function **`h_i+1(k) = k mod 2M`**.
+- A key function property of the two hash functions h_i and h_{i+1} is that any records that hashed to bucket 0 based on h_i will hash to either bucket 0 or bucket M based on h_{i+1}.
+- This is necessary for linear hashing to work.\
+&nbsp;
+#### Principals of Linear Hashing
+- The number of bits used to number the entries of the bucket array is [<a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;log_2(n)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;log_2(n)" title="\large log_2(n)" /></a>], where **n** is:
+   - The **`current number of buckets`**.  
+  - Always chosen so the `average number` of `records per bucket` is a `fixed fraction`, say `80%`, of the number of records that fill one block.
+- These bits are always are taken from the **`right (low-order) end of the bit sequence`** that is produced by the hash function.\
+&nbsp;
+- Since blocks `cannot always be split`, `overflow blocks are permitted`, although the average number of overflow blocks per bucket will be much less than 1.
+ - Suppose *i* bits of the hash function are being used to number array entries, and a record with key *K* is intended for bucket <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a>; that is, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a> are the last i bits of h(K).
+   - Then let <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1a_2a_3...a_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1a_2a_3...a_3" title="\large a_1a_2a_3...a_3" /></a> be *m*, treated as an *i-bit binary integer*. 
+   - If m < n, then the bucket numbered *m* exists, and we place the record in that bucket.
+   - If <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;n&space;<=m&space;<&space;2^i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;n&space;<=m&space;<&space;2^i" title="\large n <=m < 2^i" /></a>, then the bucket *m* does not yet exists, so we place the record in bucket <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;m&space;-&space;2^{i-1}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;m&space;-&space;2^{i-1}" title="\large m - 2^{i-1}" /></a>.
+
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/FEosazi6rN-TaAiI1szO8AuxQzmVi_uOSPEwaGEDgrTHcrsI69zyIHXItkVXyQ_MTCbMXD1263BY)\
+&nbsp;
+ - All records whose hash value ends in 0 go in the first bucket.
+ - Those whose hash value ends in 1 go in the second.\
+&nbsp;
+ - The ratio `r/n` will be limited so that the typical bucket will need about `one disk block`.
+ - We shall the policy of choosing *n*, the number of buckets, so that there are no more than **`1.7n`** records in the file; i.e., **`r <= 1.7n`**.
+ - That is, the since blocks hold two records, the average occupancy of a bucket does not exceed 85% of the capacity of a block.
+
 
 
