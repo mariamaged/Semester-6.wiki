@@ -106,3 +106,66 @@
 ![enter image description here](https://lh3.googleusercontent.com/ah5JAFXtoAlyHG7dOD0AG1G1Wzv5r9MZw1LyuQyPVLyKsgChMRY90DeLKa4q4ip0vifqw7fgZ8b-)\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/c1-ARnt88TERDFNS4TVNZiKQugb83ktstyhI57sbpgXojHntPyrgHW0lSMDEE-pJmkYOlzOLbCpp)
+
+#### Example 3
+- Suppose that we have the "gold jewelry" data.
+- Which we want to store as a partitioned hash table with `eight buckets` (i.i, three bits for bucket numbers).
+- We assume as before that `two records` are all that can fit in one block.
+- We shall devote one but to the age attribute.
+- And the remaining two bits to the salary attribute.
+- For the hash function on age, we shall take the `age modulo 2`.
+- The hash function for salary will be the `salary (in thousands) modulo 4`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/yj1iqmbn2tTEUhGTcuIHhIjWdKNy5EQhnasFmL6wTAtJZrCuDFlTCGYn0erSPmZCpswcERwndV5W)
+***
+
+    Advantages of Paritioned Hash tables
+ - O(1) access + K checks on entries in the same cell.
+ - Can answer partial queries.
+***
+
+    Disadvantages of Paritioned Hash Tables
+ - Nearest neighbor query is possible.
+***
+#### Grid Files
+- Think of the space of points partitioned in a grid.
+- In each **`dimension`**, **`grid lines`** partition the space into **`stripes`**.
+- Points that fall on a grid line will be considered to belong to the stripe for which that grid line is the lower boundary.
+- The `number of grid lines` in `different dimensions` may `vary`, and there may be `different spacings` between adjacent grid lines, even between lines in the same dimension.
+
+#### Example
+> Let us introduce a running example for multidimensional indexes: "who buys gold jewelry?"
+- Imagine a database of customers who have bought gold jewelry.
+- To make things simple, we assume that the only relevant attributes are the:
+   1. The customer's age.
+   2. The customer's salary.
+- Our example database has twelve customers, which we can represent by the following age-salary pairs:\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/fWhGFpHuJPWdvKfdjX2c6p14DfWrhzF9r9iDhGz8wbK3E0xkG9NfXPcVJTk1Ivp-RE9bn5X-w6Fv)\
+&nbsp;
+- For this simple example, we have chosen two lines in each dimension.
+  - Dividing the space into nine rectangular regions.
+  - But there is no reason why the same number of lines must be used in each dimension.
+- In general, a rectangle includes points on its `lower and left` boundaries, not on its `upper and right` boundaries.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/UY5qplmCOZa70Iut2FOPkxZhmSDEdlJPcVVhR6SShPeNWUBEof1vRQhQuO5eN-tdB4jwyYPnnqRC)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/TpyYWSAwqWYl9e9r3UTYsG-Qp3J4DtC2pFDyJ75IPrA-WT_GFy8xZgWHE7r2Yf112i8nj96aBLJX)
+
+#### Lookup in a Grid File
+- To locate the proper bucket for a point, we need to know, for each dimension, the list of values at which the grid lines occur.
+- Hashing a point is thus somewhat different from applying a hashing function to the values of its components.
+- Rather, we we look at each component of the point and determine the position of the point in the grid for that dimension.
+- The **`positions`** of the point in **`each of the dimensions`** together determine the bucket.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/GIsroymW-k19icaEQvUOe9DK1KIYWgE7qEif2DRn7ADat5FxXx-XTftDQrM4Cv34z-BdVsnYY0JZ)
+##### Example
+- Since the grids in both dimensions divide the space into three regions, the **`bucket array`** is a 3 x 3 matrix.\
+&nbsp;
+- Two of the buckets:
+   1. Salary between $90K and $225 and age between 0 and 40, and
+   2. Salary between $90K and age above 55,\
+are empty, and we do not show a block for that bucket.
+- In this simple example, no bucket has more than two members, so `no overflow blocks are needed`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/0bV7Bk9xvNVetVpceuvcGq1YFQOZHPIdf2YF3Z-qiNwMaLCW9N1HuuTDayzc4_ZM54j7fOIz7KUw)
