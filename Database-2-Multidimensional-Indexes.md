@@ -233,5 +233,98 @@ are empty, and we do not show a block for that bucket.
  - Space, management overhead.
  - Need partitioning ranges that evenly split keys.    
 ***
-   
+ #### Multiple Key Indexes
+ - Suppose that we have `several attributes` representing `dimensions` of our `data points`.
+ - And we want to support range queries or nearest-neighbor queries.\
+&nbsp;
+ - A simple tree scheme for accessing these points is an **`index of indexes`**, or more generally a tree in which the nodes at each level are indexes for one attribute.\
+&nbsp;
+- The root of the tree is an index for the first of the first of the two attributes.
+- This index could be any type of conventional index, such as B-tree or a hash table.
+- The index associates with each of its search keys- a **`pointer to another index`**.
+- If *V* is a value of the first attribute, then the index we reach by following key *V* and its pointer is an index into the `set of points that have V for their value in the first attribute and any value for the second attribute`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/FRk4qk-9MvFdSO1sivPHWV9yf11NPUlFOClR6yP_M_aYU5dvd9DyVXRpqZF2pBMOTNjjk-ZnptkB)
+
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/CwQuGFKOZr1Zjh4UWsADDlYk8S5kNkVN2sMyK9skr1Ss9y7cErW4AHcM-YIlmzRkMzhcRnPWQkqT)\
+&nbsp;
+- The first attribute is `age`.
+- The second attribute is `salary`.
+- The root index, on age, is suggested at the left.
+- At the right are seven indexes that provide access to the points themselves.\
+&nbsp;
+- For example, if we follow the pointer associated with age 50 in the root index, we get to a smaller index where salary is the key, and the four key values in the index are the four salaries associated with points that have age 50:
+  - 75
+  - 100
+  - 125
+  - 275\
+&nbsp;
+ - In multiple-key indexes, some of the second-or higher-level indexes may be very small.
+ - For example, the example above has four second-level indexes with but a single pair.
+ - Thus, it might be appropriate to implement these indexes as **`simple tables`** that are **`packed several to a block`**.
+
+#### Performance of Multiple-Key Indexes
+##### Partial-Match Queries
+- If the first attribute is specified, then the access is quite efficient.
+  - We use the `root index` to find `one subindex`that leads to the pomits we want.
+- On the other hand, if the first attribute does not have a specified value, then we must search every sub-index, a potentially time-consuming process.''
+
+##### Range Queries
+- The multiple-key works quite well for a range query, provided the individual indexes themselves support range queries on their attribute - B-trees or indexed-sequential files, for instance.
+- To answer a range query, we use the root index and the range of the first attribute to find all the subindexes that might contain answer points.
+   - We then search these each of these subindexes, using the range specified for the second attribute.
+
+##### Nearest-neighbor Queries
+- These queries can be answered by a series of range queries.\
+&nbsp;
+- Almost any data structure we will use will allow us to answer a nearest neighbor question by:
+  - Picking a range in each dimension.
+  - Asking the range query.
+  - And selecting the point closest to the target within that range.
+- Unfortunately, there are two things that could go wrong:
+   1. There is no point within that selected range.
+   2. The closest point within the range might not be the closest point overall.
+ - The general technique we shall use for answering nearest neighbor queries is:
+    - To begin by estimating a range in which the nearest neighbor is likely to be found.
+    - And executing the corresponding range query.
+    - If no points are found within that range, we repeat with larger range.
+    - If no points are found within that range, we repeat with a larger range, until `eventually we find at least one point`.
+    - We then consider whether there is the possibility that a closer point exists, but that point is outside the range just used.
+    - If so, we increase the range just used and retrieve all the points in the larger range, to check.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/nFdOB-WbW6Z0oCT5SkxzE3PG0LNF0FQiFo3QqyPN-NeF5QnzhsZym7rKkPCIyRfRMPt8r0BsZt-U)
+
+#### *kd* - Trees
+- A kd tree (k-dimensional search tree) is a **`main-memory data structure`** generalizing the **`binary search tree`** to **`multidimensional data`**.
+- A kd-tree is a binary tree in which `interior nodes` have an associated `attribute` *a* and a `value` *V* that splits the data points to two parts:
+  - Those with *a*-value less than *V*.
+  - Those with *a*-value equal to or greater than *V*.
+ - The attributes at different levels of the tree are different, with levels rotating among the attributes of all dimensions.
+ - In the classical *kd*-tree, the data points are placed at the nodes, just as in a binary search tree.
+ - However, we shall make two modifications in our initial presentation of the idea to make some limited advantage of the block model of storage.\
+&nbsp;
+1. Interior nodes will have only an attribute, a dividing value for that attribute, and pointers to left and right children.
+2. `Leaves` will be `blocks`, with space for as many `records as blocks can hold`.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/aPn4CKLaJurCt270uW6LGP-Y2AkpJHJQ02fZjknwUY6bSFxDoaz_kT2KGFTKDSfzWVEOIJK-Meif)\
+&nbsp;
+- Figure 14.40 suggests how the various interior nodes split the space of points into leaf blocks.
+- For example, the `horizontal` line at salary = 150 represents the split at the root.
+- The space `below` that line is split vertically at age 60, while the space `above` is split at age 47.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/LZgE_d-roGB5FZscxFLyTKYGHv9O63PkhqkjmhFQy4hmdm5_2ORJzGAA1c-4zEQt6bNBYdzWj_Cf)
+
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/cjUECtt6bCffPS1pomToCMOLSZixU9SMGv-ArEOjgpQQdEH908NQNuy-U2XzOyUCn8WaiIe4qVPd)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/48ZGpCS7C4pXGg9MxD0epf09lBHHK9SyOR2rYMnrIjpIXNoG_JpYlWQ9XwN1OEOSrNWXzVAhpKTl)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/mwUy8QVxMTkquVJosymf5l-h1lMfCnSdW84FZzYo8FQeN8gd8PbussAQQhserxYqyvzqst2MHQVf)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/xqyqPTKZiRY4zJJd53qlLjscK9Pn1huhvK_af7LGKWn36V24JX48NG9iytligRXfHOg9UcgmVVlL)
+
+#### Operations on *kd*-Trees
+
+
 
