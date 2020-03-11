@@ -48,7 +48,7 @@
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/naPR6uHgw6uUrNEQinpHY_9aQIMYr6r0MQnK8UHy2DLWsbvaSEhVzsOeTSM9WwXXs4IyTE-0pQzz)
 2. ***Range Queries:*** 
-   - We give `ranges` for `one or more of the dimensions`, and we ask for the `set of points` within those range.
+   - We give `ranges` for `one or more dimensions`, and we ask for the `set of points` within those range.
    - If `shapes` are represented, then we may ask for shapes that are `partially or wholly` **`within the range`**.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/tEIBs54pnc2KR4auDVZB-EjOiHkCViMYfM1sGU3kHm8Zi43MjBeDhUO2rw-CsTmxSoKFrmJLP8ZS)
@@ -122,10 +122,15 @@
     Advantages of Paritioned Hash tables
  - O(1) access + K checks on entries in the same cell.
  - Can answer partial queries.
+ - We can use fewer buckets, and/or have fewer overflow blocks in a partitioned hash table than in a grid file because a well-chosen hash function will randomize the buckets into which points fall, and thus buckets will tend to be **`equally occupied`**.
 ***
 
     Disadvantages of Paritioned Hash Tables
- - Nearest neighbor query is possible.
+ - Partitioned hash tables are quite useless for range queries and next neighbor queries.\
+&nbsp;
+ - The problem is that **`physical distance between points`** is not reflected by the **`closeness of bucket numbers`**.
+ - Of course, we could design the hash function on some attribute *a* so the smallest values were assigned the first bit string (all 0s), the next values were assigned the next bit string (00..01), and so on.
+ - If we do so, then we have reinvented the grid file.
 ***
 #### Grid Files
 - Think of the space of points partitioned in a grid.
@@ -169,3 +174,58 @@ are empty, and we do not show a block for that bucket.
 - In this simple example, no bucket has more than two members, so `no overflow blocks are needed`.\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/0bV7Bk9xvNVetVpceuvcGq1YFQOZHPIdf2YF3Z-qiNwMaLCW9N1HuuTDayzc4_ZM54j7fOIz7KUw)
+
+####  Grid Files Queries
+
+    Partial Match Queries
+ - **All dimensions:**
+![enter image description here](https://lh3.googleusercontent.com/mjoud13XxJAi4Bqzz6sfWyGwbTJYFlAlX6v64htPMTuln1ltuV7klf6HcwxMVxTMsFDww8hbrX6M)\
+&nbsp;
+ - We are directed to the proper bucket, so the `only disk I/O` is what is necessary to read the bucket.
+ - If we are inserting or deleting, then an `additional disk write` is needed.
+ - Inserts that require the creation of an overflow block cause an `additional write`.\
+&nbsp;
+- **Not all dimensions:**
+   - Examples of this query include "find all customers aged 50", or "find all customers with a salary of $200K."
+   - Now, we need to look at all the buckets in a row or column of the bucket matrix.
+   - The number of disk I/Os can be quite high if there are many buckets in a row or column, but only a small fraction of all the buckets will be accessed.
+***
+
+    Range Queries
+![enter image description here](https://lh3.googleusercontent.com/uyd4cRDdXOUdXULQ69A7iBWl7-42aOD-Shwrr2_gUOfI1rY27bFgkRylZ1LtZEQS5Yy7u4ekJ2AL)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/AqKYtgpLtbdSNzXzcS6krKWsnWPx8w7yyQKCBisa5Pk3NJFGu9ykpP3SvrasbnGpFHTY54YfR6yb)
+***
+
+    Nearest Neighbour Queries
+![enter image description here](https://lh3.googleusercontent.com/3yqGNUOP_ZKDoZRNCOYSZcvYt06X5RofcUEzHC9SCcErNNaDB4v-unb1F8biP9_OyFIAIsIWmD9h)
+
+***
+#### Insertion into a Grid File
+- When we insert a record into a grid file, we follow the procedure for lookup of the record, and we place the new record in that bucket.
+- If there is no room in the block for the bucket then there is nothing more to do.
+- There are two general approaches:
+   1. Add overflow blocks to the buckets, if needed.
+   2. Reorganize the structure by adding or moving the grid lines.
+      - This approach is similar to the dynamic hashing techniques discussed.
+#### Performance of Grid Files
+- One major problem in the `high dimensional case` is that the **`number`** of **`buckets`** grows **`exponentially`** with the number of dimensions.
+- If large portions of a space are empty, then there will be many empty buckets.
+  - We can envision the problem even in two dimensions.
+  - Suppose that there were a high `correlation` between age and salary, so all points in Fig. 14.32 lay along the diagonal.
+  - Then no matter where we placed the grid lines, the buckets off the diagonal would have to be empty.\
+&nbsp;
+- However, if the data is **`well distributed`**, and the **`data file`** itself is **`not too large`**, then we can choose grid lines so that:
+    1. There are sufficiently few buckets that we can keep the bucket matrix in `main memory`, thus not incurring disk I/O to consult it, or to add rows or columns to the matrix when we introduce a new grid line.
+    2. We can also keep in memory indexes on the values of the grid lines in each dimension, or we can void the indexes altogether and use main-memory binary search of the values defining the grid lines in each dimension.
+    3. The typical bucket does not have more than a few overflow blocks, so we do not incur too many disk I/Os when we search through a bucket.
+***
+
+    Advantages of Grid Files
+  - O(log(n)) for every dimension -> O(log(n)) + m checks on entries in the same bucket.
+***
+
+    Disadvantages of Grid Files
+ - Space, management overhead.
+ - Need partitioning ranges that evenly split keys.    
+***
