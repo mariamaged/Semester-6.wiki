@@ -178,7 +178,8 @@ are empty, and we do not show a block for that bucket.
 ####  Grid Files Queries
 
     Partial Match Queries
- - **All dimensions:**
+ - **All dimensions:**\
+ &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/mjoud13XxJAi4Bqzz6sfWyGwbTJYFlAlX6v64htPMTuln1ltuV7klf6HcwxMVxTMsFDww8hbrX6M)\
 &nbsp;
  - We are directed to the proper bucket, so the `only disk I/O` is what is necessary to read the bucket.
@@ -223,9 +224,14 @@ are empty, and we do not show a block for that bucket.
 
     Advantages of Grid Files
   - O(log(n)) for every dimension -> O(log(n)) + m checks on entries in the same bucket.
+  - Grid index supports exact value, partial, range and nearest neighbor queries.
+  - However, `creating and updating the ranges` used is `in-efficient`.
+  - This makes grid index most useful in cases when majority of data is inserted `first into the table` we are building an index on and next the index is created and queried.
 ***
 
     Disadvantages of Grid Files
  - Space, management overhead.
  - Need partitioning ranges that evenly split keys.    
 ***
+   
+
