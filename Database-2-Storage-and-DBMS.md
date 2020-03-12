@@ -80,8 +80,40 @@
     - The format and size of records in those files.
     - **Index files, which help find elements of data files quickly**.\
     &nbsp;
-  - The requests of data are passed to the *buffer manager*.
+  - `The requests of data are passed to the buffer manager`.
   - The buffer manager's task is to bring appropriate portions of the data from secondary storage (disk) where it is kept permanently, to the main-memory buffers.
-  - Normally, the page or **"disk block"** is the unit of transfer between buffers and disk.
-  - The buffer manager communicates with a storage manager tog et data from disk.
-  - The storage manager might involve operating-system commands, but more typically, the DBMS issues commands directly to the disk controller.
+  - Normally, the **"page"** or **"disk block"** is the unit of transfer between buffers and disk.
+  - The buffer manager communicates with a storage manager to get data from disk.
+  - The storage manager might involve operating-system commands, but more typically, the DBMS issues commands directly to the disk controller.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/rhrpiNfZ0MvgOUXdQ17PuGr0IXPppibO-SiqtBGmv9uMPKKdPt_aCDPiwXYw8ZH2_XRnOes8f8xO)
+
+#### Transaction Processing
+- `Queries` and other `DML actions` are grouped into ***transactions***, which are units that must be executed automatically and in isolation from one another.
+   - Any query or modification action can be a transaction by itself.
+- The ***execution*** of transactions must be ***durable***:
+    - Meaning that the `effect of any completed transaction` must be `preserved` even if the `system fails` in some way right after completion of the transaction.
+- We divide the transaction processor into two parts:
+   1. **A concurrency-control manager**, or a **scheduler**, responsible for assuring atomicity and isolation of transactions.
+   2. **A logging and recovery manager**, responsible for the durability of transactions.
+
+### 1.2.3 Storage and Buffer Management
+> The data of a database normally resides in secondary storage; in today's computer systems "secondary storage" generally means magnetic disk.
+
+> However, to perform any useful operations on data, that data must be in main memory.
+
+- It is the job of **`storage manager`** to:
+   - Control the placement of data on disk.
+   - Control its movement between disk and main memory.
+- The **`storage manager`** keeps track of the location of files on the disk and obtains the block or blocks containing a file or on request from the buffer manager.
+1. In a simple database system, the storage manager might be nothing more than the **`file system`** of the underlying **`operating system`**.
+2. However, for efficiency reasons, DBMS's normally control storage on the disk directly, at least under some circumstances.
+- The **`buffer manager`** is responsible for partitioning the available main memory into **`buffers`**, which are page-sized regions into which disk blocks can be transferred.
+- Thus, all DBMS components that need information from the disk will interact with the buffers and the buffer manager, either directly or through the execution engine.
+- The kind of information that various components may need:
+   1. **Data:** the contents of the database itself.
+   2. **Metadata:** the database schema that describes the structure of, and constraints on, the database.
+   3. **Log records:** information about recent changes to the database; these support durability of the database.
+   4. **Statistics:** information gathered and stored by the DBMS about data properties such the size of, and values in, various relations or other components of the database.
+   5. **Indexes:** data structures that support efficient access to the data.
+
