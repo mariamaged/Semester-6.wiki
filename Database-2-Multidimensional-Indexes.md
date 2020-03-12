@@ -328,3 +328,49 @@ are empty, and we do not show a block for that bucket.
 
 
 
+#### Bitmap Indexes
+- We begin by thinking that records of a file have permanent numbers, `1, 2, ..., n`.
+- Moreover, there is some data structure for the file that lets us find the *i*th record easily for any *i*.
+- A ***bitmap index*** for a field ***F*** is a `collection` of `bit-vectors` of length *n* where n is the total number of records, one for each possible value that may appear in the field ***F***.
+- The vector for value *v* has 1 in position *i* if the *i*th record has *v* in field ***F*** and it has 0 if there if not.
+
+#### Example
+- Suppose a file consists of records with two fields, ***F*** and ***G***, of type `integer` and `string`, respectively.
+- The current file has six records, numbered `1 to 6`, with the following values in order: (30, foo), (30, bar), (40, baz), (50, foo), (40, bar), (30, baz).\
+&nbsp;
+- **Bitmap index for F:** would have three bit-vectors, each of length 6.
+  - The first, for value 30, is 110001.
+  - The second, for value 40, is 001010.
+  - The third, for value 50, is 000100.
+- **Bitmap index for G:** would have three bit-vectors, each of length 6.
+   - The first, for value foo, is 100100.
+   - The second, for value bar, is 010010.
+   - Th third, for value baz, is 001001.
+
+#### Motivation for Bitmap Indexes
+- It might appear that bitmap indexes require too much space, especially when there are `many different values for a field`, since the total number of bits is the product of the number of records and the number of values.
+- For example, if the field is a key, and there are n records, then n^2 bits are used among all the bit-vectors for that field.
+- However, **`compression`** can be used to make the number of bits closer to *n*, **`independent of the number of different values`**.\
+&nbsp;
+- You might also suspect that there are problems managing the bitmap indexes.
+- For example, they depend on the **`number`** of a record **`remaining the same throughout time`**.
+***
+
+    Advantages of a Bitmap Index
+  - They allow us to answer partial-match queries very efficiently in many situations.
+  - In a sense, they offer the **`advantages of buckets`**, where we found the **Movie** tuples with `specified values` in `several attributes` without first retrieving all the records that matched in each of the attributes.\
+&nbsp;
+ ![enter image description here](https://lh3.googleusercontent.com/071gzKMSXbesN6KZFApRcoZmJqMPXEzIMdMW_hB00XfawIaFhiG6v39HN45MLghL1ZZB3Fe27MgT)\
+ &nbsp;
+ > Suppose there are bitmap indexes on both attributes **studioName** and **year**.
+ 
+ - Then, we can intersect the vector for `year = 2005` and `studioName = 'Disney'`.
+ - That is, we take the `bitwise AND` of these vectors, which will give us a vector with a 1 in position *i* if and only if the *i*th **Movie** tuple is for a movie made by Disney in 2005.\
+&nbsp;
+ - If we can retrieve tuples of a **Movie** given their numbers, then we need to read **`only those blocks`** containing one or more of the tuples.
+ - To intersect the bit vectors, we must **`read them into memory`**, which requires a disk I/O for each block occupied by one of the two vectors.
+
+#### SQL for Bitmap Index
+```sql
+CREATE BITMAP INDEX IndexName ON TableName(ColumnName);
+```
