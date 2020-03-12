@@ -86,7 +86,10 @@
   - The buffer manager communicates with a storage manager to get data from disk.
   - The storage manager might involve operating-system commands, but more typically, the DBMS issues commands directly to the disk controller.\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/rhrpiNfZ0MvgOUXdQ17PuGr0IXPppibO-SiqtBGmv9uMPKKdPt_aCDPiwXYw8ZH2_XRnOes8f8xO)
+
+![enter image description here](https://lh3.googleusercontent.com/rhrpiNfZ0MvgOUXdQ17PuGr0IXPppibO-SiqtBGmv9uMPKKdPt_aCDPiwXYw8ZH2_XRnOes8f8xO)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/LeiwAr1xZiQEOSSvMAA377bv1mUr6p1-M4f9rX8nPkqv7yLAZjTSQSqhne6tvECcy8EKt_cLnLCv)
 
 #### Transaction Processing
 - `Queries` and other `DML actions` are grouped into ***transactions***, which are units that must be executed automatically and in isolation from one another.
@@ -116,4 +119,70 @@
    3. **Log records:** information about recent changes to the database; these support durability of the database.
    4. **Statistics:** information gathered and stored by the DBMS about data properties such the size of, and values in, various relations or other components of the database.
    5. **Indexes:** data structures that support efficient access to the data.
+
+## 13.5 Arranging Data on Disk
+- Collections such as relations are usually represented by placing the records that represent their data elements in **`one or more blocks`**.
+- It is normal for a disk block to hold only elements of one relation, although there are organizations where blocks hold tuples of several relations.
+
+### 13.5.1 Fixed-Length Records
+- The simplest sort of record consists of `fixed-length` ***fields***, one for each attribute of the represented tuple.
+- Many machines allow more efficient reading and writing of main memory when data begins at an address that is a multiple of 4 or 8; some even require us to do so.
+  - Thus, it is common to begin all fields at a multiple of 4 or 8.
+- Space not used by the previous field is not wasted.\
+&nbsp;
+- Note that, even though records are kept in secondary, not main, memory, they are `manipulated in main memory`.
+- Thus it is necessary to lay out the record so it can be `moved to main memory` and accessed efficiently there.\
+&nbsp;
+- Often the record begins with a **`header`**, a **`fixed-length region`** where information about the record itself is kept.
+   1. A pointer to the schema for the data stored in the record.
+      - For example, a tuple's record could point to the schema for the relation to which the tuple belongs.
+      - This information helps us find the fields of the record.
+  2. The length of the record.
+     - This information helps us skip over records without consulting the schema.
+  3. Timestamps indicating the time the record was last modified, or last read.
+     - This information may be useful for implementing database transactions.
+   4. Pointers to the fields of the record.
+      - This information can substitute for schema information.
+      - It will be seen to be important when we consider variable-length records.
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/BvQTqxl2arOolidDblcIKbx-e9C7OVRXlSh7uJHbo7H3ZmEMSKDnugh20pX3asoRRxI0JMoaanXc)\
+&nbsp;
+
+    Fields
+
+1. The first field is for **name**, and this field requires **30 bytes**.
+    - If we assume that all fields begin at a multiple of 4, then we allocate **32 bytes** for the name.
+2. The next attribute is **address**. A **VARCHAR** attribute requires a fixed-length segment of bytes, with one or more bytes than the maximum length (for the string's endmarker). Thus, we need **256 bytes** for address.
+3. Attribute **gender** is a **single byte**, holding either the characters 'M' or 'F'. We allocate **4 bytes**, so the next field can start at a multiple of 4.
+4. Attribute **birthdate** is a **SQL DATE** value, which is 10-byte string. We shall allocate **12 bytes** to its field, to keep subsequent records in the block aligned at multiples of 4.
+***
+
+    Headers
+5. A pointer to the record schema.
+6. The record length.
+7. A timestamp indicating when the record was created.
+> We shall assume each of these items is **4 bytes long**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/jRzby9YbbNxU2DM4y7QZ4TaHkaGI7j59gZPn-E9sTzI0pQ19uI7QDKJsNPStZc7g0k9_IQ431n5o)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/jgzoqMb-zZhJR2IoV-qvPE-RuKO43Vg62UqlZgLzNDWz-qdooPPMdoSBPw9yuSrAIJr9XGWoy8DZ)
+
+***
+### 13.5.2 Packing Fixed-Length Records into Blocks
+- In addition to records, there is a ***block header*** holding information such as:
+  1. Links to one or more other blocks that are part of a network of blocks.
+  2. Information about the role played by this block in such a network.
+  3. Information about which relation the tuples of this block belong to.
+  4. A "directory" giving the offset of each record in the block.
+  5. Timestamp(s) indicating the time of the block's last modification and/or access.
+***
+
+    Inserting and Deleting to Fixed Length Records
+ - **Insertion:**
+    - Simply append at the end of the record.
+- **Deletion:**
+   - Rearrange (defrag).
+- **Disadvantages:**
+   - Wasted Space.
 
