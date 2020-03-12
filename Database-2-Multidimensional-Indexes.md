@@ -348,27 +348,74 @@ are empty, and we do not show a block for that bucket.
    - Th third, for value baz, is 001001.
 
 #### Motivation for Bitmap Indexes
-- It might appear that bitmap indexes require too much space, especially when there are `many different values for a field`, since the total number of bits is the product of the number of records and the number of values.
+- It might appear that bitmap indexes require too much space, especially when there are `many different values for a field`, since the total number of bits is the product of the number of records and the number of unique values --> (O(n) space).
 - For example, if the field is a key, and there are n records, then n^2 bits are used among all the bit-vectors for that field.
 - However, **`compression`** can be used to make the number of bits closer to *n*, **`independent of the number of different values`**.\
 &nbsp;
 - You might also suspect that there are problems managing the bitmap indexes.
-- For example, they depend on the **`number`** of a record **`remaining the same throughout time`**.
+- For example, they depend on the **`number`** of records **`remaining the same throughout time`**.
 ***
 
     Advantages of a Bitmap Index
-  - They allow us to answer partial-match queries very efficiently in many situations.
+  - They allow us to answer **`partial-match queries`** very efficiently in many situations.
   - In a sense, they offer the **`advantages of buckets`**, where we found the **Movie** tuples with `specified values` in `several attributes` without first retrieving all the records that matched in each of the attributes.\
 &nbsp;
  ![enter image description here](https://lh3.googleusercontent.com/071gzKMSXbesN6KZFApRcoZmJqMPXEzIMdMW_hB00XfawIaFhiG6v39HN45MLghL1ZZB3Fe27MgT)\
  &nbsp;
- > Suppose there are bitmap indexes on both attributes **studioName** and **year**.
+ > Suppose there are bitmap indexes on both attributes `studioName` and `year`.
  
  - Then, we can intersect the vector for `year = 2005` and `studioName = 'Disney'`.
- - That is, we take the `bitwise AND` of these vectors, which will give us a vector with a 1 in position *i* if and only if the *i*th **Movie** tuple is for a movie made by Disney in 2005.\
-&nbsp;
+ - That is, we take the `bitwise AND` of these vectors, which will give us a vector with a 1 in position *i* if and only if the *i*th **Movie** tuple is for a movie made by Disney in 2005.
  - If we can retrieve tuples of a **Movie** given their numbers, then we need to read **`only those blocks`** containing one or more of the tuples.
- - To intersect the bit vectors, we must **`read them into memory`**, which requires a disk I/O for each block occupied by one of the two vectors.
+ - To intersect the bit vectors, we must **`read them into memory`**, which requires a disk I/O for each block occupied by one of the two vectors.\
+&nbsp;
+ - They answer many query types including on specific value, AND, OR, XOR, and range.
+ - Bitwise operations are super fast.
+ - It performs best when the data has a lot of duplicates.
+***
+
+    Bitmap Index and Range Queries
+
+ - Bitmap indexes can also help answer range queries.
+ - Consider the gold-jewelry data.
+ - Suppose that the twelve points of that example are are records numbered from `1 to 12`.\
+ &nbsp;
+![enter image description here](https://lh3.googleusercontent.com/FPMoi-BfwOgl49VGz7mrGGdUmRznhFOGmmLDv5vOSJmacK7Kiuipa_xKccLejwas200rZJ_kJhch)\
+&nbsp;
+- **Age component:** there are `seven` different values:
+   - 25: 100000001000.
+   - 30: 000000010000.
+   - 45: 010000000100.
+   - 50: 001110000010.
+   - 60: 000000000001.
+   - 70: 000001000000.
+   - 85: 000000100000.
+- **Salary component:** there are `ten` different values.
+  - 60: 110000000000.
+  - 75: 001000000000.
+  - 100: 000100000000.
+  - 110: 000001000000.
+  - 120: 000010000000.
+  - 140: 000000100000.
+  - 260: 000000010001.
+  - 275: 000000000010.
+  - 350: 000000000100.
+  - 400: 000000001000.\
+&nbsp;
+> Suppose that we want to find the jewelry buyers with an age in the range 45-55 and a salary in the range 100-200.
+ - We first find the bit-vectors for the **`age values`** in this **`range`**.
+   - In this example, there are only two: 010000000100 and 001110000010 for 45 and 50, respectively.
+ - If we take their `bitwise OR`, we have a new bit-vector with 1 in position *i* if and only if the *i*the record has an age in the desired age.
+ - This bit vector is 011110000110.\
+ &nbsp;
+ - Next, we find the bit-vectors for the salaries between 100 and 200 thousand, respectively.
+ - There are four, corresponding to salaries 100, 110, 120 and 140.
+ - Their bitwise OR is 000111100000.\
+&nbsp;
+- The last step is to take the bitwise AND of the two bit-vectors we calculated by OR.
+- That is: 011110000110 AND 000111100000 = 000110000000.
+- We this find that only the `fourth` and `fifth` records which are (50,100) and (50,120), are in the desired range.
+***
 
 #### SQL for Bitmap Index
 ```sql
