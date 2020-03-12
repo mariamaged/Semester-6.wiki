@@ -186,3 +186,27 @@
 - **Disadvantages:**
    - Wasted Space.
 
+
+## 13.6 Representing Block and Record Address
+- When in main memory, the address of a block is the `virtual-memory address of its first byte`, and the address of a record within that block is the `virtual-memory address of the first byte of that record`.
+- However, in secondary storage, the block is not part of the application's virtual memory address space.
+- Rather, a **sequence of bytes** describes the location of the block within the overall system of data accessible to the DBMS:
+   - The device ID for the disk.
+   - The cylinder number.
+   - And so on.
+### 13.6.1 Addresses in Client-Server System
+> Commonly, a database system consists of a ***server*** process that provides data from secondary storage to one or more ***client*** processes that are applications using the data.
+- The server and client processes may be on `one machine`, or the server, and the various clients can be distributed over `many machines`.\
+&nbsp;
+ - The server's data lives in a ***database address space***.
+ - The addresses of this space refers to blocks, and possibly to offsets within the block.
+ - There are several ways that addresses in that space can be represented:
+1. **Physical addresses**. 
+  - These are the byte strings that let us determine place within the secondary storage system where the block or record can be found.
+  - One or more bytes of the physical address are used to indicate each of:
+     - The host to which the storage is attached (if the database is distributed across more than one machine).
+     - An identifier for the disk or other device on which the block is located.
+     - The number of the cylinder of the disk.
+     - The number of the track within the cylinder.
+     - The number of the block within the track, and
+     - In some cases, the offset of the beginning of the record within the block.
