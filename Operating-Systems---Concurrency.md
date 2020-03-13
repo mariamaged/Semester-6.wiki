@@ -111,7 +111,7 @@
 - **Processes unaware of each other:** 
    - These are independent processes that are not intended to work together.
    - Although the processes are not working together, the OS needs to be concerned about **`competition`** for resources.
-   - For example, two independent applications may both want to access the same disk or file or printer.
+   - For example, two independent applications may both want to access the same `disk` or `file` or `printer`.
    - The OS must regulate these accesses.
 - **Processes indirectly aware of each other:**
   - These are processes that are not necessarily aware of each other by their respective **`process IDs`** but that share access to some object, such as an **`I/O buffer`**.
@@ -120,7 +120,19 @@
   - These are processes that are able to communicate with each other by **`process ID`** and that are designed to work jointly on some activity.
   - Again, such processes exhibit **`cooperation`**.\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/QFoVJS85HAADsXXBR_73cyyazyOygauqKsyBY3c2gcUcoYr1ycgTwHxTqedpS1Yy2TBInZfVa2PQ)
 
-### Competition Among Processes For Resources
- 
+###  1. Competition Among Processes For Resources
+- In its pure form, two or more processes need to access a resource during the course of their execution.
+- Each process is (1)`unaware` of the existence of other processes, and each is to (2) `be unaffected` by the execution of the other process.
+- It follow from this that each process should leave the state of any resource that it uses unaffected.
+- Examples of resources include:
+   - **I/O devices**.
+   - **Memory**.
+   - **Processor time**.
+   - **The clock**.\
+&nbsp;
+- If two processes both wish access to a single resource, then one process will be allocated that resource by the OS, and the other will have to wait.
+- Therefore, the process that is `denied access` will be slowed down.
+- In an extreme case, the blocked process may never get access to the resource and hence will never terminate successfully.
