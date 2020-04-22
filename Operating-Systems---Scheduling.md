@@ -88,11 +88,136 @@
    - Which process to execute next.\
 &nbsp;
  - The short-time scheduler is invoked whenever an event occurs that:
-    - May lead to the **`blocking`** of the current process.
-    - Or that may provide an opportunity to `preempt a currently running process in favor of another`.
+    - May `lead` to the **`blocking`** of the current process.
+    - Or that may `provide` an **`opportunity`** to `preempt a currently running process in favor of another`.
 - Examples of such events include:
    - Clock interrupts.
    - I/O interrupts.
    - Operating system calls.
    - Signals (e.g., semaphores).
 
+## 9.2 Scheduling Algorithms
+### Short-Term Scheduling Criteria
+> The main objective of short-time scheduling is to allocate processor time in such a way to optimize one or more aspects of the system behaviour.
+- Generally, a set of criteria is established against which various scheduling policies may be evaluated.
+- The commonly used criteria can be categorized along two dimensions:
+   - **User-oriented**.
+   - **System-oriented**.
+
+##### User-oriented
+> **`User-oriented:`** criteria relate to the behaviour of the system as perceived by the individual user or process.
+- An example is response time in interactive systems.
+- Response time is the elapsed time between submission of a request until the response begins to appear as output.
+   - This quantity is visible to the user and is naturally of an interest to the user.\
+&nbsp;
+ - We would like a scheduling policy that provides **"good service"** to **"various users"**.
+ - In the case of response time, a threshold may be defined, say two seconds.
+ - Then, a goal of the scheduling mechanism should be to maximize the number of user who experience an **average response time** of two seconds or less.
+
+##### System-oriented
+> **`System oriented:`** the focus is on effective and efficient utilization of the processor.
+- An example is throughput, which is the rate at which which processes are completed.
+- This is certainly a worthwhile measure of system performance and one that we would like to maximize.
+- However, it focuses on **`system performance`** rather than **`service`** provided to the user.
+
+> Whereas user-oriented criteria are important on virtually all systems, system-oriented criteria are generally of minor importance on single-user systems.
+
+##### Performance-related
+- Performance-related criteria are classified as **`quantitative`** and generally can be **`readily measured`**.
+- Example include:
+    - Response time.
+    - Throughput.
+
+##### Not Directly Performance-related
+- Either qualitative in nature.
+- Do not lend themselves readily to measurement and analysis.\
+&nbsp;
+ - An example of such criterion is predictability.
+ - We would like for the service provided to users to exhibit the `same characteristics` over time, independent of other work being performed by the system.
+ - To some extent, this criterion can be measured by calculating `variances` as a function of `workload`.
+ - However, this is **`not nearly straightforward`** as measuring throughput or response time as a function of `workload`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/KTRgS4Zt--evMJG37puUeaUb9Ve5ySeoybGILhqWspsgP3wE6T3ugZXiqNnrb-Q1DV7Z-t-eFxug)
+
+- Those are **interdependent**, and it is `impossible to optimize all of them`  **simultaneously**.
+- For example, providing good response time may require a scheduling algorithm that switches between processes frequently.
+   - This increases the overhead of the system, reducing throughput.
+
+### The Use of Priorities
+- In many systems, each process is assigned a priority and the scheduler will always choose a process of `higher priority` over one of `lower priority`.
+> The queuing diagram is simplified, ignoring the existence of multiple blocked queues and of suspended states.
+
+> Instead of a **single ready queue**, we provide a `set of queues`, in **descending order of priority**: RQ0, RQ1, ..., RQn with priority[RQi] > priority[RQj] for i > j.
+
+![enter image description here](https://lh3.googleusercontent.com/qk-XJmY-FsAYFjK9koUEBrT8_KQciPZ9nZwZsXkIVLOHLIjJ1E0ry0VrjhF5gfd69jRI1QlT6zZj)
+
+- When a scheduling decision is to be made, the scheduler will start at the highest-priority ready queue (RQ0).
+   - If there are one or more processes in the queue, a process is selected using **`some scheduling policy`**.
+- If RQ0 is empty, then RQ1 is examined, and so on.\
+&nbsp;
+- One problem with a **`pure priority scheduling scheme`** is that a lower priority processes may suffer **`starvation`**.
+- This will happen if there is always a steady supply of higher-priority ready processes.
+- If this behaviour is not desirable, the priority of a process can change with its **age** or **its execution history**.
+
+#### Alternative Scheduling Policies
+- The **scheduling function** determines which process, among ready processes, is selected next for execution.
+- The function may be based on:
+   - Priority.
+   - Resource requirements.
+   - Execution characteristics of the process.
+- In the latter case, three quantities are significant:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/bqzRM7UxQp3nUaZInOl4qp3A9MhSfyaKd96YmaubNkpV53BbKUJYdQdcq3z6cNqryjFXwWExf3QI)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/xJwNYCO3B0iuUEgv7JDTUiZpNibeaku7IR4Bg5BEJfPUm6U-Q17PGfddvVXH54OuZ6QQHM78sXPQ)
+
+- The **decision mode** specifies the `instants in time` at which the `selection function is exercised`.
+- There are two general categories:
+   - **Nonpreemptive:** In this case, once a process is in the Running state, it continues to execute until:
+      - (a) It terminates.
+      - (b) It blocks itself to wait for I/O or to request some OS service.  
+   - **Preemptive:** The currently running process may be interrupted and moved to the Ready state by the OS.
+     - (a) The decision to preempt may be performed when a new process arrives.
+     - (b) When an interrupt occurs that places a blocked process in the Ready state.
+     - (c) Periodically, based on a clock interrupt.\
+&nbsp;
+- Preemptive policies incur **`greater overhead`** than non-preemptive ones but may provide **`better service`** to the total population of processes, because `they prevent any one process from monopolizing the processor`.
+- In addition, the **`cost`** of preemption may be **`kept relatively low`** by:
+   - Using efficient process-switching mechanisms. 
+   - Providing a large main memory to keep a high percentage of programs in main memory.
+
+#### Comparison
+
+    Service Time (Ts)
+
+- We can think of these processes as **`batch jobs`**, with the service time being the **`total execution time`**.
+- Alternatively, we can think of them as **`ongoing processes`** that require alternate use of the processor and I/O in a repetitive fashion. 
+   - In this latter case, the service times represent the **`process time required in one cycle`**.
+- In either case, in terms of `queuing model`, this quantity responds to the service time.
+***
+
+    Turnaround Time (TAT)
+- First, the finish time of each process is determined.
+- From this, we can determine the turnaround time.
+- **Turnaround time (TAT):** is the **Residence time (Tr)**, or the `total time` that the item spends in the system (waiting time plus service time).
+- A more useful figure is is the **`normalized turnaround time`**, which is the ratio of turnaround time to service time.
+   - This value indicates the **`relative delay`** experienced by a process.
+   - Typically, the longer the process execution time, the greater is the absolute amount of delay that can be tolerated.
+  - The minimum possible value for this ratio is **1.0**.
+  - Increasing values correspond to a a decreasing level of service.\
+&nbsp;
+
+
+![enter image description here](https://lh3.googleusercontent.com/PCUZMX3O2kKEhrmuGwRdhjsfBtY_IzeWZy7ni4Ir3jf5SG73_2VK-VZnOYP4sBALbFPfXFpb773q)\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/KpXgLEyBOE82SOwmbBSfhHEpzuwAyoFGvvHuWN8CZF15tWH9X1mZH71ZWwe4SUqPu8J3rX2ArWGe)
+
+## First-Come-First-Served (First-in-First-out)
+- As each process becomes ready, it joins the ready queue.
+- When the currently running process ceases to execute, the process that has been in the ready queue the longest is selected for running.\
+&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/cK827hYo6uVRVuRqzrUz0ognSxc4E9r0CWwCh8JJwCVJPlyClB9uAMZMgCoAfOK5k8qHAD2NlDFT)\
+&nbsp;
+- FCFS performs much better for `long processes than short ones`.
