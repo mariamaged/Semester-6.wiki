@@ -1,3 +1,4 @@
+
 # Database 2 - Query Execution
 - *`Query processor`*  is the group of components of a DBMS that turns `user queries` and `data-modification commands` into a sequence of **`database operations`** and **`executes those operations`**.
 
@@ -111,6 +112,6 @@
     - If *R* is a relation,
     - And one of its attributes is *a*,
     - then V(R, a) is the number of distinct values of the column for a in R.
-    - More generally, if <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;[a_1,&space;a_2,&space;...,&space;a_n]" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;[a_1,&space;a_2,&space;...,&space;a_n]" title="\large [a_1, a_2, ..., a_n]" /></a> is a list of attributes, then <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;V(R,&space;[a_1,&space;a_2,&space;...,&space;a_n])" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;V(R,&space;[a_1,&space;a_2,&space;...,&space;a_n])" title="\large V(R, [a_1, a_2, ..., a_n])" /></a> is the number of distinct n-tuples in the columns of R for attributes <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1,&space;a_2,&space;...,&space;a_n" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1,&space;a_2,&space;...,&space;a_n" title="\large a_1, a_2, ..., a_n" /></a>.
-    - Put formally, it is the number of tuples in <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\delta(\pi_{a_1,&space;a_2,&space;..,&space;a_n}(R))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\delta(\pi_{a_1,&space;a_2,&space;..,&space;a_n}(R))" title="\large \delta(\pi_{a_1, a_2, .., a_n}(R))" /></a>.
+    - More generally, if <img src="https://render.githubusercontent.com/render/math?math=\large [a_1, a_2, ..., a_n]"> is a list of attributes, then <img src="https://render.githubusercontent.com/render/math?math=\large V(R, [a_1, a_2, ..., a_n])"> is the number of distinct n-tuples in the columns of R for attributes <img src="https://render.githubusercontent.com/render/math?math=\large a_1, a_2, ..., a_n">.
+    - Put formally, it is the number of tuples in <img src="https://render.githubusercontent.com/render/math?math=\large \delta(\pi_{a_1, a_2, .., a_n}(R))">.
       
