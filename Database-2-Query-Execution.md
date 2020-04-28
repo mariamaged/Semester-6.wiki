@@ -83,7 +83,34 @@
 - However, in many applications, the answer is not stored on disk at all, but **`printed`** or **`passed`** to some **`formatting program`**.
 - Then, the disk I/O cost of the output either is:
    - Zero.
-   - Depends upon what some unknown application program does with data.
+   - Depends upon what **`some unknown application`** program does with data.
 - In either case, the cost of writing the answer does not influence our choice of algorithm for executing the operator.
 
 ### 15.1.4 Parameters for Measuring Costs
+> Now, let's introduce the parameters (statistics) that we use to express the cost of an operator.
+
+> We need a parameter to represent the **`portion of main memory`** that the operator uses, and we require **`other parameters`** to measure the **size of its arguments**.
+
+- Assume that main memory is divided into **buffers**, whose **size** is the same as the size of **disk blocks**.
+- Then *M* will denote the **number of main-memory buffers** available to an execution of a particular operator.\
+&nbsp;
+- Sometimes, we think of *M* as the `entire main memory`, or `most of the main memory`.
+- However, we shall also see situations where several operations share the main memory, so *M* could be `much smaller than the total main memory`.
+> The number of buffers available to an operation **`may not be a predictable constant`**, but may be decided **`during execution`**, based on **`what other processes are executing at the same time`**.
+***
+- Next, let consider the parameters that measure the cost of accessing **argument relations**.
+- These parameters, measuring **size** and **distribution of data** in a relation, are often `computed periodically` to help the query optimizer choose physical operators.\
+&nbsp;
+- We shall make the simplifying assumption that data is accessed **`one block at a time`** from disk.
+- There are three parameter families, ***B***, ***T***, and ***V***:
+   - When describing the size of a relation R, we are most often concerned with the **number of blocks (B)** that are needed to hold all the tuples of R.
+      - Usually, we assume that R is **clustered**; that is, it is stored in B blocks or in approximately B blocks.
+  - Sometimes, we need to know the **number of tuples in R (T)**.
+    - If we need the number of number of tuples of R that can fit in one block, we can use the **ratio T/B**.
+  - Finally, we shall sometimes want to refer to the **number of distinct values** that appear in a column of a relation.
+    - If *R* is a relation,
+    - And one of its attributes is *a*,
+    - then V(R, a) is the number of distinct values of the column for a in R.
+    - More generally, if <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;[a_1,&space;a_2,&space;...,&space;a_n]" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;[a_1,&space;a_2,&space;...,&space;a_n]" title="\large [a_1, a_2, ..., a_n]" /></a> is a list of attributes, then <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;V(R,&space;[a_1,&space;a_2,&space;...,&space;a_n])" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;V(R,&space;[a_1,&space;a_2,&space;...,&space;a_n])" title="\large V(R, [a_1, a_2, ..., a_n])" /></a> is the number of distinct n-tuples in the columns of R for attributes <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;a_1,&space;a_2,&space;...,&space;a_n" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;a_1,&space;a_2,&space;...,&space;a_n" title="\large a_1, a_2, ..., a_n" /></a>.
+    - Put formally, it is the number of tuples in <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\delta(\pi_{a_1,&space;a_2,&space;..,&space;a_n}(R))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\delta(\pi_{a_1,&space;a_2,&space;..,&space;a_n}(R))" title="\large \delta(\pi_{a_1, a_2, .., a_n}(R))" /></a>.
+      
