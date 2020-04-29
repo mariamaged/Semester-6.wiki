@@ -244,8 +244,26 @@
 
 
     Disk I/Os requirement
-- If R is initially on disk, then the cost is whatever it takes to perform a table-scan or index-scan of R.
-- Typically, the cost is ***B*** if ***R*** is clustered and ***T*** if it is not clustered.
-- However, remember the important exception where the operation being performed is a `selection`, and the `condition` compares a `constant` to an `attribute` that has an attribute that has index.
+- If R is initially on disk, then the cost is whatever it takes to perform a **table-scan** or **index-scan** of R.
+- Typically, the cost is ***B*** if ***R*** is clustered and ***T*** if it is not clustered.\
+&nbsp;
+- However, remember the important exception where the operation being performed is a `selection`, and the `condition` compares a `constant` to an `attribute` that has an `index`.
 - In that case, we can use the index to retrieve only a **`subset of the blocks`** holding R, thus improving performance, often markedly.
+
+### 15.2.2 One-Pass Algorithms for Unary, Full-Relation Operations 
+
+#### Duplicate Elimination
+- To eliminate duplicates, we can read each block of *R* one at a time, but for each tuple we need to make a decision as to whether:
+1. It is the first time we have seen this tuple, in which case we copy it to the output, or
+2. We have seen this tuple before, in which case we must not output this tuple.
+
+> **To support this decision we need to keep in memory one copy of every tuple we have seen.**
+ - **One memory buffer** holds **`one block`** of *R*'s tuples, and the **remaining M-1 buffers** can be used to hold a **`single copy`** every tuple seen so far.\
+&nbsp;
+> When storing the already-seen tuples, we must be careful about the main-memory data structure we use.
+ - Naively, we might just list the tuples we have seen.
+ - When a new tuple from *R* is considered, we compare it with all tuples seen so far, and if it is not equal to any of these tuples we both copy it to the output and add it to the in-memory list of tuples we have seen.
+
+
+
 
