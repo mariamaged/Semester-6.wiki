@@ -184,3 +184,49 @@
 &nbsp;
 
 ![enter image description here](https://lh3.googleusercontent.com/YdkflP7tWwqr0zViVC63zoJM09yqjnG9d8vwu3BoCGuexnZwoCFxXriWq81kPfy-aT07LoNoydfR)
+
+
+## 15.2 One-Pass Algorithms
+> While many algorithms for operators have been proposed, they largely fall into three classes:
+   1. Sorting-based methods.
+   2. Hash-based methods.
+   3. Index-based methods.
+
+
+> In addition, we can divide algorithms for operators into three "degrees" of difficulty and cost:
+
+**a)** Some methods involve reading the data only once from disk.
+- These are the ***one-pass*** algorithms.
+- Usually, they require **`at least one`** of the arguments to **`fit in main memory`**, although there are **`exceptions`**, especially for **selection** and **projection**.
+
+**b)** Some methods work for data that is too large to fit in available main memory but not for the largest imaginable data sets.
+- These ***two-pass*** algorithms are characterized by:
+   - Reading data a first time from disk.
+   - Processing it in some way.
+   - Writing all, or almost all, of it to disk.
+   - And then reading it a second time for further processing during the second pass.
+
+**c)** Some methods work without a limit on the size of data.
+- These methods use three or more passes to do their jobs.
+- And are neutral, recursive generalizations of the two-pass algorithms.
+
+> We shall classify operators into three broad groups:
+
+1. **Tuple-at-a-time, unary operations**.
+   - These operations - selection and projection - do not require an entire relation, or even a large part of it, in memory once.
+     - Thus, we can read a block at a time.
+     - Use one main-memory buffer.
+     - And produce our output.
+2. **Full relation, unary operations**.
+   - These one-argument operations require seeing **`all or most of the tuples in memory`** at once.
+       - So one-pass algorithms are limited to relations that are approximately of size *M* (the number of main-memory buffers) or less.
+   - The operations of this class are the <img src="https://render.githubusercontent.com/render/math?math=\large \gamma"> (the `grouping operator`) and the <img src="https://render.githubusercontent.com/render/math?math=\delta"> (the `duplicate-elimination operator`).
+3. **Full-relation, binary operations**.
+   - All other operations are in this class: 
+      - Set and bag versions of union.
+      - Intersection.
+      - Difference.
+      - Joins.
+      - And products.
+   - Except for `bag union`, each of these operations requires at least one argument to be limited to size ***M***, if we are `to use a one-pass algorithm`.
+
