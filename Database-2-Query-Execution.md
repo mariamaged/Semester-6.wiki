@@ -1,4 +1,3 @@
-
 # Database 2 - Query Execution
 - *`Query processor`*  is the group of components of a DBMS that turns `user queries` and `data-modification commands` into a sequence of **`database operations`** and **`executes those operations`**.
 
@@ -115,3 +114,73 @@
     - More generally, if <img src="https://render.githubusercontent.com/render/math?math=\large [a_1, a_2, ..., a_n]"> is a list of attributes, then <img src="https://render.githubusercontent.com/render/math?math=\large V(R, [a_1, a_2, ..., a_n])"> is the number of distinct n-tuples in the columns of R for attributes <img src="https://render.githubusercontent.com/render/math?math=\large a_1, a_2, ..., a_n">.
     - Put formally, it is the number of tuples in <img src="https://render.githubusercontent.com/render/math?math=\large \delta(\pi_{a_1, a_2, .., a_n}(R))">.
       
+### 15.1.5 I/O Cost for Scan Operators
+- If relation **`R`** is **`clustered`**, then the **number of disk I/Os** for the **table-scan** operator is **approximately B**.
+   - Likewise, if B can fit in main-memory, then we can implement **sort-scan** by reading R into memory and performing in-memory sort, again requiring **only B disk I/Os**.
+- However, if **`R`** is **`not clustered`**, then the **number of disk I/Os** is generally much higher.
+   - If R is distributed among tuples of other relations, then a **table-scan** for R may require reading as many blocks as there are tuples of R; that is, the I/O cost is **T**.
+   - Similarly, if we want to sort R, but R fits in memory, then **T** disk I/Os are what we need to get all of R into memory.
+***
+> Finally, let us consider the cost of an index-scan.
+- Generally, an index on a relation R occupies **many fewer** than **B\(R\) blocks**.
+- Therefore, a scan of the entire R, which takes at least **B** disk I/Os will require significantly more I/Os than does examining the entire index.
+- Thus, even though index-scan requires examining **`both the relation and its index`**,
+    - We continue using **B** or **T**, respectively, to estimate the cost of accessing the a clustered or unclustered relation in its entirety, using an index.
+    - However, if we `only want a part of R`, we often are able to `avoid looking` at the `entire index` and the `entire R`.
+
+### 15.1.6 Iterators for Implementation of Physical Operators
+> Many **`physical operators`** can be **`implemented`** as an **`iterator`**, which is a `group of three methods` that allows a `consumer of the result` of the physical operator to get the result `one tuple at a time`.
+
+- The three methods forming the iterator of an operation are:
+1. **Open()**. 
+   - This method starts the process of getting tuples, but does not get a tuple.
+   - It **`initializes`** any **`data structures`** needed to perform the operation.
+   - And **`calls`** **`Open()`** for any arguments of the operation.
+2. **GetNext()**.
+    - This method returns the next tuple in the result.
+    - And **`adjusts`** **`data structures`** as necessary to allow subsequent tuples to be obtained.
+    - In getting the next tuple of its result, it typically calls **`GetNext()`** one or more times on its argument(s).
+    - If there `are no more tuples to return`, **`GetNext()`** returns a special value **NotFound**, which we assume cannot be taken for a tuple.
+3. **Close()**.
+   - This method **`ends the iteration`** after all tuples, or all the tuples that the consumer wanted, have been obtained.
+   - Typically, it calls **`Close()`** on any arguments of the operator.
+
+***
+> When describing iterators and their methods, we shall assume that there is a **`"class"`** for each type of **`"iterator"`** (i.e., for each type of physical operator implemented as an iterator), and the class defines **`Open()`**, **`GetNext()`**, and **`Close()`** methods.
+
+#### Example 15.1
+- The iterator is implemented by a class **TableScan**, and a table-scan operator in a query plan is an **`instance`** of this class is **`parameterized`** by the **`relation R`** we wish to scan.\
+&nbsp;
+> We imagine a `block pointer b` and a `tuple pointer t` that points to a tuple within block b.
+- We assume that both pointers **can point "beyond" the last block or last tuple of a block**, respectively, and that it is possible to identify when these conditions occur.
+   - Notice **Close()** in this example does nothing.
+   - In practice, a **Close()** method for an iterator might clean up the internal structure of a DBMS in various ways.
+   - It might inform the **`buffer manager`** that certain buffers are no longer needed, or inform the **`concurrency manager`** that the read of a relation has completed.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/KaEnG7oqMTcNkVZaOj7CgZOYZc2IllJeE5Dss5gL3EztZctqoI3eSAf_e426SU35ecC4mKEx2aaY)
+
+#### Example 15.2
+- Now, let us consider an example where the iterator does **`most of the work`** in its **`Open()`** method.
+  -  The operator is **sort-scan**, where we read tuples of a relation *R* but return them in **sorted order**.
+  - We cannot return even the first until we have examined each tuple of R.
+  - For simplicity, assume that R is small enough to fit in main memory.
+- **`Open()`** must read the entire R into main memory.
+   - It might also `sort` the tuples of R, in which case the **`GetNext()`** needs only to return each tuple in turn, in the sorted order.
+   - Alternatively, **`Open()`** could leave R unsorted, and **`GetNext()`** could select the first of the remaining tuples, in effect performing one pass of selection sort.
+
+#### Example 15.3 
+- Finally, let us consider a simple example of how iterators can be combined by calling other iterators.
+- The operation is the bag union <img src="https://render.githubusercontent.com/render/math?math=\large R \cup S"> , in which we produce:
+   - First all the tuples of R.
+   - And then all the tuples of S.
+   - Without regard for the existence of duplicates.\
+  &nbsp;
+- Let ***R*** and ***S*** denote the iterators that produce relations *R* and *S*, and thus are the "children" of the union operator in a query plan for <img src="https://render.githubusercontent.com/render/math?math=\large R \cup S">
+- Iterators ***R*** and ***S*** could be:
+     1. Table scans applied to stored relations *R* and *S*.
+     2. Or they could be iterators that call a network of other iterators to compute *R* and *S*.
+- Regardless, all that is important is that we have available methods **R.open()**, **R.GetNext()**, and **R.Close()**, and analogous methods for iterator ***S***.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/YdkflP7tWwqr0zViVC63zoJM09yqjnG9d8vwu3BoCGuexnZwoCFxXriWq81kPfy-aT07LoNoydfR)
