@@ -213,7 +213,7 @@
 > We shall classify operators into three broad groups:
 
 1. **Tuple-at-a-time, unary operations**.
-   - These operations - selection and projection - do not require an entire relation, or even a large part of it, in memory once.
+   - These operations - **`selection`** and **`projection`** - do not require an entire relation, or even a large part of it, in memory once.
      - Thus, we can read a block at a time.
      - Use one main-memory buffer.
      - And produce our output.
@@ -229,4 +229,23 @@
       - Joins.
       - And products.
    - Except for `bag union`, each of these operations requires at least one argument to be limited to size ***M***, if we are `to use a one-pass algorithm`.
+
+### 15.2.1 One-Pass Algorithms for Tuple-at-a-Time Operations
+- The tuple-at-a-time operations <img src="https://render.githubusercontent.com/render/math?math=\large \sigma(R)"> and <img src="https://render.githubusercontent.com/render/math?math=\large \pi(R)"> have obvious algorithms, regarding of whether the relation fits in main memory.
+ - We read the blocks of *R* one at a time 
+     1. Into an **input buffer**
+     2. Perform the operation on each tuple.
+     3. Move the selected tuples or the projected tuples to the **output buffer**.
+- Since the **output buffer** may be an **input buffer** of some other operator, or may be sending data to a **`user`** or **`application`**, we do not count the output buffer as needed space.
+- Thus, we require only that **M >= 1** for the input buffer, regardless of *B*.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/rRXQbncNRpiwa2J8fOagqXMy42kIpwfdi0_Z_SPjmT_2r21croxQiTWkldrMBgUiztrBMMSD0_Va)
+
+
+    Disk I/Os requirement
+- If R is initially on disk, then the cost is whatever it takes to perform a table-scan or index-scan of R.
+- Typically, the cost is ***B*** if ***R*** is clustered and ***T*** if it is not clustered.
+- However, remember the important exception where the operation being performed is a `selection`, and the `condition` compares a `constant` to an `attribute` that has an attribute that has index.
+- In that case, we can use the index to retrieve only a **`subset of the blocks`** holding R, thus improving performance, often markedly.
 
