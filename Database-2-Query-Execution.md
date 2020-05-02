@@ -339,6 +339,84 @@
     - The number of groups could be anything equal to or less than the number of tuples of R.
 - However, in most cases, group entries will be *`no longer`* than R's tuples, and there will be *`many fewer groups`* than tuples.
 
+### 15.2.3 One-Pass Algorithms for Binary Operations
+> To simplify the discussion of joins, we shall consider only the **natural join**.
+
+- **An equijoin** can be implemented in the same way, after `attributes` are `renamed properly`.
+- **Theta-joins** can be thought of as a product or equijoin followed by a selection for these conditions that cannot be expressed in equijoins.\
+&nbsp;
+- **Bag Union** can be computed by a very simple `one-pass algorithm`.
+   - To compute <img src="https://render.githubusercontent.com/render/math?math=\large B \cup_B S">, we copy each tuple of R to the output and then copy every tuple of S.
+   - Then number of disk I/Os is **B\(R\) + B(S)**.
+   - While **M = 1** suffices regardless of how large *R* and *S* are.\
+&nbsp;
+- Other binary operations require reading the smaller of operands *R* and *S* into main memory and building a **`suitable data structure`** so tuples can be both `inserted quickly` and `found quickly`.
+- As before, a **hash table** or **balanced tree suffices**.\
+&nbsp;
+- Thus, the approximate requirement for a binary relation on relations *R* and *S* to be performed in **one pass** is:
+   - <img src="https://render.githubusercontent.com/render/math?math=\large min(B(R), B(s)) < = M"> 
+- More precisely, 
+   - **One buffer** is used to read the blocks of the larger relation.
+   - While approximately **M buffers** are needed to house the entire smaller relation and its main-memory data structure.
+
+> In each case, assume *R* is the larger of relations, and we house *S* in main memory.
+
+#### Set Union
+1. We read *S* into *M-1* buffers of main memory.
+2. And build a search structure whose search key is the `entire tuple`.
+3. All these tuples are also copied to the output.
+4. We then read each block of R into the *M* buffer, one at a time.
+   - For each tuple *t* of *R*, we see if *t* is in *S*, and if not, we copy *t* to the output.
+   - If *t* is also in *S*, we skip *t*.
+
+#### Set Intersection
+1. Read *S* into *M-1* buffers of main memory.
+2. And build a search structure with full tuples as the search key.
+3. Read each block of *R*.
+    - For each tuple *t* of *R*, see if *t* is also in *S*. If so, copy *t* to the output.
+    - If not, ignore *t*.
+
+#### Set Difference
+> Since difference is not commutative, we must distinguish between *R* - *S* and *S* - *R*, continuing to assume that *R* is the larger relation.
+
+1. In each case, read *S* into *M - 1* buffers.
+2. Build a search structure with full tuples as the search key.
+
+> To compute **R - S**:
+3. We read each block of *R* and examine each tuple *t* on that block.
+   - If *t* is in *S*, then ignore *t*.
+   - If it is not in *S* then copy *t* to the output.
+
+> To compute **S - R**:
+
+3.  We again read the blocks of *R* and examine each tuple *t* in turn.
+     - If *t* is in *S*, then we delete *t* from the copy of *S* in main memory.
+     - While if *t* is not in *S*, we do nothing.
+4. After considering each tuple of *R*, we copy to the output those tuples of *S* that remain.
+
+#### Product
+1. Read *S* into *M - 1* buffers of main memory.
+2. No special data structure is needed.
+3. Then, read each block of R, and for each tuple *t* of *R* **concatenate** *t* with **each tuple** of *S* in main memory.
+4. Output each concatenated tuple as it is formed.
+
+> This algorithm may take a considerable amount of processor time per tuple of *R*, because each such tuple must be matched with ***M - 1*** blocks full of tuples.
+
+> However, the output size also large, and the time per output tuple is small.
+
+#### Natural Join
+> Like this and other join algorithms, let us take the convention that **R(X, Y)** is being joined with **S(Y, Z)**, where:
+>   -  **Y** represents `all attributes` that R and S have in common.
+>   - **X** is `all attributes` of R that are not in the schema of S.
+>   - **Z** is `all attributes` of S that are not in the schema of R.
+1. Read all the tuples of S in *M - 1* memory buffers.
+2. Form them into a main-memory search structure with the attributes of *Y* as the search key.
+3. Reach each block of R into the one remaining main-memory buffer.
+   - For each tuple *t* of *R*, find the tuples of *S* that agree with *t* on all attributes of *Y*, using the search structure.
+   - For each `matching tuple` of *S*, form a tuple by joining it with *t*, and move the resulting tuple to the output.
 
 
+> Like all the one-pass, binary algorithms, this one takes **B\(R\) + B(S)** disk I/Os to read the operands.
+
+> It works as long as **B(S) <= M - 1**, or approximately, **B(S) <= M**.
 
