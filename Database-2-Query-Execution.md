@@ -420,3 +420,56 @@
 
 > It works as long as **B(S) <= M - 1**, or approximately, **B(S) <= M**.
 
+## 15.4 Two-Pass Algorithms Based on Sorting
+> We concentrate on ***two-pass algorithms***, where data from the operand relations is read into main-memory, processed in some way, written out to disk again, and then reread from disk to complete the operation.
+
+>  We concentrate on two-pass algorithms because:
+>  - **(a)** Two passes are usually enough, even for large relations.
+>  - **(b)** Generalizing to more than two passes is not hard.
+
+### 15.4.1 Two-Phase, Multiway Merge-Sort
+> Suppose that we have *M* main-memory buffers to use for the sort.
+- TPMMS sorts a relation *R* as follows:
+   - **`Phase 1:`** Repeatedly fill the *M* buffers with new tuples from R and sort them, using any main-memory sorting algorithm.
+      - Write out each **sorted sublist** to **secondary storage**.
+   - **`Phase 2:`** Merge the sorted sublists.
+      - For this phase work, there can be `at most M - 1 sorted sublists`, which limits the size of *R*.
+      - We allocate one input block to each sorted sublist.
+      - We allocate one block to the output.
+      - A pointer to each input block indicates the first element in the sorted order that has not yet been moved to the output.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/719SrC8ukFmmcDcRB49c8IFtF44AKyL8DD4rUbTGUQ0sGPGM8psAH21cPF7rWH2D1ia0f7byIsQm)
+***
+
+    Merge Algorithm
+
+   1. Find the smallest key among the first remaining elements of all the lists.     
+      - Since this comparison is done in main memory, a **`linear search`** is sufficient, taking a number of **`machine instructions`** proportional to the number of sublists.
+      - However, if we wish, there is a method based on **`"priority queues"`** that takes time proportional to the **`logarithm`** of the number of sublists to find the smallest element.
+   2. Move the smallest element to the first available position of the output block.
+   3. If the output block is full, write it to disk and reinitialize the same buffer in main memory to hold the next output block.
+   4. If the block from which the smallest element was just taken is now exhausted of records, read the next block from the same sorted sublist into the same buffer that was used for the block just exhausted.
+      - If `no blocks remain`, then `leave its buffer empty` and do not consider elements from that list in any further competition for smallest remaining elements.
+
+***
+
+    Calculations
+> In order for TPMMS to work, there must be no more *M - 1* sublists.
+- Suppose that R fits on *B* blocks.
+- Since each sublist consists of *M* blocks, the number of sublists is **B/M**.
+- We thus require that **B/M <= M - 1**  or **B <= M (M-1)** or about **B <= M^2**.\
+&nbsp;
+ - The algorithm requires us to read *B* blocks in the first pass
+    - And another *B* disk I/Os to write the sorted sublists.
+    - The sorted sublists are each read in the second pass.
+    - Resulting in a total of **3B disk I/Os**.
+- If, as is customery, we do not count the cost of writing the result to disk (since the result may be pipelined and never written to the disk).
+  - However, if we need to store the result on disk, then the requirement is **4B disk I/Os**.
+
+#### Example 15.5
+- Suppose that blocks are **`64K bytes`**.
+- We have **`one gigbyte`** of main memory.
+- Then we can afford *M* of **`16K bytes`**.
+- Thus, a relation fitting in *B* blocks can be sorted as long as *B* is no more than **`(16K)^2 = 2^28 bytes`**.
+- Since blocks are of size **64K = 2^14 bytes**, a relations can be sorted as long as its size is no greater than **2^42 bytes, or 4 terabytes**.
