@@ -258,11 +258,86 @@
 2. We have seen this tuple before, in which case we must not output this tuple.
 
 > **To support this decision we need to keep in memory one copy of every tuple we have seen.**
- - **One memory buffer** holds **`one block`** of *R*'s tuples, and the **remaining M-1 buffers** can be used to hold a **`single copy`** every tuple seen so far.\
-&nbsp;
+ - **One memory buffer** holds **`one block`** of *R*'s tuples, and the **remaining M-1 buffers** can be used to hold a **`single copy`** of every tuple seen so far.
+***
+
+    Data Structures
+
 > When storing the already-seen tuples, we must be careful about the main-memory data structure we use.
  - Naively, we might just list the tuples we have seen.
- - When a new tuple from *R* is considered, we compare it with all tuples seen so far, and if it is not equal to any of these tuples we both copy it to the output and add it to the in-memory list of tuples we have seen.
+ - When a new tuple from *R* is considered, we compare it with all tuples seen so far, and if it is not equal to any of these tuples we both copy it to the output and add it to the in-memory list of tuples we have seen.\
+&nbsp;
+- However, if there are ***n*** tuples in main memory, `each new tuple` takes `processor time` proportional to ***n***, so the `complete operation` takes `processor time` proportional to ***n^2***.
+- Since ***n*** could be very large, this amount of time calls into serious question our assumption that only disk I/O is significant.
+> Thus, we need a main-memory structure that allows us to add a new tuple and to tell whether a given tuple is already there, in time that `grows slowly with n`.
+
+> For example, we could use a **hash table** with a **large number of buckets**, or some form of a **balanced binary search tree**.
+
+> Each of these structures has some **space overhead** in addition to the space needed to store the tuples; for instance, a main-memory hash table needs a (1) **`bucket array`** and (2) **`space for pointers`** to link the tuples in a bucket.
+
+- On this assumption, we may store in the M-1 available buffers of main memory as many tuples as will fit in **M-1 blocks of R**.
+   - If we want one copy of each distinct tuple of *R* to fit in main memory, then <img src="https://render.githubusercontent.com/render/math?math=\large B(\delta(R))">  must be no larger than **M-1**.
+   - Since we expect **M** to be much larger than **1**, a simpler approximation to this rule would be:
+   - <img src="https://render.githubusercontent.com/render/math?math=\large B(\delta(R)) < = M."> 
+- Note that we cannot in general compute the size of <img src="https://render.githubusercontent.com/render/math?math=\large \delta(R)"> without computing <img src="https://render.githubusercontent.com/render/math?math=\large \delta(R)"> itself.
+   - Should we underestimate that size, so <img src="https://render.githubusercontent.com/render/math?math=\large B(\delta(R))"> is actually larger than *M*, we shall pay a significant penalty due to **thrashing**, as the blocks holding the distinct tuples of R `must be brought into and out of main memory frequently`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/mHRmG3AZUS-g4HSHmHDsraHsi2-aLfyhywG_P1U4fBHycAMme1KmpUEXlFH3ahB4yQFJV4h_tgKO)
+
+#### Grouping
+- A grouping operation <img src="https://render.githubusercontent.com/render/math?math=\large \gamma_L"> gives us :
+    - **`Zero`** or **`more`** `grouping attributes` and presumably 
+    - **`One`** or **`more`** `aggregated attributes`.
+- If we create in main memory **one entry** for **each group** - that is, for **each value** of the grouping attributes - then we can scan the tuples of R, one block at a time.
+   - The **entry** for a group consists of:
+      - Values for the grouping attributes.
+      - An accumulated value or values for each aggregation.
+
+> MIN(a) or MAX(a) aggregation.
+- Record the minimum or maximum value, respectively, of attribute *a* seen for any tuple in the group so far.
+- Change this minimum or maximum, if appropriate, each time a tuple of the group is seen.
+
+> COUNT aggregation
+- Add one for each tuple of the group that is seen.
+
+> SUM(a) aggregation
+- Add the value of attribute *a* to the accumulated sum for its group, provided *a* is **NOT NULL**.
+
+> AVG(a)
+- We must maintain two accumulations:
+   - The count of the numbers of tuples in the group.
+   - The sum of the *a*-values of these tuples.
+   - Each is computed as we would for a **COUNT** and **SUM** aggregation, respectively.
+- After all tuples of *R* are seen, we take the **`quotient`** of the **`sum`** and count to obtain the average.
+***
+- When all tuples of *R* have been read into the **input buffer** and contributed to the aggregations for each group, we can produce the **output**: `by writing the tuple for each group`.
+- Note that until the last tuple is seen, we cannot begin to create output for <img src="https://render.githubusercontent.com/render/math?math=\large \gamma"> operation.
+- Thus, this algorithm does not fit the iterator framework very well; the entire grouping has to be done by the **Open** method before the first tuple can be retrieved by **GetNext**.
+
+***
+
+    Data Structure
+> In order that the in-memory processing of each tuple be efficient, we need to use a main-memory structure that lets us find the entry for each group, given values for the grouping attributes.
+
+> Common data structures such as:
+> - Hash tables.
+> - Balanced trees.
+
+> We should remember, however, that the search key for this structure is the grouping attributes only.
+***
+
+    Number of disk I/Os
+- Number of disk I/Os needed for this one-pass algorithm is ***B***, as must be the case for any one-pass algorithm for a unary operator.
+***
+
+    Memory Buffers
+
+- The number of required memory buffers ***M*** is not related to ***B*** in a simple way, although typically ***M*** will be `less` than ***B***.
+- The problem is that:
+    - The entries for the groups could be longer or shorter than tuples of R.
+    - The number of groups could be anything equal to or less than the number of tuples of R.
+- However, in most cases, group entries will be *`no longer`* than R's tuples, and there will be *`many fewer groups`* than tuples.
 
 
 
