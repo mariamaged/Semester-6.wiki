@@ -490,6 +490,22 @@
 - As for 2PMMS, approximately **B <= M^2** is required for the two-pass algorithm to be feasible, compared with **B <= M** for the one-pass algorithm.
 - Put another way, to eliminate duplicates with the two-pass algorithm requires only <img src="https://render.githubusercontent.com/render/math?math=\large \sqrt{B(R)}">    blocks of main memory, rather than the <img src="https://render.githubusercontent.com/render/math?math=\large B(R)"> blocks required for a one-pass algorithm.
 
+### 15.4.3 Grouping and Aggregation Using Sorting
+1. Read the tuples of *R* into memory, *M* blocks at a time 
+   - Sort the tuples in each set of *M* blocks using the grouping attributes of *L* as the sort key.
+   - Write each sorted sublist to disk.
+2. Use one-main memory buffer for each sublist, and initially load the first block of each sublist into its buffer.
+3. Repeatedly find the least value of the sort key (grouping attributes) present among the first available tuples in the buffers. This value, v, becomes the new group for which we:
+   - **(a)** Prepare to compute all the aggregates on List *L* for this group.
+   - **(b)** Examine each of the tuples with sort key *v*, and accumulate the needed aggregates.
+   - **\(c\)** If a buffer becomes empty, replace it with the next block from the sublist.
+
+> When there are no more tuples with sort key *v* available, output a tuple consisting of the grouping attributes of *L* and the associated values of the aggregations we have computed for the group.
+***
+
+    Calculations
+- As for the duplicate elimination algorithm, this two-pass algorithm for grouping takes **3B(R)** disk I/Os.
+- And will work as long as **B(R) <= M^2**.
 
 
 
