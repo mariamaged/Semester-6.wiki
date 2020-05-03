@@ -473,3 +473,23 @@
 - Then we can afford *M* of **`16K bytes`**.
 - Thus, a relation fitting in *B* blocks can be sorted as long as *B* is no more than **`(16K)^2 = 2^28 bytes`**.
 - Since blocks are of size **64K = 2^14 bytes**, a relations can be sorted as long as its size is no greater than **2^42 bytes, or 4 terabytes**.
+
+### 15.4.2 Duplicate Elimination Using Sorting
+- To perform the <img src="https://render.githubusercontent.com/render/math?math=\large \delta(R)"> in two passes, we:
+  - Use the available main memory to hold one block from each sorted sublist.
+  - And one output block.
+- However, instead of sorting on the second pass, we repeatedly select the first (in sorted order) unconsidered tuple *t* among all the sorted tuples.
+   - We write one copy of *t* to the output.
+   - Eliminate from the input blocks all occurrences of *t*. 
+- Thus, the output will consists of exactly one copy of any tuple in R; `they will in fact be produced in sorted order`.
+- When an output block is full or an input block empty, we manage the buffers exactly as in 2PMMS.
+****
+
+    Calculations
+- The number of disk I/Os performed by this algorithm, as always ignoring the handling of the output, is the same as sorting: **3B(R)**.
+- As for 2PMMS, approximately **B <= M^2** is required for the two-pass algorithm to be feasible, compared with **B <= M** for the one-pass algorithm.
+- Put another way, to eliminate duplicates with the two-pass algorithm requires only <img src="https://render.githubusercontent.com/render/math?math=\large \sqrt{B(R)}">    blocks of main memory, rather than the <img src="https://render.githubusercontent.com/render/math?math=\large B(R)"> blocks required for a one-pass algorithm.
+
+
+
+
