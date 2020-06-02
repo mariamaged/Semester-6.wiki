@@ -1,9 +1,9 @@
-# Computer Architecture - The Processor
+# Computer Architecture - Instructions
 ## 2.1 Introduction
 - To demonstrate how easy it is to pick up other instruction sets, we will take a quick look at three other popular instruction sets:
 1. **ARMv7** is similar to MIPS. More than `9 billion chips` with ARM processors were manufactured in `2011`, making it the `most popular` instruction set in the world.
 2. The second example is the **Intel x86**, which powers both the PC and the cloud of the PostPC era.
-3. The third example is **ARMv8**, which extends the address size of the **ARMv7** from `32 bits to 64 bits`. Ironically, as we shall see, this 2013 instruction set is closer to MIPS than it is to ARMv7.\
+3. The third example is **ARMv8**, which extends the address size of the **ARMv7** from `32 bits to 64 bits`. Ironically, as we shall see, this `2013` instruction set is closer to MIPS than it is to ARMv7.\
 &nbsp;
 > Computer designers have a common goal:
 >  - To find a language that makes it easy to build the hardware and the compiler.
@@ -54,7 +54,7 @@
    2. *Design Principle 2: Smaller is faster*.
      - A very large number of registers may increase the clock cycle time simply because its takes **`electronic signals longer when they must travel farther`**.
      - Guidelines such as "smaller is faster" are not `absolutes`; 31 registers may not be faster than 32.
-     -  Yet, the truth behind such observations causes computer designers to to take them seriously.\
+     -  Yet, the truth behind such observations causes computer designers to take them seriously.\
  &nbsp;
   - Although we could simply write instructions using number for registers, from 0 to 31, the MIPS convention is to use **`two-character names following a dollar sign`** to represent a register.
   - For now, we will use $s0, $s1, ... for registers that correspond to variables in C and Java programs and $t0, $t1, ... for temporary registers needed to compile the program into MIPS instructions.\
@@ -118,6 +118,7 @@
    - Then offset to select the array element.
    - And finally the base register.\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/Uzf9y5njYPMpbV97qSG9DQ6JwTRrJRLTZUkLAqy5OlgCCKWKNctvvKlIc1-4tNqBea6En7AktV5z)\
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/AJvWddjGuACjeLuUPZBQq9B5HQw8LV1K7Kj14EL92j7lWph7S-O-UmlUEiEjn7ElOXb_bHcCGGQV)\
@@ -125,7 +126,7 @@
 ### Hardware/ Software Interface
 - Many programs have more variables than computers have registers.
 - Consequently, the compiler tries to keep the **most frequently used variables** in `registers` and `places` the `rest in memory`, using loads and stores to move variables between registers and memory.
-- The process of putting less commonly used variables (or those needed later) is called ***`spilling registers.`*** \
+- The process of putting less commonly used variables (or those needed later) into memory is called ***`spilling registers.`*** \
 &nbsp;
  - The hardware principle relating size and speed suggests that memory must be slower than register, since there are fewer registers.
  - This is indeed the case; data accesses are faster if data is in registers instead of memory.\
@@ -256,5 +257,51 @@
  - The formats are distinguished by the values in the opcode.
  - Each format is assigned a distinct set of values in the first field (op) so that the hardware knows whether to treat the last half of the instruction as three fields (R type) or as a single field (I-type).\
 &nbsp;
+
 ![enter image description here](https://lh3.googleusercontent.com/A7BvhPVRyVNv9-dBolvBeFTI1ar2APGOZVo9b9IRwnrKAB6bAeVhR4zvg1BGKIzEhajpDL_1CHjR)
+
+## 2.6 Instructions for Making Decisions
+### Equality
+- The first instruction is:
+> beq register1, register2, L1
+- The **mnemonic beq** stands for *branch if equal*.
+   - The instructions means: `go to the statement labelled L1 if the value in register1 equals the value in register2`.
+- The second instructions is:
+> bne register1, register2, L1
+- The **mnemonic bne** stands for *branch if not equal*.
+   - The instructions means: `go to the statement labeled L1 if the value in register1 does not equal the value in register2`.\
+&nbsp;
+> These two instructions are traditionally called **conditional branches**.
+
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/yiL75xvqB-6Frczrm0OszGnTy7nSHYkLtHww__xWcyewYhq18qh0B75V4n5OPc_gHIIFTW62ukll)
+![enter image description here](https://lh3.googleusercontent.com/tmDL4mvmbIAeDHRmU_yEILJWjHLeg9_TuF_APcIgU5FSWmRZ4XMHTAOSTnznDRHR7Ss6Ogv3Sw36)
+![enter image description here](https://lh3.googleusercontent.com/Z1Ulc-RQhnzdo0ropcqGFCUumvWyPLhAN4tNsGXRiZ4T8qw0VuL99HK8wGL05ttztYfP2LJsFogq)
+
+- Notice that the assembler relieves the **`compiler`** and the **`assembly language`** programmer from tedium of calculating *`addresses for branches`*, just as it does for calculating data addresses for loads and stores.
+- **<u>Note:</u>** Compilers frequently create branches and labels where they do not appear in the programming language. Avoiding the burden of writing explicit labels and branches is one benefit of writing in high-level programming languages and is a reason reading coding is faster at that level.
+
+### Loops
+#### Example
+![enter image description here](https://lh3.googleusercontent.com/5edmFk-itz7UyzXtgh_LMFDvIWpvgk9UNP2MPh5BNg8vjzjODWBCNB1bWiuQN--7-HUcj54znIJV)
+![enter image description here](https://lh3.googleusercontent.com/WsC1K-gVzCVsLx1h7Q3en7UE07xnXef0dbVYutMI2OeljI60ufONWMUB7ATfxidVosiKnHLsTybG)
+
+- **Basic blocks:** such sequences of instructions that are so fundamental to compiling.
+   - They are a sequence of instructions without branches, except possibly at the *end*.
+   - And without `branch targets` or `branch labels`, except possibly at the *beginning*.
+   - One of the first early phases of compilation is breaking the program into basic blocks.
+
+### Comparison
+- Such comparisons are accomplished in MIPS assembly language with an instruction that:
+   1. Compares two registers.
+   2. Sets a third register to 1 if the first is less than the second; `otherwise, it is set to 0`.
+> slt $t0, $s3, $s4 // $t0 = 1 if $s3 < $s4
+- Constants operands are popular in comparisons, so there is an immediate version of the set on less than instruction.
+- To test if register $s2 is less than the constant 10, we can just write:
+> slti $t0, $s2, 10 // $t0 = 1 if $s2 < 10
+
+
+
+
+
 
