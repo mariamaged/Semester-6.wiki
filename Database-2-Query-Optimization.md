@@ -79,7 +79,81 @@
    - Join
 - There are three types of laws, depending on whether it is `optional` or `required` to push the selection to each of the arguments:
    1. For a <u>union</u>, the selection ***must*** be pushed to both arguments.
-   2. For a <u>difference</u>, the selection ***must*** be pushed to the first argument and optionally may be pushed to the second.
-   3. For the other operators it is only required that the selection be pushed to one argument. 
+   2. For a <u>difference</u>, the selection ***must*** be pushed to the first argument and ***optionally*** may be pushed to the second.
+   3. For the other operators it is ***only required*** that the selection be pushed to one argument. 
       - For <u> joins and products</u>, it may not make sense to push the selection to both the arguments, since an argument may or may not have the attributes that the selection requires.
       - When it is possible to push to both, it may or may not improve the plan to do so.
+- Thus, the law for union is:
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\cup&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\cup&space;S)" title="\large \sigma_{C}(R \cup S)" /></a> = <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R)&space;\cup&space;\sigma_{C}(S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R)&space;\cup&space;\sigma_{C}(S)" title="\large \sigma_{C}(R) \cup \sigma_{C}(S)" /></a>.
+- Thus, the law for difference is:
+    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;-&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;-&space;S)" title="\large \sigma_{C}(R - S)" /></a> = <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R)&space;-&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R)&space;-&space;S" title="\large \sigma_{C}(R) - S" /></a>.
+- However, it is also permissible to push the selection to both arguments, as:
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;-&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;-&space;S)" title="\large \sigma_{C}(R - S)" /></a> = <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R)&space;-&space;\sigma_{C}(S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R)&space;-&space;\sigma_{C}(S)" title="\large \sigma_{C}(R) - \sigma_{C}(S)" /></a>.
+- In the next laws, if the selection is <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}" title="\large \sigma_{C}" /></a>, then we can only push this selection to a relation that has all the attributes mentioned in *C*, if there is one. `We shall show the laws below assuming that the relation R has all the attributes mentioned in C`.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R\;x\;S)&space;=&space;\sigma_{C}(R)\;x\;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R\;x\;S)&space;=&space;\sigma_{C}(R)\;x\;S" title="\large \sigma_{C}(R\;x\;S) = \sigma_{C}(R)\;x\;S" /></a>.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\bowtie&space;S)&space;=&space;\sigma_{C}(R)&space;\bowtie&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\bowtie&space;S)&space;=&space;\sigma_{C}(R)&space;\bowtie&space;S" title="\large \sigma_{C}(R \bowtie S) = \sigma_{C}(R) \bowtie S" /></a>
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\bowtie_D&space;S)&space;=&space;\sigma_{C}(R)&space;\bowtie_D&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\bowtie_D&space;S)&space;=&space;\sigma_{C}(R)&space;\bowtie_D&space;S" title="\large \sigma_{C}(R \bowtie_D S) = \sigma_{C}(R) \bowtie_D S" /></a>.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\cap&space;S)&space;=&space;\sigma_{C}(R)&space;\cap&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\cap&space;S)&space;=&space;\sigma_{C}(R)&space;\cap&space;S" title="\large \sigma_{C}(R \cap S) = \sigma_{C}(R) \cap S" /></a>.
+- If *C* has only attributes of *S*, then we can instead write 
+    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\cap&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\cap&space;S)" title="\large \sigma_{C}(R \cap S)" /></a> = <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;R&space;\cap&space;\sigma_{C}(S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;R&space;\cap&space;\sigma_{C}(S)" title="\large R \cap \sigma_{C}(S)" /></a>.
+- If both *R* and *S* both happen to have all the attributes of *C*, then we can use laws such as :
+    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R&space;\bowtie&space;S)&space;=&space;\sigma_C(R)&space;\bowtie&space;\sigma_C(S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R&space;\bowtie&space;S)&space;=&space;\sigma_C(R)&space;\bowtie&space;\sigma_C(S)" title="\large \sigma_{C}(R \bowtie S) = \sigma_C(R) \bowtie \sigma_C(S)" /></a>.
+> Note that it is impossible for this variant to apply if the operator is **x** or <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\bowtie_D" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\bowtie_D" title="\large \bowtie_D" /></a>, since in those cases *R* and *S* have no shared attributes.
+
+> On the other hand, for intersection this form of law always applies, since the schemas *R* and *S* must then be the same.
+
+- **Example 16.7:** Consider relations *R(a,b)* and *S(b,c)* and the expressions:
+     - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{(a=1\;OR\;a=3)\;AND\;b<c}(R&space;\bowtie&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{(a=1\;OR\;a=3)\;AND\;b<c}(R&space;\bowtie&space;S)" title="\large \sigma_{(a=1\;OR\;a=3)\;AND\;b<c}(R \bowtie S)" /></a>.
+     - `Step 1:` the condition ***b < c*** applies only to *S*, and the condition ***a = 1 OR a = 3*** applies only to *R*.
+        - We thus begin by splitting the AND of the two conditions.
+        - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(R&space;\bowtie&space;S))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(R&space;\bowtie&space;S))" title="\large \sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(R \bowtie S))" /></a>.
+   - `Step 2:` next, we can push the selection <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma{b<c}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma{b<c}" title="\large \sigma{b<c}" /></a> to *S*:
+      - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(S)&space;\bowtie&space;R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(S)&space;\bowtie&space;R)" title="\large \sigma_{a=1\;OR\;a=3}(\sigma_{b<c}(S) \bowtie R)" /></a>.
+- `Step 3:` finally, push the first condition to *R*, yielding:
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(R)&space;\bowtie&space;\sigma_{b<c}(S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{a=1\;OR\;a=3}(R)&space;\bowtie&space;\sigma_{b<c}(S)" title="\large \sigma_{a=1\;OR\;a=3}(R) \bowtie \sigma_{b<c}(S)" /></a>.
+
+### 16.2.3 Pushing Selections
+- **Example 16.8:** Suppose we have the relations:
+   - StarsIn(title, year, starName)
+   - Movies(title, year, length, genre, studioName, producerC#)\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/ws4HMFZLz2IH5SYEi5zSc3FMBmjlOyVtJ1xCq_KWwcTSjTbj-a55DRbWX3QgXVrOCpGgleKUG_Z-)
+> Define view MoviesOf1996
+```sql
+CREATE VIEW MoviesOf1996 AS
+	SELECT *
+	FROM Movies
+	WHERE year = 1996;
+```
+> We can ask the query "which stars worked for which studios in 1996"? by the SQL query:
+
+```sql
+SELECT starName, studioName
+FROM MoviesOf1996 
+NATRUAL JOIN StarsIn;
+```
+- The view MoviesOf1996 is defined by the relational algebra: <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{year=1996}(Movies)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{year=1996}(Movies)" title="\large \sigma_{year=1996}(Movies)" /></a>.
+- Thus, the query, which is the ***natural join*** of this expression with StarsIn, followed by a ***projection***, has the expression below.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/iXz7hSVTdj5qJfqhguy6xHXgWvkkfhUkQeFXXP2AZwazUFvhuAbgL9oQ5wnU0lgnVrxe9e5qti6R)
+- Since *year* is an attribute of both **Movies** and **StarsIn**, we may push the the selection down to *both* children of the ***join node***.
+- It is likely to be an improvement, since we ***reduce the size*** of the relation StarsIn before we join it with the movies of 1996.
+
+### 16.2.4 Laws Involving Projection
+> Pushing projections differs from pushing selections in that when we push projections, it is quite usual for the projection also to remain where it is.
+> > Put another way, "pushing" projections really involves introducing a new projection somewhere below an existing projection.
+
+- Pushing projections is useful, but ***generally less so*** than pushing selections.
+   - The reason is that while selections often reduce the size of a relation by a large factor, projection keeps the number of tuples the same.
+- Consider a term **E -> x** on the list for a projection, where E is an **`attribute`** or an **`expression`** involving `attributes and constants`.
+   - We say all attributes mentioned in *E* are **`input attributes`** of the projection, and x is an **`output attributes`**.
+> If a term is a **`single attribute`**, then it is both an input and output attribute.
+
+> If a projection list consists only of attributes, with no renaming or expressions other than a single attribute, than we say the projection is *simple*.
+- **Example 16.9:** 
+   - Projection <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{a,&space;b,&space;c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{a,&space;b,&space;c}(R)" title="\large \pi_{a, b, c}(R)" /></a> is simple.
+   - On the other hand, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{a&plus;b&space;->&space;x,c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{a&plus;b&space;->&space;x,c}(R)" title="\large \pi_{a+b -> x,c}(R)" /></a> is not simple.
+      - It has input attributes: a, b, c.
+      - Its output attributes are: c, x.
