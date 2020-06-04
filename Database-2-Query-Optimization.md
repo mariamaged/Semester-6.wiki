@@ -169,3 +169,57 @@ NATRUAL JOIN StarsIn;
    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R&space;\bowtie&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie&space;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R&space;\bowtie&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie&space;\pi_{N}(S)})" title="\large \pi_{L}(R \bowtie S) = \pi_L({\pi_{M}(R) \bowtie \pi_{N}(S)})" /></a>, where **M** and **N** are the join attributes and the input attributes of *L* that are found among the attributes of *R* and *S*, respectively.
    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R&space;\bowtie_C&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie_C&space;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R&space;\bowtie_C&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie_C&space;\pi_{N}(S)})" title="\large \pi_{L}(R \bowtie_C S) = \pi_L({\pi_{M}(R) \bowtie_C \pi_{N}(S)})" /></a>, where **M** and **N** are the join attributes and the input attributes of *L* that are found among the attributes of *R* and *S* respectively.
    - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R\;x\;S)&space;=&space;\pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R\;x\;S)&space;=&space;\pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" title="\large \pi_{L}(R\;x\;S) = \pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" /></a>, where **M** and **N** are the lists of all attributes of *R* and *S*, respectively, that are input attributes of *L*.
+
+## 16.4 Estimating the Cost of Operations
+- Having parsed a query and transformed it into a logical query plan, we must next turn the logical plan into a physical plan.
+   - We normally do so by considering many different physical plans that are derived from the logical plan, and ***evaluating or estimating the cost*** of each.
+   - After this evaluation, often called ***cost-based enumeration***, we pick the physical query plan with the ***least estimated cost***; that plan is the one passed to the query execution engine.
+- When enumerating possible physical plans derived from a given logical plan, we select for each logical plan:
+   1. An `order` and `grouping` for associative-and-commutative operations like joins, unions and intersections.
+   2. An `algorithm` for each `operator` in the `logical plan`, for instance deciding whether a **`nested loop join`** or a **`hash join`** should be used.
+   3. Additional operators - scanning, sorting and so on.- that are needed for the physical plan but that `were not present explicitly in the logical plan`.
+   4. The way in which arguments are passed from one operator to the next, for instance, by:
+      - Storing the intermediate result on disk.
+      - Or by using iterators and passing an argument one tuple.
+      - Or one main-memory buffer at a time.
+> We cannot know the cost of a physical plan without executing it.
+> > But most always, the cost of executing a query plan is significantly greater than all the work done by the query compiler in selecting a plan.
+> - Thus, we do not want to execute more than one plan for one query, `and we are forced to estimate the cost of any plan without executing it`.
+
+![enter image description here](https://lh3.googleusercontent.com/DaBomJcY9ayQkyydJ7LJ_2BFerhjdHX9Jt6KPpW592ul-FQM_thJSQbwQ1qmZsRYJWJUrRgJasIK)
+
+### 16.5.1 Estimating Sizes of Intermediate Relations
+- Ideally, we want rules for estimating the ***number of tuples*** in an ***intermediate relation*** so that the rules:
+   1. Give accurate estimates.
+   2. Are easy to compute.
+   3. Are logically consistent; that is, the size estimate for an intermediate relation should not depend on **`how the relation is computed`**. For instance, the size estimate for a join of several relations should not depend on the order in which we join the relations.
+
+> The goal of size estimation is not to predict the exact size; it is to help select a physical query plan.
+> > Even an inaccurate size estimation method will serve that purpose well if it errs consistently, that is, if the size estimator assigns the least cost to the the best physical query plan, even if the actual cost of that plan turns out to be different from what was predicted.
+
+### 16.4.2 Estimating the Size of a Projection
+- We shall treat a **`classical`**, **`duplicate-eliminating`** projection as a bag projection followed by <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\delta" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\delta" title="\large \delta" /></a>.
+- The **`extended projection of bags`** is different from the other operators, in that the size of the result is computable exactly.\
+&nbsp;
+- **Example 16.20:** 
+   - Suppose *R(a, b, c)* is a relation, where *a* and *b* are `integers` of **four bytes** each, and *c* is a `string` of **100 bytes**.
+  - Let `tuple headers` require **12 bytes**.
+  - Then each tuple of R requires **120 bytes**.
+  - Let `blocks` be **1024 bytes** long, with `block headers` of **24 bytes**.
+  - We can thus fit **8 tuples** in one block.
+  - Suppose *T\(R\)* = 10,000; i.e., there are 10,000 tuples in R.
+  - Then, *B\(R\)* = 1250.\
+&nbsp;
+- Consider <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\pi_{a&plus;b&space;->&space;x,&space;c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\pi_{a&plus;b&space;->&space;x,&space;c}(R)" title="\large S = \pi_{a+b -> x, c}(R)" /></a>; that is, we replace *a* and *b* by their sum.
+- Tuples of *S* require **116 bytes**: 12 for header, 4 for the sum, and 100 for the string.
+- Although tuples of *S* are slightly smaller than tuples of *R*, we can still fit only 8 tuples in a block.
+- Thus, *T\(R\)* = 10,000 and B(S) = 1250.\
+&nbsp;
+- Now, consider <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;U&space;=&space;\pi_{a,b}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;U&space;=&space;\pi_{a,b}(R)" title="\large U = \pi_{a,b}(R)" /></a>, where we eliminate the string component.
+   - Tuples of *U* are only **20 bytes long**.
+   - *T(U)* is still 10,000.
+   - However, we can now pack **50 tuples** of *U* into one block, so *B(U)* = 200.
+   - This projection thus shrinks the relation by a factor slightly more than 6.
+
+### 16.4.3 Estimating the Size of a Selection
+ 
