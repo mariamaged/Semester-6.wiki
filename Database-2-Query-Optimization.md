@@ -151,9 +151,21 @@ NATRUAL JOIN StarsIn;
    - We say all attributes mentioned in *E* are **`input attributes`** of the projection, and x is an **`output attributes`**.
 > If a term is a **`single attribute`**, then it is both an input and output attribute.
 
-> If a projection list consists only of attributes, with no renaming or expressions other than a single attribute, than we say the projection is *simple*.
+> If a projection list consists only of attributes, with no renaming or expressions other than a single attribute, than we say the projection is **`simple`**.
 - **Example 16.9:** 
    - Projection <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{a,&space;b,&space;c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{a,&space;b,&space;c}(R)" title="\large \pi_{a, b, c}(R)" /></a> is simple.
    - On the other hand, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{a&plus;b&space;->&space;x,c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{a&plus;b&space;->&space;x,c}(R)" title="\large \pi_{a+b -> x,c}(R)" /></a> is not simple.
       - It has input attributes: a, b, c.
       - Its output attributes are: c, x.
+> The principle behind laws for projection is that:
+- We may introduce a projection anywhere in an expression tree, as long as it eliminates only attributes that are:
+   - Neither used by an operator above.
+   - Nor are in the result of the entire expression.
+***
+
+    Projection laws
+
+- In the most basic form of these laws, the introduced projections are always simple, although the pre-existing projections, such as *L* below need not be.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R&space;\bowtie&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie&space;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R&space;\bowtie&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie&space;\pi_{N}(S)})" title="\large \pi_{L}(R \bowtie S) = \pi_L({\pi_{M}(R) \bowtie \pi_{N}(S)})" /></a>, where **M** and **N** are the join attributes and the input attributes of *L* that are found among the attributes of *R* and *S*, respectively.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R&space;\bowtie_C&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie_C&space;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R&space;\bowtie_C&space;S)&space;=&space;\pi_L({\pi_{M}(R)&space;\bowtie_C&space;\pi_{N}(S)})" title="\large \pi_{L}(R \bowtie_C S) = \pi_L({\pi_{M}(R) \bowtie_C \pi_{N}(S)})" /></a>, where **M** and **N** are the join attributes and the input attributes of *L* that are found among the attributes of *R* and *S* respectively.
+   - <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\pi_{L}(R\;x\;S)&space;=&space;\pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\pi_{L}(R\;x\;S)&space;=&space;\pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" title="\large \pi_{L}(R\;x\;S) = \pi_L({\pi_{M}(R)\;x\;\pi_{N}(S)})" /></a>, where **M** and **N** are the lists of all attributes of *R* and *S*, respectively, that are input attributes of *L*.
