@@ -222,4 +222,43 @@ NATRUAL JOIN StarsIn;
    - This projection thus shrinks the relation by a factor slightly more than 6.
 
 ### 16.4.3 Estimating the Size of a Selection
- 
+ - When we perform a selection, we generally reduce the ***number*** of tuples, although the ***sizes*** of tuples remain the same.
+ - In the simplest kind of selection, where an ***attribute is equated to a constant***, there is an easy way to estimate the size of the result, provided we know, or can estimate, the number of different values the attribute has.\
+&nbsp;
+- Let <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{A=c}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{A=c}(R)" title="\large S = \sigma_{A=c}(R)" /></a>, where *A* is an attribute of *R* and *c* is a constant.
+- Then, we recommend as an estimate: *T(A)/V(R,A)*.
+- This rule ***surely*** holds if the value of *A* is chosen ***randomly*** from among all the possible values.\
+&nbsp;
+- The size estimate is more problematic when the selection involves an **`inequality comparison`**, for instance, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{a<10}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{a<10}(R)" title="\large S = \sigma_{a<10}(R)" /></a>.
+- One might think that on the average, half the tuples would satisfy the comparison and half not, so *T\(R\)/2* would estimate the size of *S*.
+- However, there is an intuition that queries involving an inequality tend to retrieve a small fraction of the possible tuples.
+   - Thus, we propose a rule that acknowledges this tendency, and assumes the typical inequality will return about one third of the tuples, rather than half the tuples.\
+&nbsp;
+- The case of a **"not equals"** comparison is rare.
+- However, should we encounter a selection like <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{a&space;\neq10}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{a&space;\neq10}(R)" title="\large S = \sigma_{a \neq10}(R)" /></a>, we recommend assuming that ***essentially all tuples*** will satisfy the condition.
+- That is, take *T(S) = T\(R\)* as an estimate.
+- Alternatively, we may use *T(S)=T\(R\)(V(R,a) - 1)/V(R,a)*, which is slightly less, as an estimate, acknowledging that about fraction *1/V(R,a)* tuples of *R* will fail to meet the condition because their a-value *does* equal the constant.
+***
+
+    ANDing of the Selection
+
+- When the selection condition *C* is the AND of several equalities and inequalities, we can treat the selection <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;\sigma_{C}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;\sigma_{C}(R)" title="\large \sigma_{C}(R)" /></a> as a **cascade of simple selections**, each of which checks for one of the conditions.
+   - **<u>Note:</u>** the order in which we place these selections doesn't matter.
+   - The effect will be that the size estimate for the result is the size of the original relation multiplied by the ***selectivity factor*** for each condition.
+   - `Inequality:` 1/3.
+   - `not equals`: 1.
+   - `equals a constant`: 1/V(R,a).\
+&nbsp;
+- **Example 16.21:** 
+    - Let R(a,b,c) be a relation.
+    - And <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{a=10\;AND\;b<20}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{a=10\;AND\;b<20}(R)" title="\large S = \sigma_{a=10\;AND\;b<20}(R)" /></a>.
+    - Also, let *T\(R\)* = 10,000.
+    - And *V\(R\,a)* = 50.
+    - Then our best estimate of *T(S)* is *T\(R\)/(50 x 3)* or 67 tuples.
+    - However, it should be clear that no tuple can have both a = 10 and a > 20, so the correct answer is T(S) = 0.
+    - When rewriting the logical query plan, the ***query optimizer*** can look for instances of many special-case rules.
+    - In the above instance, the optimizer can apply a rule that finds the selection condition logically equivalent to FALSE and replaces the expression for *S* by the **empty set**.
+***
+
+    ORing of the selection
+
