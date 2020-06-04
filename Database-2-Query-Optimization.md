@@ -256,9 +256,84 @@ NATRUAL JOIN StarsIn;
     - And *V\(R\,a)* = 50.
     - Then our best estimate of *T(S)* is *T\(R\)/(50 x 3)* or 67 tuples.
     - However, it should be clear that no tuple can have both a = 10 and a > 20, so the correct answer is T(S) = 0.
-    - When rewriting the logical query plan, the ***query optimizer*** can look for instances of many special-case rules.
+    - When rewriting the logical query plan, the ***query optimizer*** can look for instances of many ***special-case rules***.
     - In the above instance, the optimizer can apply a rule that finds the selection condition logically equivalent to FALSE and replaces the expression for *S* by the **empty set**.
 ***
 
     ORing of the selection
+- When a selection involves an OR of conditions, say <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{C_1\;OR\;C_2}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{C_1\;OR\;C_2}(R)" title="\large S = \sigma_{C_1\;OR\;C_2}(R)" /></a>, then we have less certainty about the size of the result.
+   - One <u>simple assumption</u> is that <u>no tuple will satisfy both conditions</u>, so the size of the result is the ***sum of the number*** of tuples that satisfy each.
+   - That measure is generally an overestimate, and in fact can sometimes lead us to the absurd conclusion that there are more tuples in *S* than in the original relation of *R*.\
+&nbsp;
+- A less simply, but possibly more accurate estimate of the size is to **`assume that C1 and C2`** are **independent**.
+   - Then, if *R* has *n* tuples:
+       - m1 which satisfy C1.
+       - m2 which satisfy C2.
+- We would estimate the number of tuples in *S* as n(1-(1-m1/n)(1-m2/n)).
+   - In explanation, 1-m1/n is the fraction of tuples that do not satisfy C1.
+   - 1-m2/n is the fraction of tuples that do not satisfy C2.
+   - The product of these numbers is a fraction of *R*'s tuples that are *not* in *S*, and 1 minus this product is the fraction that are in *S*.
+- **Example 16.22:** 
+   - Suppose *R(a,b)* has T\(R\)= 10,000 tuples, and <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;S&space;=&space;\sigma_{a=10\;OR\;b<20}(R)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;S&space;=&space;\sigma_{a=10\;OR\;b<20}(R)" title="\large S = \sigma_{a=10\;OR\;b<20}(R)" /></a>.
+   - Let V(R, a) = 50.
+   - Then the number of tuples that satisfy **a = 10** we estimate at 200, i.e., T\(R\)/V(R,a).
+   - The number of tuples that satisfy **b < 20** we estimate at T(R)/ 3, or 3333.
+   - The **<u>simplest estimate</u>** for the size of *S* is the sum of these numbers, or 3533.
+   - The more complex estimate based on **independence of the conditions** gives 10000(1- (1-200/10000)(1-3333)), or 3466.
+   - In this case, there is little difference between the two estimates, and it is very unlikely that choosing one over the other would change our estimate of the **best physical query plan**.
+***
 
+    Not a condition
+- The estimated number of tuples of *R* that satisfy condition NOT *C* is T(R) minus the estimated number that satisfy *C*.
+
+### 16.4.4 Estimating the Size of a Join
+> We shall consider here only the natural join.
+- Other joins can be handled according to the following outline:  
+   1. The number of tuples in the result of an **`equijoin`** can be computed exactly as for a natural join, after accounting for the change in variable names.
+   2. Other theta-joins can be estimated as if they were a (1) **selection** following a (2) **product**.
+       - Note that the number of tuples in a product is the **`product of the number of tuples`** in the relations involved.
+> We shall begin our study with the assumption that the natural join of two relations involves only the equality of two attributes.
+- That is, we study the join <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;R(X,&space;Y)&space;\bowtie&space;S(Y,&space;Z)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;R(X,&space;Y)&space;\bowtie&space;S(Y,&space;Z)" title="\large R(X, Y) \bowtie S(Y, Z)" /></a>, but initially we assume that *Y* is a **<u>single attribute</u>** although *X* and *Z* can represent any **<u>set of attributes</u>**.
+- The problem is that we don't know how the Y-values in *R* and *S* relate.
+   1. The two relations could have **disjoint sets** of **Y-values**, in which case the join is empty and <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)" title="\large T(R \bowtie S)" /></a> = 0.
+   2. *Y* might be the **key** of <u>*S*</u> and the **corresponding foreign key** of <u>*R*</u>, so each tuple of *R* joins with exactly one tuples of *S*, and <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)" title="\large T(R \bowtie S)" /></a> = T\(R\).
+   3. Almost all the tuples of *R* and *S* could have the same *Y*-value, in which case, in which case <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)" title="\large T(R \bowtie S)" /></a> is about T\(R\)T\(S\).\
+&nbsp;
+> To focus on the most common situations, we shall make two simplifying assumptions:
+   - *Containment of Value Sets*.
+      - If *Y* is an attribute appearing in several relations, then each relation chooses its values from the front of a **fixed list of values** <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;y_1,&space;y_2,&space;y_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;y_1,&space;y_2,&space;y_3" title="\large y_1, y_2, y_3" /></a>, ... and has all the values in that prefix.
+     - As a consequence, if *R* and *S* are two relations with an attribute *Y*, and **`V(R, Y) <= V(S, Y)`**, then every Y-value of R will be a Y-value of S.
+- *Preservation of Value Sets*.
+    - If we join a relation *R* with another relation, then an attribute *A* that is not a join attribute (i.e., not present in both relations) does not lose values from its set of possible values.
+    - More precisely, if *A* is an attribute of *R* but not of *S*, then <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;V(R&space;\bowtie&space;S,&space;A)&space;=&space;V(R,&space;A)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;V(R&space;\bowtie&space;S,&space;A)&space;=&space;V(R,&space;A)" title="\large V(R \bowtie S, A) = V(R, A)" /></a>.\
+&nbsp;
+- ***Assumption 1:*** clearly might be violated.
+   - But it is satisfied when *Y* is a **Key** in *S* and the corresponding **Foreign key** in *R*.
+   - It also is approximately true in many other cases, since we would instinctively expect that if *S* has many Y-values, then a given Y-value that appears in *R* has a good chance of appearing in *S*.\
+&nbsp;
+- ***Assumption 2:*** also might be violated.
+    - But it is true when the join attribute(s) of <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;R&space;\bowtie&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;R&space;\bowtie&space;S" title="\large R \bowtie S" /></a> are a **Key** of S and corresponding **Foreign Key** of R.
+    - In fact, (2) can be violated when there are "dangling tuples in R", that is, tuples of R that join with no tuples of *S*; and even if there are dangling tuples in *R*, the assumption is might still hold.\
+&nbsp;
+> Suppose that r is a tuple in R and s is a tuple in S.
+> > What is the probability that r and s agree on attribute Y?
+> - Suppose that V(R, Y) >= V(S, Y).
+- Then, the Y-value of s is surely one of the Y-values that appear in R, by the containment-of-values assumption.
+- Hence, the chance that *r* has the same Y-value as s is 1/V(R, Y).
+- Similarly, if V(R, Y) < V(S, Z), then the value of Y in r will appear in S, and the probability is 1/V(S, Y) that r and s will share the same Y-value.
+- In general, we see that the probability of agreement on the *Y* value is 1/max(V(R,Y),V(S,Y)).
+- Thus, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)&space;=&space;T(R)T(S)/max((V(R,&space;Y),&space;V(S,&space;Y))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)&space;=&space;T(R)T(S)/max((V(R,&space;Y),&space;V(S,&space;Y))" title="\large T(R \bowtie S) = T(R)T(S)/max((V(R, Y), V(S, Y))" /></a>.\
+&nbsp;
+- **Example 16.23:** Let us consider the following three relations and their important statistics:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/ZN8odZfcyXhRd91ragwoHKeD_68y1RsIDMDhBRz3nl2O6OLmpfH5F50Iz9YL9feekNb2HyR9MgaE)
+
+> Suppose that we want to compute the **`natural join`**:
+<a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;R&space;\bowtie&space;S&space;\bowtie&space;U" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;R&space;\bowtie&space;S&space;\bowtie&space;U" title="\large R \bowtie S \bowtie U" /></a>.
+
+- One way is to group **R** and **S** first, as <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;(R&space;\bowtie&space;S)&space;\bowtie&space;U" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;(R&space;\bowtie&space;S)&space;\bowtie&space;U" title="\large (R \bowtie S) \bowtie U" /></a>.
+   - Our estimate for <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)" title="\large T(R \bowtie S)" /></a> is <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R)T(S)/&space;max(V(R,&space;b),&space;V(R,&space;b))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R)T(S)/&space;max(V(R,&space;b),&space;V(R,&space;b))" title="\large T(R)T(S)/ max(V(R, b), V(R, b))" /></a>, which is 1000 x 2000/50 or 40000.
+- We then need to join <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;R&space;\bowtie&space;S" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;R&space;\bowtie&space;S" title="\large R \bowtie S" /></a> with U.
+   - Our estimate for the size of the result is <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;T(R&space;\bowtie&space;S)T(U)/&space;max(V(R,&space;b),&space;V(S,&space;b))" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;T(R&space;\bowtie&space;S)T(U)/&space;max(V(R,&space;b),&space;V(S,&space;b))" title="\large T(R \bowtie S)T(U)/ max(V(R, b), V(S, b))" /></a>.
+   - By our assumption that value sets are preserved, <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;V(R&space;\bowtie&space;S,&space;c)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;V(R&space;\bowtie&space;S,&space;c)" title="\large V(R \bowtie S, c)" /></a> is the same as <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;V(S,&space;c)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;V(S,&space;c)" title="\large V(S, c)" /></a>, or 100; that is no values of attribute *c* disappeared when we performed the join.
