@@ -99,3 +99,32 @@
 > Programming development environments usually include tools for refactoring.
 > > These simplify the process of finding dependencies between code sections and making global code modifications.
 
+### 3.2.3 Test-first Development
+- Extreme programming developed a new approach to program testing to address the difficulties of testing without a specification.
+  - Testing is **`automated`** and is **`central`** to the development process, and development cannot proceed until all tests have been successfully executed.
+  - The key features of testing in XP are:
+     - Test-first development.
+     - Incremental test development from scenarios.
+     - User involvement in the test development and validation.
+     - The use of automated testing frameworks.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/O-FMJvq0WtVdh8YvKzdJSJLexSvVgzQd_YbRnSRqmIHSARcmql9TbSxv9Ww7bnuFpHJaQ1PRqpmC)
+- Test-first development requires there to be a clear relationship between system requirements and the code implementing the corresponding requirements.
+   - In XP, this relationship is clear because the story cards representing the requirements are broken down into tasks and the tasks are the **principal unit of implementation**.
+- In test-first development, the task implementers have to thoroughly understand the specification so that they can write tests for the system.
+   - This means that ***ambiguities*** and ***omissions*** in the specification have to be clarified before implementation begins.
+- **<u>Acceptance testing</u>** is the process whereby the system is tested using customer data to check that it meets the customer's real needs.
+- **<u>Test Automation:</u>** is essential for test-first development.
+    - Tests are written as ***executable components*** before the task is implemented.
+    - These testing components should:
+       -  Be `stand-alone`.
+       - Simulate the submission of input to be tested.
+       - Check that the result meets the output specification.
+    - **An automated test framework** is a system that makes it easy to write executable tests and submit a set of tests for execution. (i.e., JUNit).\
+&nbsp;
+- There are problems in ensuring that ***test coverage*** is complete:
+   1. Programmers prefer programming to testing, and sometimes they take shortcuts when writing tests. 
+      - For example, they may write incomplete tests that do not check for all possible exceptions that may occur.
+   2. Some tests can be very difficult to write incrementally.  
+      - For example, in a complex user interface, it is often difficult to write unit tests for the code that implemented the "display logic" and workflow between screens.
