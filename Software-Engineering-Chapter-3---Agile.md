@@ -128,3 +128,25 @@
       - For example, they may write incomplete tests that do not check for all possible exceptions that may occur.
    2. Some tests can be very difficult to write incrementally.  
       - For example, in a complex user interface, it is often difficult to write unit tests for the code that implemented the "display logic" and workflow between screens.
+
+### 3.2.4 Pair Programming
+- Pair programming has a number of advantages:
+   1. It supports the idea of ***collective ownership*** and responsibility for the system.
+      - This reflects Weinberg's idea of egoless programming where the system is owned by the team as a whole and individuals are not held responsible for problems with the code.
+      - Instead, the team has ***collective responsibility*** for resolving these problems.
+    2. It acts as an <u>informal review process</u> because each line of code is looked by at least two people.
+        - ***Code inspections and reviews*** are effective in discovering a high percentage of software errors.
+        - However, they are time-consuming to organize and and, typically, introduce delays into the development process.
+        - Pair programming is a less formal process that probably doesn't find as many errors as code inspections.
+        - However, it is cheaper and easier to organize than formal program inspections.
+   2. It encourages <u>refactoring</u> to improve the software structure.  
+***
+
+    Impact on Students
+- Pairs discuss the software before development and so probably have fewer false starts and less rework.
+- Furthermore, the number of errors avoided by the informal inspection is such that less time is spent repairing bugs discovered during the testing process.
+***
+
+    Impact on Experts
+- They found that there was a significant loss of productivity compared with two programmers working alone.
+- There we some quality benefits, but these did not fully compensate for the pair-programming overhead.
