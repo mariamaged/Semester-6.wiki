@@ -150,3 +150,65 @@
     Impact on Experts
 - They found that there was a significant loss of productivity compared with two programmers working alone.
 - There we some quality benefits, but these did not fully compensate for the pair-programming overhead.
+
+## 3.3 Agile Project Management
+- Like every other professional software development process, agile development has to be managed so that the best use is made of the time and resources available to the team.
+> To address this issue, the Scrum agile method was developed to provide a framework for organizing agile projects and, to some extent at least, provide `external visibility` of what is going on.
+
+- Scrum is an agile method insofar as it follows the principles from the agile manifesto.
+- It focuses on providing a ***framework*** for ***agile project organization***, and it `does not mandate` the use of specific development practices such as pair-programming and test-first development.
+    - This means that it can be more easily integrated with existing practice in a company. \
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/GlK0LXcwp60KK7FoBVGvkc8hejStaHH47nzGERSbnc5Mb6JIpj1XLFDSnxajeVxdr1zzky2qgChb)
+#### Product Backlog
+- The starting point for the Scrum sprint cycle is the product backlog.
+   - The list of items such as `product features`, `requirements`, and `engineering improvement` that have to be worked on by the Scrum team.
+   - The initial version of the product backlog may be derived a `requirements document`, `a list of user stories`, or `other description` of the software to be developed.
+- While the majority of entries in the product backlog are concerned with the implementation of system features, other activities may be also included. 
+    - Sometimes, when planning an iteration, <u>questions</u> that cannot be answered easily come to light and additional work is required to explore possible solutions.
+    - The team may carry out some **prototyping or trial development** to understand the problem and solution.
+- There may also be backlog items to design the <u>system architecture</u> or to develop <u>system documentation</u>. \
+&nbsp;
+- The product backlog may be specified at **`varying levels of detail`**, and it is the responsibility of the **`Product Owner`** to ensure that the level of detail is appropriate for the work to be done.
+- For example, a backlog item could be a:
+   - Complete user story.
+   - Instruction such as "Refactor user interface code".\
+ &nbsp;
+ - Each **sprint cycle** lasts a fixed length of time, which is usually between 2 and 4 weeks.
+    - Sprints are <u>`never extended`</u> to take account of unfinished work.
+    - Items are returned to the product backlog if these cannot be completed within the allocated time for the sprint.\
+&nbsp;
+- During the sprint, the team holds **short daily meetings (Scrums)** to review progress and, where necessary, to re-prioritize work.
+    - All team members:
+       - Share information.
+       - Describe their progress since the last meeting.
+       - Bring up problems that have arisen.
+       - State what is planned for the following day.
+   - Thus, everyone on the team knows what is going on, and if problems arise, can re-plan short term work to cope with them.
+      - Everyone participates in this short-term planning; there is no top-down direction from the **ScrumMaster**.
+
+> The daily interactions among Scrum teams may be coordinated using a **`Scrum board`**.
+> > This is an office whiteboard that includes information and post-it notes about the `sprint backlog`, `work done`, `unavailability of staff`, and so on.
+> - This is a **shared resource** for the whole team, and anyone can change or move items on the board.
+> - It means that any team member can, at a glance, see what others are doing and what work remains to be done.
+- At the end of each sprint, there is a **review meeting** which involves the whole team.
+   1. The team reviews the way they have worked and reflects on how things could have been done better.
+   2. It provides **input on the product and the product state** for the product backlog review that precedes the next sprint.\
+&nbsp;
+- ScrumMasters may:
+  - Report on progress to senior management.
+  - Are involved in longer-term planning and project budgeting.
+  - Be involved in project administration (agreeing on  holidays for staff, liaising with HR).
+  - Hardware and software purchases.\
+&nbsp;
+- In various Scrum success stories, the things that user like about the Scrum method are:
+   1. The product is broken down into a set of manageable and understandable chunks that stakeholders can relate to.
+   2. Unstable requirements do not hold up progress.
+   3. The whole team has visibility of everything, and consequently team communication and morale are improved.
+   4. Customers see on-time delivery of increments and gain feedback on how the product works. They are not faced with last-minute surprises when a team announces that software will not be delivered as expected.
+   5. Trust between customers and developers is established, and a positive culture is created in which everyone expects the project to succeed.
+***
+
+    Summary 
+![enter image description here](https://lh3.googleusercontent.com/FlQK4peIDH9NGDC_Gly61yjdZgz3yn0csZJ2Yua3I1xydl8SCmF4fEqoooKGLmQTNQQFyrUDFRca)
