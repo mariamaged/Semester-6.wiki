@@ -165,14 +165,8 @@
 - The function may be based on:
    - Priority.
    - Resource requirements.
-   - Execution characteristics of the process.
-- In the latter case, three quantities are significant:\
+   - Execution characteristics of the process.\
 &nbsp;
-
-![enter image description here](https://lh3.googleusercontent.com/bqzRM7UxQp3nUaZInOl4qp3A9MhSfyaKd96YmaubNkpV53BbKUJYdQdcq3z6cNqryjFXwWExf3QI)\
-&nbsp;
-![enter image description here](https://lh3.googleusercontent.com/xJwNYCO3B0iuUEgv7JDTUiZpNibeaku7IR4Bg5BEJfPUm6U-Q17PGfddvVXH54OuZ6QQHM78sXPQ)
-
 - The **decision mode** specifies the `instants in time` at which the `selection function is exercised` (the dispatcher is invoked).
 - There are two general categories:
    - **Nonpreemptive:** In this case, once a process is in the Running state, it continues to execute until:
@@ -207,14 +201,7 @@
    - This value indicates the **`relative delay`** experienced by a process.
    - Typically, the longer the process execution time, the greater is the absolute amount of delay that can be tolerated.
   - The minimum possible value for this ratio is **1.0**.
-  - Increasing values correspond to a a decreasing level of service.\
-&nbsp;
-
-
-![enter image description here](https://lh3.googleusercontent.com/PCUZMX3O2kKEhrmuGwRdhjsfBtY_IzeWZy7ni4Ir3jf5SG73_2VK-VZnOYP4sBALbFPfXFpb773q)\
-&nbsp;
-![enter image description here](https://lh3.googleusercontent.com/KpXgLEyBOE82SOwmbBSfhHEpzuwAyoFGvvHuWN8CZF15tWH9X1mZH71ZWwe4SUqPu8J3rX2ArWGe)
-
+  - Increasing values correspond to a a decreasing level of service.
 ## First-Come-First-Served (First-in-First-out)
 - It is also known as strict queuing scheme.
 - As each process becomes ready, it joins the ready queue.
@@ -279,12 +266,15 @@
      - An increase in the variance of response time.
 
 ## Shortest Job First
+> Another way to reducing the bias in favor of long processes inherent in FCFS is the shortest process next (SPN) policy.
+- This is a ***non-preemptive*** policy in which the process with the shortest expected process processing time is selected next.
+- Thus, a short process will jump to the head of the queue past longer jobs.
 
+## Summary
+![enter image description here](https://lh3.googleusercontent.com/bqzRM7UxQp3nUaZInOl4qp3A9MhSfyaKd96YmaubNkpV53BbKUJYdQdcq3z6cNqryjFXwWExf3QI)
 
+![enter image description here](https://lh3.googleusercontent.com/xJwNYCO3B0iuUEgv7JDTUiZpNibeaku7IR4Bg5BEJfPUm6U-Q17PGfddvVXH54OuZ6QQHM78sXPQ)
 
+![enter image description here](https://lh3.googleusercontent.com/PCUZMX3O2kKEhrmuGwRdhjsfBtY_IzeWZy7ni4Ir3jf5SG73_2VK-VZnOYP4sBALbFPfXFpb773q)
 
-
-
-
-
-
+![enter image description here](https://lh3.googleusercontent.com/KpXgLEyBOE82SOwmbBSfhHEpzuwAyoFGvvHuWN8CZF15tWH9X1mZH71ZWwe4SUqPu8J3rX2ArWGe)
