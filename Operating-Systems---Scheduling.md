@@ -6,12 +6,12 @@
 - The processor or processors are kept busy by executing one process while the others wait.
 
 ## 9.1 Types of Processor Scheduling
-> The aim of processor scheduling is to assign processes to be executed by the processor or processors over time, in a way that meets `system objectives`, such as:
+> The aim of processor scheduling is to `assign processes to be executed` by the processor or processors over time, in a way that meets `system objectives`, such as:
 >   - Response time.
 >   - Throughput.
 >   - Processor efficiency.
 
-- In many systems, this scheduling activity is broken down into `three separate functions`:
+- In many systems, this scheduling activity is broken down into **`three separate functions`**:
    - long-
    - medium-
    - short-
@@ -33,7 +33,7 @@
 
     Effects of Scheduling
 - Scheduling affects the performance of the system because it `determines which processes will wait and which will progress`.
-- Fundamentally, scheduling is a matter of managing queues to:
+- Fundamentally, scheduling is a matter of `managing queues` to:
    1. Minimize queuing delay.
    2. Optimize performance in a queuing environment.
 
@@ -46,7 +46,7 @@
 - In a **batch system**, or for the **batch portion of an OS**, newly-submitted jobs are:
     - Routed to `disk`.
     - Held in a `batch queue`.
-- The long-term scheduler, creates processes from the queue when it can.
+- The long-term scheduler creates processes from the queue when it can.
 - There are two decision involved:
    1. The scheduler must decide `when` the OS can take on one or more additional processes.
    2. And the scheduler must decide `which` `job` or `jobs` to `accept` and `turn` into `processes`.
@@ -58,7 +58,7 @@
 &nbsp;
 - Each time a job terminates, the scheduler may decide to add one or more jobs.\
 &nbsp;
-- Additionally, if the `fraction of time` that the `processor` is `idle` `exceeds a certain threshold`, the long-term scheduler may be invoked.
+- Additionally, if the `fraction of time` that the `processor` is `idle` `exceeds a certain threshold`, the long-term scheduler may be `invoked`.
 
 ##### Decision Two
 - The decision as to which job to admit next can be a simple **`first-come-first-served (FCFS)`** basis.
@@ -112,7 +112,7 @@
 &nbsp;
  - We would like a scheduling policy that provides **"good service"** to **"various users"**.
  - In the case of response time, a threshold may be defined, say two seconds.
- - Then, a goal of the scheduling mechanism should be to maximize the number of user who experience an **average response time** of two seconds or less.
+ - Then, a goal of the scheduling mechanism should be to maximize the number of users who experience an **average response time** of two seconds or less.
 
 ##### System-oriented
 > **`System oriented:`** the focus is on effective and efficient utilization of the processor.
@@ -130,7 +130,7 @@
 
 ##### Not Directly Performance-related
 - Either qualitative in nature.
-- Do not lend themselves readily to measurement and analysis.\
+- Or do not lend themselves readily to measurement and analysis.\
 &nbsp;
  - An example of such criterion is predictability.
  - We would like for the service provided to users to exhibit the `same characteristics` over time, independent of other work being performed by the system.
@@ -173,7 +173,7 @@
 &nbsp;
 ![enter image description here](https://lh3.googleusercontent.com/xJwNYCO3B0iuUEgv7JDTUiZpNibeaku7IR4Bg5BEJfPUm6U-Q17PGfddvVXH54OuZ6QQHM78sXPQ)
 
-- The **decision mode** specifies the `instants in time` at which the `selection function is exercised`.
+- The **decision mode** specifies the `instants in time` at which the `selection function is exercised` (the dispatcher is invoked).
 - There are two general categories:
    - **Nonpreemptive:** In this case, once a process is in the Running state, it continues to execute until:
       - (a) It terminates.
@@ -181,7 +181,7 @@
    - **Preemptive:** The currently running process may be interrupted and moved to the Ready state by the OS.
      - (a) The decision to preempt may be performed when a new process arrives.
      - (b) When an interrupt occurs that places a blocked process in the Ready state.
-     - (c) Periodically, based on a clock interrupt.\
+     - \(c\) Periodically, based on a clock interrupt.\
 &nbsp;
 - Preemptive policies incur **`greater overhead`** than non-preemptive ones but may provide **`better service`** to the total population of processes, because `they prevent any one process from monopolizing the processor`.
 - In addition, the **`cost`** of preemption may be **`kept relatively low`** by:
@@ -201,8 +201,9 @@
     Turnaround Time (TAT)
 - First, the finish time of each process is determined.
 - From this, we can determine the turnaround time.
-- **Turnaround time (TAT):** is the **Residence time (Tr)**, or the `total time` that the item spends in the system (waiting time plus service time).
-- A more useful figure is is the **`normalized turnaround time`**, which is the ratio of turnaround time to service time.
+- **Turnaround time (TAT):** is the **Residence time (Tr)**, or the **total time** that the item spends in the system (waiting time plus service time).
+- A more useful figure is is the **`normalized turnaround time`**.
+   - Which is the ratio of turnaround time to service time.
    - This value indicates the **`relative delay`** experienced by a process.
    - Typically, the longer the process execution time, the greater is the absolute amount of delay that can be tolerated.
   - The minimum possible value for this ratio is **1.0**.
@@ -215,9 +216,75 @@
 ![enter image description here](https://lh3.googleusercontent.com/KpXgLEyBOE82SOwmbBSfhHEpzuwAyoFGvvHuWN8CZF15tWH9X1mZH71ZWwe4SUqPu8J3rX2ArWGe)
 
 ## First-Come-First-Served (First-in-First-out)
+- It is also known as strict queuing scheme.
 - As each process becomes ready, it joins the ready queue.
 - When the currently running process ceases to execute, the process that has been in the ready queue the longest is selected for running.\
 &nbsp;
-![enter image description here](https://lh3.googleusercontent.com/cK827hYo6uVRVuRqzrUz0ognSxc4E9r0CWwCh8JJwCVJPlyClB9uAMZMgCoAfOK5k8qHAD2NlDFT)\
-&nbsp;
+![enter image description here](https://lh3.googleusercontent.com/cK827hYo6uVRVuRqzrUz0ognSxc4E9r0CWwCh8JJwCVJPlyClB9uAMZMgCoAfOK5k8qHAD2NlDFT)
+***
+    Disadvantages of FCFS
+
 - FCFS performs much better for `long processes than short ones`.
+   - The normalized turn around time for process Y is way out of line compared to other processes.
+   - The turn around time is 100 times the required processing time.
+   - This will happen whenever a short process arrives after a long process.\
+&nbsp;
+- Another difficulty with FCFS is that it tends to favor `processor-bound processes over I/O processes`.
+   - When a processor-bound process is running, all of the I/O-bound processes must wait.
+   - Some of these may be in I/O queues (blocked state) but may move back to the ready queue while the processor-bound process is executing.
+   - At this point, most or all of the I/O devices may be idle, even though there is potentially work for them to do.
+   - When the currently-running process leaves the Running state, the ready I/O-bound processes quickly move through the Running state and become blocked on I/O events.
+   - If the processor-bound process is also blocked, the processor becomes idle.
+   - Thus, the FCFS may result in **efficient use of both the processor and the I/O devices**.
+
+> FCFS is not an attractive alternative on its own for a uniprocessor system.
+> > However, it is often combined with a priority scheme to provide an effective scheduler.
+> - Thus, the scheduler may maintain a number of queues, one for each priority level, and dispatch within each queue on **`first-come-first-served`** basis.
+
+## Round Robin
+> A straightforward way to reduce the penalty that short jobs suffer with FCFS is to use **`preemption`** based on a **`clock`**.
+
+- A clock interrupt is generated at **periodic intervals**.
+  - When the interrupt occurs, the currently running process is placed in the Ready queue.
+  - The next Ready job is selected on FCFS basis.
+
+> This technique is also known as **time slicing**, because each process is given a slice of time before being preempted.
+- With round robin, the principal design issue is the `length` of **time quantum**, or **slice**, to be used.
+- If the quantum is very short, then short processes will move through the system relatively quickly.\
+&nbsp;
+- On the other hand, there is processing overhead involved in:
+   - Handling the clock interrupt.
+   - Performing the scheduling and dispatching function.
+- Thus, very short time quanta should be avoided.
+- One useful guide is that the time quantum should be ***slightly greater*** than the time required for a **`typical interaction`** or **`process function`**.
+- If it less, then most processes will require ***at least two time quanta***.
+> Note, that in the limiting case of a time quantum that is longer than the longest-running process, round robin degenerates to FCFS.
+
+![enter image description here](https://lh3.googleusercontent.com/JA28Q2lSo0UENcx4uwlIOjUPqV4k2HDG13VkXDigxEqVqVLULFvLX5-bWlbXrOGEPBZZUsrfKIAa)
+![enter image description here](https://lh3.googleusercontent.com/gccyQFPGcdAxOOdnKv6Yp0xN9GUeaehUPa5TSHGEWpH-TBxb_a6cp4t-Z8KL42ecLPCsPEX6Wnaf)
+![enter image description here](https://lh3.googleusercontent.com/a-EJDtpBS0ec8qbt7lghZXSJsWIulreSuhIXjy1bi8blKA0CEC1xoze3HLj9Wx-9EZhFDCReqN9g)
+- Round Robin is particularly effective in a:
+  - **General-purpose time-sharing** system.
+  - **Transaction processing** system.\
+&nbsp;
+- One drawback to Round Robin is its relative treatment of **`processor-bound`** and **`I/O bound`** processes.
+- Generally, an I/O bound process has a `shorter processor burst` (amount of time executing between I/O operations) than a processor-bound process.
+   - If there is a mix of processor-bound and I/O-bound processes, then the following will happen:
+   - An I/O-bound process uses a processor for a short period and then is blocked for I/O.
+   - It waits for the I/O operation to complete and then joins the Ready queue.
+   - On the other hand, a processor-bound generally uses a complete time quantum while executing and immediately return to the Ready queue.
+   - Thus, processor-bound processes tend to receive an unfair amount of processor time, which results in:
+     -  Poor performance for I/O-bound processes.
+     - Inefficient use of I/O devices.
+     - An increase in the variance of response time.
+
+## Shortest Job First
+
+
+
+
+
+
+
+
+
