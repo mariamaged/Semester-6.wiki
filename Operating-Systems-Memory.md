@@ -176,7 +176,43 @@
    1. The exact sequence of process swappings that occurs.
    2. The size of the processes.
 - **<u>Note 1:</u>** the first-fit algorithm is not only the simplest but usually the best and fastest as well.
+  - The first-fit may litter the front end with small free partitions that need to be searched over on each subsequent first-fit pass.
 - **<u>Note 2:</u>** the next-fit algorithm tends to produce slightly worse results than the first-fit.
+   - It will more frequently lead to an allocation `from a free block` at the `end of memory`.
+   - The result is that the largest block of free memory, which usually appears at the end of the memory space, is quickly broken up into small fragments.
+   - Thus, a `compaction` may be required more frequently.
+- **<u>Note 3:</u>** despite its name, it is usually the worst performer.
+   - Because this algorithm looks for the `smallest block` that will satisfy the requirement, it guarantees that `fragment left` behind is as `small as possible`.
+   - Although each memory request always wastes the smallest amount of memory, the result is that main memory is quickly littered by blocks too small to `satisfy memory allocation requests`.
+   - Thus, memory compaction must be done more frequently than with other algorithms.
+***
+
+    Replacement Algorithm
+- There will come time when ***all of the processes*** in main memory are in ***blocked state*** and there is ***insufficient memory***, ***even after compaction***, for an additional process.
+- To avoid wasting processor time waiting for an **`active`** process to become **`unblocked`**, the OS will swap one of the processes out of main memory to make room for:
+    - A new process.
+    - Or for processes in Ready-Suspend state.
+- Therefore, the operating system must choose which process to replace.
+***
+
+    Relocation
+- When a <u>unequal and fixed partition scheme</u> is used, we can expect that a process will always be assigned to the same partition.
+  - That is, whichever a partition is selected when a new process is loaded will always be used to swap that process back into memory after it has been swapped out.
+- In that case, a simple **relocating loader** can be used: When the process is **first loaded**, all `relative memory addresses` in the code are replaced by `absolute memory addresses`, determined by the ***base address*** of the loaded process.\
+&nbsp;
+- In the case of <u>equal and fixed size</u> partitions, <u>single process queue of unequal and fixed size</u> partitions, and <u>dynamic partitioning</u>, a process may occupy different partitions during the course of its life.
+   - Thus, the locations referenced by a process are not fixed.
+   - They will change each time a process is `swapped` in or `shifted`.
+- To solve this problem, a distinction is made among several types of addresses.
+   - **<u>Logical addresses:</u>** is a reference to a memory location independent of the current assignment of data to memory; a translation must be made to a physical address before the memory access can be achieved.
+      - A **relative address** is a particular example of logical address, in which the address is expressed as a location relative to some **`known point`**, usually a **`value`** in a **`processor register`**.
+  - **<u>Physical addresses:</u>** or **absolute address** is an actual location in main memory.
+- Programs that employ relative addresses in memory are loaded using **dynamic run-time loading**.
+  - Thus, a hardware mechanism is needed for translating relative addresses to physical main memory addresses `at the time of execution of the instruction that contains the reference`.
+  
+
+
+
 
 ## 7.3 Paging
 - Suppose that:
@@ -187,9 +223,18 @@
 
 ![enter image description here](https://lh3.googleusercontent.com/eDaVABo3HqYP2-t467fPeGA98AoEJ38-lUgtBOyBHno0bnSZG4cuCaXtmwbYhuHcD-k_ZvvAJQ0K)
 - At a given point in time, some of the frames in memory are in use and some are free.
-- A **list** of **free frames** is maintained by the OS.
+- A **list** of **free frames** is maintained by the OS.\
+&nbsp;
 - Process A, stored on disk, consists of four pages.
   - When it is time to load this process, the OS finds four free frames and loads the four pages of process A into the four frames.
  - Process B, consisting of three pages, and process C, consisting of four pages, are subsequently loaded.
+ - Then, process B is suspended and is swapped out of main memory.
+ - Later, all of the processes in main memory are blocked, and the OS needs to bring in a new process, process D, which consists of five pages.
+ - `Now, suppose, as in this example, that there are not sufficient unused contiguous frames to hold the process`.\
+&nbsp;
+- A simple base address register will not longer suffice.
+- Rather, the operating system maintains a **page table** for each process.
+  - The page table shows the **frame location** for **each page** of the process.
+  - Within the program, each logical address consists of (1) a page number and an (2) offset within the page.
 
  
