@@ -71,7 +71,7 @@
 > It is clear, then, that the task of moving information between the two levels of memory should be a system's responsibility.
 
 ## 7.2 Memory Partitioning
-### Fixed Partitioning
+### 7.2.1 Fixed Partitioning
 - The OS occupies some <u>fixed portion</u> of main memory.
 - The rest of main memory is available for use by multiple processes.
    - The simplest scheme is to partition it into regions with <u>fixed boundaries</u>.
@@ -135,11 +135,61 @@
 
 > The use of fixed partitioning is almost unknown today.
 > > One example of a successful operating system that did use this technique was an early IBM mainframe operating system, OS/MFT (Multiprogramming with a Fixed Number of Tasks).
+### 7.2.2 Dynamic Partitioning
+> An important operating system that used this technique was IBM's mainframe operating system, OS/MVT (Multiprogramming with a Variable Number of Tasks).
+- With dynamic partitioning, the partitions are of ***variable length*** and ***number***.
+- When a process is brought into main memory, it is allocated ***exactly as much memory*** as it requires and no more.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/nyK32mDP8EcuK7XceMflVbnr95KoZkgyHQngiRFd_bxs9oHNWCWUb__Y8ree4xgeWoHsjiPd2jbs)
+- Processes (1, 2, 3) are loaded into main memory.
+- This leaves a "hole" at the end of memory that is too small for a fourth process.
+- At some point, none of the processes in memory is ready.
+   - The operating system swaps out `process 2`, which leaves sufficient room to load a new process, `process 4`.
+   - Because `process 4` is smaller than `process 2`, another small hole is created.
+ - Later, a point is reached at which none of the processes in main memory is ready, but `process 2`, in the Ready-suspend state, is available.
+   - Because there is insufficient room in memory for process 2, the operating system swaps `process 1` out and swaps process 2 back in.
+      - Because `process 2` is smaller than `process 1`, another small hole is created.
+> As this example shows, this method starts out well, but eventually it leads to a situation in which there are a lot of small holes in memory.
+> - This phenomenon is known as **external fragmentation**.
+##### *Compaction*
+  - From time to time, the OS shifts the processes so that they are **`contiguous`** and so that all of the free memory is together in one block.
+- For example, in Figure 7.4h, compaction will result in a block of free memory of `length 16M`.
+  - This may well be sufficient to load in an additional process.
+- The difficulty with compaction is that it is a `time-consuming` procedure and `wasteful` of `processor time`.
+> Note that compaction implies the need for a **`dynamic relocation`** capability.
+> > That is, it must be possible to move a program from one region to another in main memory **`without invalidating the memory references`** in a program.
+***
+
+    Placement Algorithm
+- Because memory compaction is time-consuming, the OS designer must be clever in deciding how to assign processes to memory (how to plug the holes).
+- The three placement algorithms are limited to choosing among **free blocks** of main memory that are equal to or larger than the process to be brought.\
+&nbsp;
+- **Best fit:** chooses the block that is closest in size to the request.
+- **First fit:** begins to scan memory from the beginning and chooses the first available block that is large enough.
+- **Next fit:** begins to scan memory from the location of the last placement and chooses the next available block that is large enough.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/oUil82abeYAfU9JZcYbKEHgyZI_LmwooEAgRHCIYDeyT00OsXIVsLECBlYwr-eOqVBZ2Lr9MWeiJ)
+
+- Which of these approaches is best will depend on:
+   1. The exact sequence of process swappings that occurs.
+   2. The size of the processes.
+- **<u>Note 1:</u>** the first-fit algorithm is not only the simplest but usually the best and fastest as well.
+- **<u>Note 2:</u>** the next-fit algorithm tends to produce slightly worse results than the first-fit.
 
 ## 7.3 Paging
 - Suppose that:
    - Main memory is partitioned into `equal`, `fixed-size` chunks that are `relatively small`.
    - Each process is also divided into `small`, `fixed-size` chunks of the `same size`.
-   - Then, the chucks of a process, known as **pages**, could be assigned to available chunks of memory, known as **frames**, or **page frames**.
+   - Then, the chucks of a process, known as **pages**, could be assigned to available chunks of memory, known as **frames**, or **page frames**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/eDaVABo3HqYP2-t467fPeGA98AoEJ38-lUgtBOyBHno0bnSZG4cuCaXtmwbYhuHcD-k_ZvvAJQ0K)
+- At a given point in time, some of the frames in memory are in use and some are free.
+- A **list** of **free frames** is maintained by the OS.
+- Process A, stored on disk, consists of four pages.
+  - When it is time to load this process, the OS finds four free frames and loads the four pages of process A into the four frames.
+ - Process B, consisting of three pages, and process C, consisting of four pages, are subsequently loaded.
 
  
