@@ -236,5 +236,61 @@
 - Rather, the operating system maintains a **page table** for each process.
   - The page table shows the **frame location** for **each page** of the process.
   - Within the program, each logical address consists of (1) a page number and an (2) offset within the page.
+- With paging, the logical-to-physical address translation is still done by processor hardware.
+  - Now, the processor must know how to access the page table of the current process.
+  - Present with a logical address <u>[page number, offset]</u>, the processor uses the <u>page table</u> to produce a physical address <u>[frame number, offset]<u>.
 
+#### *Example*
+![enter image description here](https://lh3.googleusercontent.com/K7Afb0RlhuO1lLuEGX2y0OonH8llSA-XNdzr_Ry3Y62irZfkvOKLFJD1St8nn6J0hslCQc-HhEHc)
+
+- **`16-bit addresses`** are used.
+- Page size is **`1K = 1,024 bytes`**.
+- The relative address 1502 in binary form is **`0000010111011110`**.
+   - **`10 bits`** are needed for byte address.
+   - Leaving **`6 bits`** for page number.
+   - Thus, a program can consist of a maximum of 64 bytes of 1K bytes each.\
+ &nbsp;
+ - The consequences of using a page size that is a `power of 2` are twofold.
+ - First, the logical addressing scheme is transparent to *the programmer*, *the assembler*, and the *linker*.
+	 - Consider an address of n + m bits, where the `leftmost n bits` are the page number and `rightmost m bits` are the offset.
+	 - In our case, n = 6, m = 10.
+- The following steps are needed for address translation:
+  - Extract the page number as the leftmost *n* bits of the logical address.
+  -  Use the page number as an index into the process page table to find the frame number, *k*.
+  - The starting physical address of the frame is <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;\large&space;k\;x\;2_m" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;\large&space;k\;x\;2_m" title="\large k\;x\;2_m" /></a>, and the physical address of the referenced byte is that number plus the offset. 
+  - This physical address need not be calculated; it is easily constructed by appending the frame number to the offset.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/Q3KOZkg9axf9gWLseMWkUZmXQmj52wubw5K-qchGgCe_Jhmpoj0AKJLGbfUsKtjCIK7bF_-e8ZBg)
+
+## 7.4 Segmentation
+- A user program can be subdivided using segmentation, in which the program and its associated data are divided into a number of **segments**.
+- It is not required that all segments of all programs be of the `same length`, although there is a `maximum segment length`.
+- As with paging, a logical address using segmentation consists of two parts, in this case a (1) `segment number` and an (2) `offset`.\
+&nbsp;
+- Because of unequal size segments, segmentation is similar to **dynamic partitioning**.
+- The difference, compared to dynamic partitioning, is that with segmentation a program may occupy **`more than one partition`**, and these partitions **`need not be contiguous`**.
+- Segmentation eliminates **`internal fragmentation`** but, like dynamic partitioning, it suffers from **`external fragmentation`**.
+- However, because a process is broken up into a number of smaller pieces, the external fragmentation should be less.\
+&nbsp;
+- Another consequence of unequal-size segments is that there is no simple relationship between logical address and physical addresses.
+- Analogous to paging, a simple segmentation could make use of a:
+   -  **Segment table** for each process.
+   - **A list of free blocks of main memory**.
+- Each segment table entry would have to:
+   - Give the `starting address` in main memory of the corresponding segment.
+   - The `length` of the segment to assure that invalid addresses are not used.
+- When a process enters the Running state, the address of its segment table is loaded into a special register used by the memory management hardware.\
+&nbsp;
+- Consider an address of *n + m* bits, where the leftmost *n* bits are the segment number and the rightmost *m* bits are the offset.
+   - In our example, **n = 4** and **m = 12**.
+   - Thus, the maximum segment size is **4096 bytes**.
+- The following steps are needed for address translation:
+   - Extract the segment number as the *leftmost n* bits of the logical address.
+   - Use the segment number as an ***index*** to the ***segment table*** to find the starting physical address of the segment.
+   - Compare the offset, expressed as the rightmost *n* bits, to the length of the segment. If the offset is ***greater than or equal to*** the length, the address is invalid.
+   - The desired physical address is the sum of the starting physical address of the segment plus the offset.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/lhOj_3Cyz7dZGnBytWZsSRI2WJle2ozHEe7Y59CoDqeSPkO035WCiUfCvsALTGBE5dz4cYr8txE8)
  
