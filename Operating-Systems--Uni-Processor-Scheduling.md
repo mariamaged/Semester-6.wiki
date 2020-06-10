@@ -167,7 +167,7 @@
    - Resource requirements.
    - Execution characteristics of the process.\
 &nbsp;
-- The **decision mode** specifies the `instants in time` at which the `selection function is exercised` (the dispatcher is invoked).
+- The **decision mode** specifies the `instants in time` at which the `selection function is exercised` (`the dispatcher is invoked`).
 - There are two general categories:
    - **Nonpreemptive:** In this case, once a process is in the Running state, it continues to execute until:
       - (a) It terminates.
@@ -265,10 +265,20 @@
      - Inefficient use of I/O devices.
      - An increase in the variance of response time.
 
-## Shortest Job First
+## Shortest Job First (SPN) [Shortest Process Next]
 > Another way to reducing the bias in favor of long processes inherent in FCFS is the shortest process next (SPN) policy.
 - This is a ***non-preemptive*** policy in which the process with the shortest expected process processing time is selected next.
 - Thus, a short process will jump to the head of the queue past longer jobs.
+## Shortest Remaining Time [SRT]
+> SRT is a ***preemptive version*** of SPN.
+- In this case, the scheduler always chooses the process that has the `shortest expected remaining processing time`.
+   - When a ***new process joins the ready queue***, it may in fact have a shorter remaining time than the currently running process.
+   - Accordingly, the scheduler must have an estimate of processing time to perform the selection function, and there is a ***risk*** of ***starvation*** of ***longer processes***.\
+&nbsp;
+- SRT does not have the bias in favor of long processes found in <u>FCFS</u>.
+- Unlike <u>round robin</u>, no additional interrupts are generated, reducing overhead.
+- On the other hand, ***elapsed service times*** must be recorded, contributing to overhead.
+- SRT should also give superior turnaround time performance to <u>SPN</u>, because a short job is given ***immediate preference*** to a running longer job.
 
 ## Summary
 ![enter image description here](https://lh3.googleusercontent.com/bqzRM7UxQp3nUaZInOl4qp3A9MhSfyaKd96YmaubNkpV53BbKUJYdQdcq3z6cNqryjFXwWExf3QI)
