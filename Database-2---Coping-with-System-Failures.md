@@ -76,7 +76,59 @@
 &nbsp;
 - A database has a **state**, which  is a value for each of its elements.
 - Intuitively, we regard certain states as **consistent**, and others as **inconsistent**.
-   - **<u>Consistent states:</u>** satisfy all constraints of the database schema, such as key constraints and constraints on values.
+   - **<u>Consistent states:</u>** satisfy all constraints of the database schema, such as `key constraints` and `constraints on values`.
       - However, consistent states must also satisfy implicit constraints that are in the mind of a database designer.
       - The implicit constraints may be maintained by **triggers** that are part of the database schema.
       - But they might also be maintained only by **policy statements** concerning the database, or **warnings** associated with the user interface through which updates are made.
+
+> ***The Correctness Principle:*** If a transaction executes in the absence of any other transactions or system errors, and it starts with the database in a consistent state, then the database is also in a consistent state when the transaction ends.
+- There is a converse to the correctness principle that involves two points:
+   1. A transaction is *atomic*; that is, it must be executed as a whole or not at all. If only part of a transaction executes, then the resulting database state may not be consistent.
+   2. Transactions that execute simultaneously are likely to lead to an inconsistent state unless we take steps to control their interactions.
+
+### 17.1.4 The Primitive Operations of Transactions
+- There are three address spaces that interact in important ways:
+  1. The space of disk blocks holding the database elements.
+  2. The virtual or main memory address space that is managed by the buffer manager.
+  3. The local address space of the transaction.\
+&nbsp;
+- **Step 1 (Read element):** For a transaction to read a database element, that element must first be brought to a main-memory buffer or buffers, if it is not already there.
+- **Step 2 (Read element):** The contents of the buffer(s) can be read by the transaction into its own address space.
+- **Step 3 (Write Element):** The new value is first created by the transaction in its own space.
+- **Step 4 (Write Element):** Then, this value is copied to the appropriate buffer(s).
+- **Step 5 (Write Element):** The buffer may or may not be copied to disk immediately, that decision is the responsibility of the buffer manager in general.\
+&nbsp;
+- **INPUT(X):** Copy the `disk block` containing database element *X* to a `memory buffer`.
+- **READ(X, t):** copy the database element *X* to the transaction's local variable *t*.
+   - More precisely, if the block containing database element *X* is not in a main memory buffer then first execute **`INPUT(X)`**.
+- **WRITE(X, t):** copy the value of local variable *t* to the database element *X* in a memory buffer. 
+   - More precisely, if the block containing database element *X* is not in main memory then first execute **`INPUT(X)`**.
+- **OUTPUT(X):** copy the `disk block` containing *X* from its `memory buffer` to disk.\
+&nbsp;
+- The above operations make sense as long as database elements reside within a `single disk block`, and therefore withing a `single memory buffer`.
+- If a database element occupies several blocks, we shall imagine that each block-sized portion of the element is an element by itself.
+ - **The logging mechanism** to be used will assure that the transaction cannot be complete *`without the write of X being atomic`*; i.e., either all blocks of *X* are written to disk, or none are.
+***
+
+    Example 17.1
+- Let us consider a database that has two elements, *A* and *B*, with the constraint that they must be **equal** in all consistent states.
+- Transaction *T* consists logically of the following two steps:
+   - A := A*2;
+   - B := B*2;
+- If *T* starts in a consistent state (i.e., A = B) and completes its activities without interference from another transaction or system error, then the final state must also be consistent.
+  - That is, *T* doubles two equal elements to get new two equal elements.
+- We assume that initially A = B = 8.
+- The relevant steps of *T* are thus:
+   - **READ(A, t);**
+   - **t := t + 2;**
+   - **WRITE(A, t);** 
+   - **READ(B, t);**
+   - **t := t + 2;**
+   - **WRITE(B, t);**\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/dY4kWqvrhxEy9cFJDDyy95fWLnb1il4eC2XoRQjdLu6p3HHg4WmMiljaHD4V4dtCs3quuldoztqt)
+
+- Observe that as long as all these steps execute, consistency of the database is preserved.
+   -  If a system errors occurs `before OUTPUT(A)` is executed, then there is no effect to the database stored on the disk; it is as if *T* never ran, and consistency is preserved.
+   - However, if there is a system error `after OUTPUT(A)` but `before OUTPUT(B)`, then the database is left in an inconsistent state.
