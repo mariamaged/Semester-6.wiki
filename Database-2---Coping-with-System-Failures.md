@@ -20,4 +20,28 @@
 ***
 
     Catastrophic Failure
-- In this category are a number of situations in which 
+- In this category are a number of situations in which the media holding database is completely destroyed.
+   - Fires.
+   - Explosions.
+   - Vandalism at the site of the database.
+- `RAID` will not help, since all `data disks` and their `parity checks disks` become useless simultaneously.
+- However, the other approaches that can be used to protect against media failure - archiving and redundant, distributed copies - will also protect against a catastrophic failure.
+***
+
+    System Failures
+- The ***processes*** that ***query*** and ***modify*** the database are called **transactions**.
+  - A transaction, like any program, executes a `number of steps in sequence`; often, several of these steps will modify the database.
+  - Each transaction has a `state`, which represents what has happened so far in the transaction.
+  - The state includes:
+     - The current place in the transaction's code being executed.
+     - The values of any local variables of the transaction that will be needed later on.\
+&nbsp;
+- ***System failures*** are problems that cause the state of a transaction to be lost.
+   - Power loss.
+   - Software errors.
+1. Since main memory is <u>volatile</u>, a power failure will cause the *`contents of main memory to disappear`*, along with the *`result`* of any *`transaction step`* that was kept only in main memory, rather than on (non-volatile disk).
+2. Similarly, a software error may overwrite part of main memory, possibly including values that were part of the state of the program.
+
+> When main memory is lost, the transaction state is lost; that is, we can no longer tell what `parts of the transaction`, including its `database modifications`, were made.
+> > Running the transaction again may not fix the problem.\
+> For example, if the transaction must add 1 to a value in the database, we do not know whether to repeat the addition of 1 or not.
