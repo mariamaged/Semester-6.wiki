@@ -236,3 +236,103 @@
 ![enter image description here](https://lh3.googleusercontent.com/I6kJ4aQKpVDhGQUcFlqCDcK7_Of23ejrfeoDXnQ5vyQdV8zxorlABqCrW-b1BLZ46aJKift5hJA-)
 
 > Pipelining improves performance by *increasing instruction throughput, as opposed to decreasing the execution time of an individual instruction*, but **instruction throughput** is the more important metric because real programs execute ***billions of instructions***.
+
+![enter image description here](https://lh3.googleusercontent.com/1juTqDIh965jUeRLyL9vcWQ56SgHKTKEYqtFXaHQ3qqIx33mA6l0vLuFQR20CPt_ShBffmUZ9R0_)
+## Pipeline Hazards
+#### Hazards
+- The first hazard is called a **`structural hazard`**.
+  - It means that the hardware cannot support the `combination of instructions` that we want to `execute in the same clock cycle`.
+  - Our carefully scheduled pipelined plans would then be <u>foiled</u>.
+  - The **`MIPS instruction set`** was designed to be pipelined, making it fairly easy for designers to `avoid structural hazards` when designing a pipeline.
+  - Suppose, however, that we had a **single memory** instead of **two memories**.
+  - If the pipleine in figure 4.7 had a fourth instruction, we would see that in the same clock cycle the <u>first instruction</u> is `accessing data from memory` while the <u>fourth instruction</u> is `fetching an instruction from the same memory`.
+  - Without two memories, our pipeline could have a structural hazard.
+
+#### Data Hazard
+- **Data hazards** occur when the pipeline must be stalled because `one step` must `wait` for `another` to `complete`.
+> In a computer pipeline, data hazards arise from the <u>dependence</u> of one instruction on an earlier one that is still in the pipeline.
+- Example:
+   - add $s0, $t0, $t1
+   - sub $t2, $s0, $t3
+   - The add instruction doesn't write its result until the fifth stage, meaning that we would have to waste *three clock cycles* in the pipeline.
+
+> Although we could rely on **compilers** to remove all such hazards, the results would not be satisfactory.
+> > These dependences happen `just so often` and the `delay is just too long` to expect the compiler to rescue us from this dilemma. 
+- Solution:
+   - Is based on the observation that we don't need to wait for the instruction to complete before trying to resolve the data hazard.
+   - For the code sequence sequence above, as soon as the ALU creates the sum for the add, we can supply it as an input for the subtract.
+   - **`Adding extra hardware`** to retrieve the **`missing item early from the internal resources`** is called **forwarding** or **bypassing**.
+   - Forwarding paths are valid only if the destination register is later in time than the source stage.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/UNaYyswTq2TbBNvm9J7pwBuDotMyXG7piRoAxmc7Zd0ANkitQtDpE8EuWsicPh0hcFCQi1dDoKfi)
+
+- Forwarding cannot prevent all **pipeline stalls**.
+- Example:
+  - Suppose that the first instruction was a load of $s0 instead of an add.
+  - The desired data would be available only *after* the <u>fourth stage</u> of the first instruction in the dependence, which is too late for the *input* of the third stage of $s0.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/Szwf4eRJNmTS61NovMXPbYRASxfVMuuJwKfdh5ZMDaJysX1R_dXc3gt07E9Bly9uQvORRwDKE2ns)
+
+> Hence, even with forwarding, we would have to `stall one stage` for a **load-use** data hazard.
+
+#### *Avoiding Pipelining Stalls*
+![enter image description here](https://lh3.googleusercontent.com/HcdiGvNtzuSVwzxVfSB0fG8ViRqLqchTVReLgsKWvGLYhCxbYt0IVwzofuDgVZFGZzuS_VKW9M5E)
+![enter image description here](https://lh3.googleusercontent.com/QcusZUtJjn0EG9f72ePFkviD1HZpY-fNF0hVjSF6gxtLUuTs9E9tHBPN5lchGV5YBtS4QJOkmCCi)
+
+#### Control Hazards
+- The third type of hazard is called a **control hazard**, arising from the need to make a decision based on the results of one instruction while others are executing.
+   - When the `proper instruction` cannot execute in the `proper pipeline clock cycle` because the instruction that was fetched is not the one that is needed; that is, the flow of instruction addresses is not what the pipeline expected.
+> The equivalent decision task in a computer is the branch instruction.
+> 1. We must begin fetching the instruction following the branch on the very next clock cycle.
+> 2. Nevertheless, the pipeline cannot possibly know what the next instruction should be, since *it only just received* the branch instruction from memory!
+> 3. One possible solution is to <u>`stall immediately`</u> after we fetch a branch, waiting until the pipeline determines outcome of the branch and knows what instruction address to fetch from.
+
+- <u>Assumption</u>: we put in enough extra hardware so that we can 
+    - (1) Test registers.
+    - (2) Calculate the branch address.
+    - (3) Update the PC.
+    - During the ***second stage of the pipelining***.
+    -  The *lw* instruction, executed if branch fails, is stalled one extra 200 ps clock cycle before starting.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/FzaqGI4rm79LorFoREqIwGvCy6RlSd3weN3JmTOY6PAba7t7JUb_nXJ5dZdLIjBa3_pQXXXdI06p)
+#### *Impact of Performance of "Stall on Branch"*
+- Assume all instructions have a CPI of 1.
+- Branches are **17%** of the instructions executed in **SPECint2006**.
+- Since the other instructions run have a CPI of 1, and branches took one extra clock cycle for the stall, then we would see a **CPI** of **1.17** and hence a slowdown of 1.17 versus the ideal case.\
+&nbsp;
+- If we ***cannot resolve*** the branch in the ***second stage***, as is often the case for` longer pipelines`, then we'd see an even larger slowdown if we stall on branches.
+  - The cost of this option is too high for most computers to use and motivates a second solution to the control hazard.\
+&nbsp;
+- <u>Second solution:</u> Predict.
+   - This options does not show down the pipeline when you are correct.
+   - When you are wrong, however, you need to redo the load that was washed while guessing the decision.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/-C9JdS7vkSX98zjxEVXFUf0QspFEizwJL2M-rFcRd4WBAFBinEtziPnMXYBBfioFGhs60BWXW0YT)
+- <u>Simple prediction:</u> predict always that branches will be untaken.
+   - When you're right, the pipeline proceeds at full speed.
+   - Only when branches are taken does the pipeline stall.
+- <u> More sophisticated prediction:</u> 
+  - Have some branches predicted as taken.
+  - Some as untaken.
+  - **`Dynamic branch predictors`** can correctly predict branches with more than 90% accuracy.
+
+## 4.6 Pipelined Datapath and Control
+- We must separate the datapath into five pieces, with each piece named corresponding to a stage of instruction execution.
+   1. **IF: Instruction fetch**.
+   2. **ID: Instruction decode and register file read**.
+   3. **EX: Execution or address calculation**.
+   4. **MEM: Data memory access**.
+   5. **WB: Write Back**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/UT9nD1O_zAvjE3UC2_BCWQPQIVtkHxOOUckF3VQHb2-qm8Xg99z6SL6mszPhUvDAdmO0z8pN_oWB)
+- There are two exceptions to this `left-to-right flow` of instructions: 
+   - <u>The Write-Back stage</u>, which places the result back into the register file in the middle of the datapath.
+   -  <u> The selection of the next value from the PC</u>, choosing between the incremented PC and the branch address from the MEM stage.
+> Data flowing from from right to left does not affect the `current instruction`; these reverse data movements influence only `later instructions` in the pipeline.
+>  - The first one leads to **data hazard**.
+>  - The second leads to **control hazard**.
