@@ -335,4 +335,14 @@
    -  <u> The selection of the next value from the PC</u>, choosing between the incremented PC and the branch address from the MEM stage.
 > Data flowing from from right to left does not affect the `current instruction`; these reverse data movements influence only `later instructions` in the pipeline.
 >  - The first one leads to **data hazard**.
->  - The second leads to **control hazard**.
+>  - The second one leads to **control hazard**.
+
+#### *Combining Datapaths*
+![enter image description here](https://lh3.googleusercontent.com/4Ao4ICfjo_JEtCIg-2UTMhzVxhhSLXeNJChtuyWuk9UYKO66GcxWdw0vRtBl31nEULEkKo3pv6Mi)
+- The instruction memory is used during only one of the five stages of an instruction, allowing it to be shared by following instructions during the other four stages.
+   - To retain the value of an `individual instruction` for its other four stages, the value read from **instruction memory** must be ***saved*** in a **register**.
+> Similar arguments apply to every pipeline stage, so we must place registers wherever there are <u>dividing lines</u> between stages.
+
+![enter image description here](https://lh3.googleusercontent.com/1zlkfJZQ7-70yG3CIgcSKohQulqP5FeQHMzImaVhd2f4h-l7rRPVoHa03QIFZxX66SzCpfLto7FP)
+- <u> Note 1: </u> All instructions advance during each clock cycle from one **pipeline register** to the next.
+- <u> Note 2: </u> The registers are named for the two stages separated by that register.
