@@ -154,14 +154,28 @@
 > ***Simplicity favors regularity pays off here in specifying control.***
 #### *Adding ALU Control and RegDst*
 ![enter image description here](https://lh3.googleusercontent.com/WcmQQBtZ7mzpFx9n7hhSeWTQS70N_jgiSTdesMPKKEVF6KUx8XWI1-ckl-zblqntI-I-Kvul4bqh)
-#### *Seven Control Signals [4 Muxes]*
+#### *The Nine Control Signals*
 ![enter image description here](https://lh3.googleusercontent.com/YsGTcE0jvg3pb96cMJ8lHZR71mf1TWAGMYVxgmX3NCcWeqW8BcLnO62UP0U4y8-Ul6KoSiWk1Mct)
-- The control unit can set all but one of the control signals based ***`solely`*** on the ***`opcode`*** of the instruction.
+- **<u>The main control unit</u>:** can set all but one of the control signals based ***`solely`*** on the ***`opcode`*** of the instruction.
   - The exception is **PCSrc**.
   - That control line should be *asserted* if 
      - (1) The instruction is *branch on equal* (a decision that the control unit can make).
      - (2) The Zero output of the ALU, which is used for equality comparison, is asserted.
-     - To generate the PCSrc signal, we will need to **AND together** a signal from the control unit, which we call **Branch**, with the **Zero signal** out of the ALU.
+     - To generate the PCSrc signal, we will need to **AND together** a signal from the control unit, which we call **Branch**, with the **Zero signal** out of the ALU.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/odJSohl-i7WL5iFocmkdJKkggaQuDMTEETf8M9vxEJp1Yj1I_yvY_-X917JbFpVK4Yy76by_F9my)
+![enter image description here](https://lh3.googleusercontent.com/Ys9biP6kUFJg4I3t-X3LJIKLEq13c70Ux11WrF6MZl8063Ii9lyqt7liiTSIZy7DJHQQt9d9pr0H)
+
+#### *Operation of the Datapath*
+
+    R-type/ R-format
+![enter image description here](https://lh3.googleusercontent.com/x0bxZxHuopGJlsgRrpxtwmcQqauYQn39t7mjx_Ib3SnQgvwZGoNn_84UfSwi2q3syeX2j8UasdDN)
+- Instruction: **add \$t1,\$t2,\$t3**.
+1. The instruction is fetched, and the PC is incremented.
+2. Two registers, **\$t2** and **\$t3**, are read from the register file; also, the main control unit computes the control lines during this step.
+3. The ALU operates on the data read from the register file, using the function code (bits 5:0, which is the funct field, of the instruction) to generate the ALU function.
+4. The result from the ALU is written into the register file using bits 15:11 of the instruction to select the destination register ($t1).
 
 ## 4.5 An Overview of Pipelining
 - **Pipelining** is an implementation technique in which multiple instructions are `overlapped in execution`.
