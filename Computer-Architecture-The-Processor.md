@@ -3,9 +3,33 @@
 ### An Overview of the Implementation
 - For every instruction, the first two steps are identical:
   1. Send the *program counter* (PC) to the memory that contains the code and fetch the instruction from that memory.
-  2. Red one or two registers, using *`fields of the instruction`* to select the *`registers to read`*. For the load word instruction, we need to read only one register, but most instructions require reading two registers.
+  2. Read one or two registers, using *`fields of the instruction`* to select the *`registers to read`*. 
+     - For the load word instruction, we need to read only one register, but most instructions require reading two or more registers.
 
-## 4.2 Building a Datapath
+
+## 4.2 Logic Design Conventions
+- The **datapath elements** in the MIPS implementation consist of two different types of **logic elements**:
+  1. Elements that operate on **data values**.
+     - These elements are all `combinational`, which means that their outputs depend only on the current inputs.
+     -  Given the same input, a combinational element always produces the same output.
+     - The **`ALU`** is an example because it has no internal storage.
+  2. Elements that contain **state**.
+     - These elements are all `state elements`, because, if we pulled the power plug on the computer, we could restart it accurately by loading the state elements with the values they contained before we pulled the plug.
+      - The **`instruction, data memories and registers`** are examples.
+      - A state element has at ***least two inputs and one output***.
+      - The <u>required inputs</u> are the (1) `data value to be written` into the element and the (2) `clock` which determines when the data value is written.
+      - The <u>output</u> from a state element provides the `data value that was written` in an earlier clock cycle.
+      - For registers and memories, the clock is used to determine when the state element should be written.
+      - A state element can be read at any time.
+
+### Clocking Methodology
+- A **clocking methodology** defines when signals can be read and when they can be written.
+> It is important to specify the timing of reads and writes, because if a signal is written at the same time it is read, the value of the read could correspond to the (1) `old value`, (2) `the newly written value`, (3) `or even some mix of the two`.
+> > A clocking methodology is designed to make hardware ***predictable***.
+- For ***simplicity***, we will assume an ***edge-triggered*** clocking methodology.
+  - It means that any values stored in a sequential logic element are updated only on ***clock edge***, `which is a quick transition from low to high or vice versa`. 
+
+## 4.3 Building a Datapath
 - **Datapath element:** a **`unit`** used to operate on or hold data within a processor. 
    - In the MIPS implementation, the datapath elements include the 
       - Instruction and data memories.
@@ -91,3 +115,20 @@
 - **<u>For load word and store word instructions</u>** , we use the ALU to compute the memory address by addition.
 - **<u> For the R-type instructions</u>**, the ALU needs to perform one of the five actions (AND, OR, subtract, add or set on less than), depending on the value of the `6-bit funct` (or function) field in the low-order bits of the instruction.
 - **<u>For branch equal</u>**, the ALU must perform a subtraction.
+
+## 4.5 An Overview of Pipelining
+- **Pipelining** is an implementation technique in which multiple instructions are `overlapped in execution`.
+- As long as we have separate resources for each stage, we can pipeline the tasks.
+- If all the stages take about the same amount of time and there is enough work to do, then the speed-up due to pipelining is equal to the ***number of stages*** in the pipeline.\
+&nbsp;
+- MIPS instructions classically take five steps:
+   1. Fetch instructions from memory.
+   2. Read registers while decoding the instruction. The regular format of MIPS instruction allows reading and decoding to occur simultaneously.
+   3. Execute the operation or calculate an address.
+   4. Access an operand in data memory.
+   5. Write the result into the register.
+
+### Example
+![enter image description here](https://lh3.googleusercontent.com/kSKtn8yxLLhdFPpeOJkqCjHeXyeOAX7I-w1znDf-54GZje7jcGzVP5tKZIYc04mt1SIy5Zetixte)
+![enter image description here](https://lh3.googleusercontent.com/D5eNx23J4icMmpTBswLHquW_LM_vASSEiRBpIw3TxAMYKe7kBmroaWSP1hXWnwHdqmYZUVcvFRfU)
+![enter image description here](https://lh3.googleusercontent.com/rERI-qj1zkNMhnNVvgk4wQJgQjFNwXr1qLF0yFT5J7Bpz76aFUkoPUlvYNfFtWGgy4PtgFXs2NZu)
