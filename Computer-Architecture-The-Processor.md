@@ -199,10 +199,17 @@
  
 
 ## 4.5 An Overview of Pipelining
-- **Pipelining** is an implementation technique in which multiple instructions are `overlapped in execution`.
+- **Pipelining** is an **implementation technique** in which `multiple instructions` are `overlapped in execution`.
+- At this point all steps - called ***stages*** in pipelining - are operating ***concurrently***.
 - As long as we have separate resources for each stage, we can pipeline the tasks.
-- If all the stages take about the same amount of time and there is enough work to do, then the speed-up due to pipelining is equal to the ***number of stages*** in the pipeline.\
+- If:
+   - All the stages take about the same amount of time.
+   - There is enough work to do, then the speed-up due to pipelining is equal to the ***number of stages*** in the pipeline.\
 &nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/eZ4ziisRaCy2NU3IFMjYGFnEO-xaNocSvxM_qibL9d-H1qcmuUQet3xGworIbD4DFQYzxwCObgR3)
+> 20 loads would take about 5 times as long as 1 load, while 20 loads of sequential laundry takes 20 times as long as 1 load.
+> > Notice that at the beginning and end of workload in the pipelined versions in this figure, the pipeline is not completely full; this `start up` and `wind down` affects performance when the number of tasks is not large compared to the number of stages in the pipelines.
 - MIPS instructions classically take five steps:
    1. Fetch instructions from memory.
    2. Read registers while decoding the instruction. The regular format of MIPS instruction allows reading and decoding to occur simultaneously.
@@ -212,5 +219,20 @@
 
 ### Example
 ![enter image description here](https://lh3.googleusercontent.com/kSKtn8yxLLhdFPpeOJkqCjHeXyeOAX7I-w1znDf-54GZje7jcGzVP5tKZIYc04mt1SIy5Zetixte)
+![enter image description here](https://lh3.googleusercontent.com/VG_rZiNeRXK_Rz-XI1OILYBz38stArjsyc0jxhgEmOpO8lyU2VFVxPMUS2-zmMxlgydJRfXLnxcf)
 ![enter image description here](https://lh3.googleusercontent.com/D5eNx23J4icMmpTBswLHquW_LM_vASSEiRBpIw3TxAMYKe7kBmroaWSP1hXWnwHdqmYZUVcvFRfU)
 ![enter image description here](https://lh3.googleusercontent.com/rERI-qj1zkNMhnNVvgk4wQJgQjFNwXr1qLF0yFT5J7Bpz76aFUkoPUlvYNfFtWGgy4PtgFXs2NZu)
+- Moreover, even our claim of **fourfold** improvement for our example is not reflected in the total execution time for the three instructions.
+   - `It's 1400 ps vs 2400 ps`.
+   - Of course, this is because the **`number of instructions`** is **`not large`**.
+   - We could extend the previous figure to 1,000,003 instructions.
+   -  <u>In the pipelined example</u>: We could add 1,000,00 instructions; each instruction adds 200ps to the total execution time.
+      -  The total execution time would be 1,000,000 x 200 = 1,400 = 200,001,400 ps.
+   - <u> In the non-pipelined example</u>: We would add 1,000,000 instructions, each taking 800 ps.
+     - The total execution time would be 1,000,000 x 800 + 2,400 = 800,002,400 ps.
+   - Under these conditions, the ratio of `total execution times` for real programs on nonpipelined to pipelined processors is close to the ratio of `times between instructions`.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/I6kJ4aQKpVDhGQUcFlqCDcK7_Of23ejrfeoDXnQ5vyQdV8zxorlABqCrW-b1BLZ46aJKift5hJA-)
+
+> Pipelining improves performance by *increasing instruction throughput, as opposed to decreasing the execution time of an individual instruction*, but **instruction throughput** is the more important metric because real programs execute ***billions of instructions***.
