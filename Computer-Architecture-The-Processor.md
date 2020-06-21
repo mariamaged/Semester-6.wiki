@@ -172,10 +172,31 @@
     R-type/ R-format
 ![enter image description here](https://lh3.googleusercontent.com/x0bxZxHuopGJlsgRrpxtwmcQqauYQn39t7mjx_Ib3SnQgvwZGoNn_84UfSwi2q3syeX2j8UasdDN)
 - Instruction: **add \$t1,\$t2,\$t3**.
-1. The instruction is fetched, and the PC is incremented.
+1. The instruction is fetched from the instruction memory, and the PC is incremented.
 2. Two registers, **\$t2** and **\$t3**, are read from the register file; also, the main control unit computes the control lines during this step.
 3. The ALU operates on the data read from the register file, using the function code (bits 5:0, which is the funct field, of the instruction) to generate the ALU function.
 4. The result from the ALU is written into the register file using bits 15:11 of the instruction to select the destination register ($t1).
+***
+
+    Load Word
+![enter image description here](https://lh3.googleusercontent.com/xVQ5iysgXI6LnQ67sOMk74Egr555O2tn_Se_glL_pCf3IwvaqEuBkfiaK9Lei34L-5eIq299MHXh)
+- Instruction: **lw \$t1, offset(\$t2)**
+5. The instruction is fetched from the instruction memory, and the PC is incremented.
+6. The register **\$t2** is read from the register file; 
+7. The ALU computes the value of the sum of the value read from the register file and the sign-extended, lower 16 bits of the instruction (16 bit).
+8. The sum from the ALU is used as the address for the data memory.
+9. The data from the memory unit is written into the register file; the register destination is given by bits 20:16 of the instruction (**\$t1**).
+***
+
+    Branch on equal
+![enter image description here](https://lh3.googleusercontent.com/p5D8Z68PnsyS8eFffCtp-uXgD3prLXEI3kW-Hu0TqNVw37AgO9Mdd94ss_YixKOyO_yVoJNFv1NS)
+- Instruction: **beq \$t1, \$t2, offset**.
+1. The instruction is fetched from the instruction memory, and the PC is incremented.
+11. Two register, (**\$t1** and **\$t2**), are read from the register file.
+12. The ALU performs a subtract on the data values read from the register file. The value of PC + 4 is added to the sign-extended, lower 16 bits of the instruction (offset) shifted left by two; the result is the branch target address.
+13. The Zero result from the ALU is used to decide which adder result to store into the PC.
+
+ 
 
 ## 4.5 An Overview of Pipelining
 - **Pipelining** is an implementation technique in which multiple instructions are `overlapped in execution`.
