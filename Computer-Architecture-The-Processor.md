@@ -72,7 +72,7 @@
 
 #### Step 3: I-type Instructions
 - **Sign extend:** to increase the size of a data item by replicating the `high-order sign bit` of the original data item in the high-order bits of the larger, destination data item.
-- In addition, we will need a **`unit`** to **sign-extend** the 16-bit offset field in the instruction to a 32-bit signed value.
+- In addition, we will need a **unit** to **`sign-extend`** the `16-bit offset/constant` field in the instruction to a `32-bit signed value`.
 - The data memory must be written on store instructions; hence, data memory has:
     - Read and write control signals.
     - An address input.
@@ -108,7 +108,7 @@
 
 ### Creating a Single Datapath
 - This simple datapath will attempt to execute all instructions in ***one clock cycle***.
-   - This means that no datapath resource can be used **`more than once per instruction`**, so any element needed more than once must be **`duplicated`**.
+   - This means that **`no datapath resource`** can be used **`more than once per instruction`**, so any element needed more than once must be **`duplicated`**.
 
 > To share a datapath element between two different instruction classes, we may need to allow multiple connections to the input of an element, using a `multiplexor` and `control signal` to select among the multiple inputs.
 
@@ -121,9 +121,47 @@
 ![enter image description here](https://lh3.googleusercontent.com/I3u4hinISPoNPb4miSy4f4Eq6gKBhzTA_0e-YOMpkc1uBepuQc12fN7xnC1kVEOYe32LeVzerwvb)
 
 - Depending on the instruction class, the ALU will need to perform one of these first five instructions.
-- **<u>For load word and store word instructions</u>** , we use the ALU to compute the memory address by addition.
+- **<u>For load word and store word instructions</u>** , we use the ALU to compute the memory address by `addition`.
 - **<u> For the R-type instructions</u>**, the ALU needs to perform one of the five actions (AND, OR, subtract, add or set on less than), depending on the value of the `6-bit funct` (or function) field in the low-order bits of the instruction.
-- **<u>For branch equal</u>**, the ALU must perform a subtraction.
+- **<u>For branch equal</u>**, the ALU must perform a `subtraction`.\
+&nbsp;
+- We can generate the **4-bit ALU control input** using a small control unit that takes as inputs the **`function field of the instruction`** and a **`2-bit control field called ALUOp`**.
+  - Data transfer instructions take ALUOp: `add (00)`.
+  - Conditional branches take ALUOp: `sub (01)`.
+  - R-type/R-format instructions take: `determined by the operation encoded in funct field (10)`.\
+&nbsp;
+> This style of using multiple levels of **decoding**- that is the **main control unit** generates the ALUOp bits, which are then used as inputs the **ALU control** that generates the actual signals to control the ALU unit - is a common implementation.
+- <u>Advantage 1:</u> This can reduce the size of the main control unit.
+- <u>Advantage 2:</u> This increases the speed of the main control unit.
+  - Such optimizations are important, since the speed of the control unit is often critical to clock cycle time.
+
+#### *Truth Table*
+![enter image description here](https://lh3.googleusercontent.com/aEhzT4XUT74IujQF-JEqtglJnavh2xMDRwArQjemwMx27hwDW0jX7zrVM42HBCqfU0IIu-59hazr)
+> Since the truth table is `very large (256 entries)` and we don't care about the value of the ALU control for many of these input combinations, we show only the truth table entries for which the ALU control must have a specific value.
+
+#### Designing the Main Control Unit
+![enter image description here](https://lh3.googleusercontent.com/V0XloNQqXyNrjuVIeDjkcVmmvUrLn6NAkas3LJZM9UEyyeTSsc2KF4FeeuQtm7YuK4Q6OrrOtq9w)
+- There are several major observations about this instruction format that we will rely on:
+  - **The op field** is the called the **opcode** and is always contained in **bits 31:26**. We will refer to this as **Op[5:0]**.
+  - The two registers to be read are always specified by the **`rs`** and **`rt`** fields, at positions **`25:21`** and **`20:16`**. This is true for R-type instructions, branch equal, and store.
+  - The base register for load and store instructions is always in bit positions **`25:21`** (rs).
+  - The 16-bit offset for branch equal, load and store is always in positions **`15:0`**.
+  - The destination register is in one of two places. 
+      - For a load, it is in bit positions **`20:16 (rt)`**.
+      - While for an R-type instruction, it is in bit positions **`15:11 (rd)`**.
+      - Thus, we will to add a multiplexor to select which field of the instruction is used to indicate the register number to be written.
+
+> ***Simplicity favors regularity pays off here in specifying control.***
+#### *Adding ALU Control and RegDst*
+![enter image description here](https://lh3.googleusercontent.com/WcmQQBtZ7mzpFx9n7hhSeWTQS70N_jgiSTdesMPKKEVF6KUx8XWI1-ckl-zblqntI-I-Kvul4bqh)
+#### *Seven Control Signals [4 Muxes]*
+![enter image description here](https://lh3.googleusercontent.com/YsGTcE0jvg3pb96cMJ8lHZR71mf1TWAGMYVxgmX3NCcWeqW8BcLnO62UP0U4y8-Ul6KoSiWk1Mct)
+- The control unit can set all but one of the control signals based ***`solely`*** on the ***`opcode`*** of the instruction.
+  - The exception is **PCSrc**.
+  - That control line should be *asserted* if 
+     - (1) The instruction is *branch on equal* (a decision that the control unit can make).
+     - (2) The Zero output of the ALU, which is used for equality comparison, is asserted.
+     - To generate the PCSrc signal, we will need to **AND together** a signal from the control unit, which we call **Branch**, with the **Zero signal** out of the ALU.
 
 ## 4.5 An Overview of Pipelining
 - **Pipelining** is an implementation technique in which multiple instructions are `overlapped in execution`.
