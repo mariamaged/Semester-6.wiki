@@ -28,6 +28,15 @@
 > > A clocking methodology is designed to make hardware ***predictable***.
 - For ***simplicity***, we will assume an ***edge-triggered*** clocking methodology.
   - It means that any values stored in a sequential logic element are updated only on ***clock edge***, `which is a quick transition from low to high or vice versa`. 
+- Because only state elements can store a data value, any collection of combinational logic must have its `inputs` come from a `set of state elements` and `outputs` written into a `set of state elements`.
+  - <u>Inputs</u>: values that were written in a previous clock cycle.
+  - <u>Outputs</u>: values that can be used in a following clock cycle.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/fHndSOPezRToawJkx6nce3ZmRh33HdZWroQQPXfXqrcdZGqcFRuHT71TBE5-xpECd0cPYnNcpzPg)
+> The time necessary for the signals to reach state element 2 defines the length of the clock cycle.
+- If a state element is not updated on every clock, then an explicit **write control signal** is required.
+- Both the clock signal and the write control are inputs, and the state element is changed only when the (1) write control signal is **asserted** and (2) a clock signal occurs.
 
 ## 4.3 Building a Datapath
 - **Datapath element:** a **`unit`** used to operate on or hold data within a processor. 
@@ -41,7 +50,7 @@
 #### Step 1: Incrementing the Program Counter by 4
 ![enter image description here](https://lh3.googleusercontent.com/NwK2x4apqsW4ksot6heuLqshQEF0CweroMDSpIdh_hjh7GuoadwdJmUhP8HgN5Q-zamZb0WfJ4PH)
 ![enter image description here](https://lh3.googleusercontent.com/3dDDSdjmDGO_oUIM6qM2xgUAV6RHuwQGKC0JkuxzUFZRHh9kBs_nntbByt3BzYgNNfN1X40Aszy5)
-- The adder is a **computational circuit** and can be built from the **ALU** simply by wiring the **control lines** so that the control always specifies an add operation.
+- The adder is a **combinational circuit** and can be built from the **ALU** simply by wiring the **control lines** so that the control always specifies an add operation.
 
 #### Step 2: Reading the Registers
 - Let's consider **R-format instruction**, **R-type instructions** or **arithmetic-logical instructions**.
