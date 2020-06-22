@@ -3,18 +3,18 @@
 ### 17.1.1 Failure Modes
 
     Erroneous Data Entry
-- Some data errors to impossible to detect.
+- Some data errors are to impossible to detect.
    - For example, if a clerk mistypes one digit of your phone number, the data will still look like a phone number that *could* be yours.
-- On the other hand, if the clerk omits a digit from your phone number, then the data is evidently in error, since it does not have the form of a phone number.
-   - The principal technique for addressing data-entry errors is to (1) `write constraints` and (2) `triggers` that detect data believed to be erroneous.
+- On the other hand, if the clerk omits a digit from your phone number, then the data is `evidently in error`, since it does not have the form of a phone number.
+   - The principal technique for addressing data-entry errors is to (1) `write constraints` and (2) `triggers` that `detect` data believed to be erroneous.
 ***
 
     Media Failures
 - A **local failure** of a **disk**, one that changes only `a bit` or a `few bits`, can normally be detected by **parity checks** associated with the <u>sectors</u> of the disk.\
 &nbsp;
-- **Head crashes**, where the **entire disk** becomes ***unreadable***, are generally handled by one or both of the following approaches: 
-   1. Use one of the `RAID schemes`, so the lost disk can be restored.
-   2. Maintain an `archive`, a copy of the database on a medium such as `tape` or `optical disk`.
+- **Head crashes**, where the **entire disk** becomes **unreadable**, are generally handled by one or both of the following approaches: 
+   1. Use one of the `RAID schemes`, so the lost disk can be `restored`.
+   2. Maintain an `archive`, a `copy` of the database on a medium such as `tape` or `optical disk`.
       - The archive is <u>periodically created</u>, either <u>fully</u> or <u>incrementally</u>, and stored at a <u>safe distance</u> from the database itself.
    3. Instead of an archive, one could keep `redundant copies` of the database `on-line`, distributed among `several websites`.
 ***
@@ -40,7 +40,7 @@
    - Power loss.
    - Software errors.
 1. Since main memory is <u>volatile</u>, a power failure will cause the *`contents of main memory to disappear`*, along with the *`result`* of any *`transaction step`* that was kept only in main memory, rather than on (non-volatile disk).
-2. Similarly, a software error may overwrite part of main memory, possibly including values that were part of the state of the program.
+2. Similarly, a software error may *`overwrite part of main memory`*, possibly including values that were part of the state of the program.
 
 > When main memory is lost, the transaction state is lost; that is, we can no longer tell what `parts of the transaction`, including its `database modifications`, were made.
 > > Running the transaction again may not fix the problem.\
@@ -55,7 +55,7 @@
 
 > A transaction must execute atomically, that is, all-or-nothing and as if it were executed at an instant in time.
 - Assuring that transactions are ***executed correctly*** is the job of a ***`transaction manager`*** , a subsystem that performs several functions, including:
-   1. Issuing signals to the log manager so that necessary information in the form of "log records" can be stored on the log,
+   1. Issuing signals to the **`log manager`** so that necessary information in the form of "log records" can be stored on the log.
    2. Assuring that ***concurrently*** executing transactions do not interfere with each other in ways that introduce errors.\
 &nbsp;
 
@@ -71,13 +71,13 @@
    3. Individual tuples or objects.
 - In examples to follow, one can imagine that database elements are `tuples`, or in many examples, simply `integers`.
 - However, there are several good reasons in practice to use choice (2) - `disk blocks or pages` - as the database element. 
-   - In this way, ***buffer-contents*** become single elements, allowing us to avoid some serious problems with logging  and transactions that we shall explore periodically.
+   - In this way, ***buffer-contents*** become ***single elements***, allowing us to avoid some serious problems with logging  and transactions that we shall explore periodically.
    - `Avoiding` database elements that are `bigger than disk blocks` also prevents a situation where `part but not all of an element` has been placed in non-volatile storage when a `crash occurs`.\
 &nbsp;
 - A database has a **state**, which  is a value for each of its elements.
 - Intuitively, we regard certain states as **consistent**, and others as **inconsistent**.
    - **<u>Consistent states:</u>** satisfy all constraints of the database schema, such as `key constraints` and `constraints on values`.
-      - However, consistent states must also satisfy implicit constraints that are in the mind of a database designer.
+      - However, consistent states must also satisfy `implicit constraints` that are in the mind of a database designer.
       - The implicit constraints may be maintained by **triggers** that are part of the database schema.
       - But they might also be maintained only by **policy statements** concerning the database, or **warnings** associated with the user interface through which updates are made.
 
@@ -131,4 +131,84 @@
 
 - Observe that as long as all these steps execute, consistency of the database is preserved.
    -  If a system errors occurs `before OUTPUT(A)` is executed, then there is no effect to the database stored on the disk; it is as if *T* never ran, and consistency is preserved.
-   - However, if there is a system error `after OUTPUT(A)` but `before OUTPUT(B)`, then the database is left in an inconsistent state.
+   - However, if there is a system error `after OUTPUT(A)` but `before OUTPUT(B)`, then the database is left in an inconsistent state.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/GJZSlb2AMJtyeu9lbzzrk3GVrVY0U4QOTuGcI_T3lBEAZWJQKT6CNgXrpGboPQmyWypvotumhaSz)
+
+## 17.2 Undo Logging
+- **A log** is a **file** of ***log records***, each telling something about what some transaction has done.
+   - If log records appear in non-volatile storage, we can use them to restore the database to a consistent state after a system crash.
+   - Our first style of logging - *undo logging* - makes repairs to the database state by ***undoing*** the effects of transactions that may not have completed before the crash.
+
+### 17.2.1 Log Records
+- Imagine the log as a file opened for appending only.
+> As transactions execute, the ***log manager*** has the job of recording in the log each important event.
+- `One block` of the `log` at a time is filled with log records, each representing one of these events.
+- `Log blocks` are initially created in ***main memory*** and are allocated by the ***buffer manager*** like any other blocks the DBMS needs.
+- The `log blocks` are written to ***nonvolatile storage on disk*** as soon as it is feasible.\
+&nbsp;
+- There are several forms of log records that are used with each of the types of logging. These are:
+   - **\<START T>**: 
+       - This indicates that transaction *T* has begin.
+   - **\<COMMIT T>**: 
+       - Transaction *T* has `completed successfully` and will `make no changes to database elements`.
+       - Any changes to the database made by *T* should `appear on disk`.
+       - However, because we cannot control when the **buffer manager** chooses to copy blocks from main memory to disk, we cannot in general be sure that the changes are already in disk.
+       - If we insist that the changes already be on disk, this requirement must be enforced by the ***log manager***.
+  - **\<ABORT T>**: 
+       - Transaction *T* `could not complete successfully`.
+       - If Transaction *T* aborts, `no changes it made can have been copied to disk`, and it is the job of the transaction manager to 
+          1. Make sure that such changes never appear on disk.
+          2. Or that their effect on disk is cancelled if they do.
+   - **\<UPDATE T,X,V>**:
+      - Transaction *T* has changed database element *X*, and its former value was *v*.
+      - The change reflected by an update record normally occurs in memory, not disk, i.e., the log record is a <u>response</u> to a **WRITE** action into memory, not an **OUTPUT** action.
+
+### 17.2.2 The Undo-Logging Rules
+- An undo-log is sufficient to allow recovery from a system failure, provided ***transactions*** and the ***buffer manager*** obey two rule:
+   - Rule 1: If transaction *T* modifies database element *X*, then the log record of the form **\<UPDATE T,X,v>** must be written to disk *before* the new value of *X* is `written to disk`.
+   - Rule 2: If a transaction commits, then its **\<COMMIT T>** log record must be written to disk only *after* ***all database elements*** changed by the transaction have been written into disk, but as soon thereafter as possible.
+
+> The order of writing to disk:
+> 1. The log records indicating changed database elements.
+> 2. The changed database elements.
+> 3. The COMMIT log record.
+> - The order of **(1)** and **(2)** applies to each database elements *individually*.
+- In order to force log records to disk, the ***log manager*** needs a ***flush log [FLUSH LOG]*** command that tells the ***buffer manager*** to copy to disk any log blocks that:
+   - Have not previously been copied to disk.
+   - Have been changed since they were lost copied.
+
+***
+
+    Examples using Undo Logging
+  ![enter image description here](https://lh3.googleusercontent.com/cNVSmI2juCl1GlEZin-YyUXPSi4nKqc80hLSnzuovxlBNRjeDBgPhHjACZh1HVohGNFwy12ECOzw)
+- At **step (9)**, *A* and *B* cannot be copied to disk until the log records for the changes are on disk.
+   - Thus, at **step (8)** the log is flushed, assuring that these records appear on disk.
+   - Then, **steps (9)** and **step (10)** copy *A* and *B* to disk.
+   - The transaction manager requests these steps from the buffer manager in order to commit *T*.
+   - Finally, we must flush the log again again at **step (12)** to make sure that the **\<COMMIT>** record of the log appears on disk.
+
+> Notice that without writing this record to disk, we could have a situation where a transaction <u>has committed</u>, but for a long time a <u>review of the log</u> does not tell us that it <u>has committed</u>.
+> > That situation could cause strange behavior if there were a crash, because a transaction that appeared to the user to have completed a long time ago would then be undone and effectively aborted.
+
+### 17.2.3 Recovery Using Undo Logging
+- The first task of the recovery manager is to divide the transactions into:
+   - Committed transactions.
+   - Uncommitted transactions.
+***
+    Case 1
+
+ - If there is a log record **\<COMMIT T>**, then by undo rule 2, all changes made by transaction *T* were previously written to disk.
+    - Thus, *T* by itself could not have left the database in an inconsistent state when the system failure occured.
+***
+
+    Case 2
+  - Suppose that we find a **\<START T>** record on the log but not **\<COMMIT>**.
+     - Then, there could have been some changes to the database made by *T* that were written to disk before the crash, while other changes by *T* either  
+       - Were not made.
+       - Were made in the main memory buffers but not copied to disk.
+
+> In this case, *T* is an *incomplete transaction* and must be *undone*.
+> - That is, whatever changes *T* made must be reset to their previous value.
+> - Fortunately, undo log rule 1 
