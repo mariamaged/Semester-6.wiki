@@ -341,8 +341,65 @@
 ![enter image description here](https://lh3.googleusercontent.com/4Ao4ICfjo_JEtCIg-2UTMhzVxhhSLXeNJChtuyWuk9UYKO66GcxWdw0vRtBl31nEULEkKo3pv6Mi)
 - The instruction memory is used during only one of the five stages of an instruction, allowing it to be shared by following instructions during the other four stages.
    - To retain the value of an `individual instruction` for its other four stages, the value read from **instruction memory** must be ***saved*** in a **register**.
-> Similar arguments apply to every pipeline stage, so we must place registers wherever there are <u>dividing lines</u> between stages.
+> Similar arguments apply to every pipeline stage, so we must place <u>registers</u> wherever there are <u>dividing lines</u> between stages.
 
 ![enter image description here](https://lh3.googleusercontent.com/1zlkfJZQ7-70yG3CIgcSKohQulqP5FeQHMzImaVhd2f4h-l7rRPVoHa03QIFZxX66SzCpfLto7FP)
 - <u> Note 1: </u> All instructions advance during each clock cycle from one **pipeline register** to the next.
 - <u> Note 2: </u> The registers are named for the two stages separated by that register.
+***
+    Load Instruction
+![enter image description here](https://lh3.googleusercontent.com/7y5UJuENDRZxZbfQMXSNh6TFmP2W6xIZcNoxm3OsszM0qP8ZetNZw0qBxxqK2WsTC4BIc5KP9jLs)
+![enter image description here](https://lh3.googleusercontent.com/SHXwoB4fwMmvHXdqMyEk6RC7xZLN1rsSLf2k70QCwhj0ovq3aOpL-JEvtyts-emJCWjcmeiYr4V6)
+![enter image description here](https://lh3.googleusercontent.com/rauPe2qULsDyMMIVZ7DzF7WRnzWDESzQQAre72aLBW_47IQ9XXsqZ4mTVIFsZKA78iteS27Pup6m)
+![enter image description here](https://lh3.googleusercontent.com/9VqczAKvvzysGpi4pK6DioeTEtET9b0G0yzNYMLwYMuMD86nDV0NhBJt_WFq9mZeSOUoFXoeshyc)
+
+1. <u>Instruction fetch</u>
+   - The **instruction** is fetched from memory using the address in the PC and then `is placed in the IF/ID pipeline register`.
+   - The **PC** is incremented by **4** and then written back into the PC to be ready for the next clock cycle.
+   - This **incremented address** is `also saved in the IF/ID pipeline register in case it is needed later for an instruction, such as beq`.
+   - The computer cannot know which type of instruction is being fetched, so it must prepare for any instruction, passing potentially needed information down the pipeline.
+2. <u> Instruction decode and register file read</u>
+   - The bottom portion shows the **instruction portion** of the **IF/ID pipeline register** supplying the:
+       - 16-bit immediate field, which is sign-extended to 32 bits.
+       - The register numbers to read the two registers.
+       - ***All three values*** are stored in the ID/EX pipeline register.
+       - ***Along with the incremented PC***.
+3. <u> Execute or address calculation</u> 
+     - The load instruction reads the contents of register 1 and the sign-extended immediate from the ID/EX pipeline register and `adds them using the ALU`.
+     - The sum is placed in the **EX/MEM pipeline register**.
+4. <u>Memory access</u>:
+   - The top portion shows the load instruction reading the data memory using the address from the **EX/MEM pipeline register** and loading the data into the **MEM/WB pipeline register**.
+5. <u>Write back</u>:
+   - The bottom portion shows the final step: reading the data from the **MEM/WB pipeline register** and writing it into the register file in the middle of the figure.
+
+***
+
+    Store Instruction
+![enter image description here](https://lh3.googleusercontent.com/uNgMIKbPZmc5CGZ6QYg28t5gvmAWeC0n9CaT4TBi9WOvyDqs2hT27TJdeXUEYPZnsjEUvJp1yiUl)
+
+1. <u> Instruction fetch</u>:
+   - The **instruction** is fetched from memory using the address in the PC and then `is placed in the IF/ID pipeline register`.
+   - This stage occurs before the instruction is identified.
+   - The **PC** is incremented by **4** and then written back to the PC to be ready for the next clock cycle.
+   - This **incremented PC** is `also saved in the IF/ID pipeline register, in case it is needed later for an instruction, such as beq`.
+2. <u>Instruction decode and register file read</u>:
+      - The bottom portion shows the **instruction portion** of the **IF/ID pipeline register** supplying the:
+       - 16-bit immediate field, which is sign-extended to 32 bits.
+       - The register numbers to read the two registers.
+       - ***All three values*** are stored in the ID/EX pipeline register.
+       - ***Along with the incremented PC***.
+       - `These first two stages are executed by all instructions, since it is too early to know the type of the instruction`.
+3. <u> Execute and address calculation</u>
+   - The effective address is placed in placed in **EX/MEM pipeline register**.
+4. <u> Memory access</u>:
+   - The top portion shows the data being written to memory.
+   - Note that the register containing the data to be written was read in an earlier stage and stored in **ID/EX pipeline register**.
+   - The only way to make the data available during the MEM stage is to place the data into the **EX/MEM pipeline register** in the EX stage, just as we stored the effective address into **EX/MEM pipeline register**.
+5. <u> Write back</u>  
+     - For this instruction, nothing happens in the write-back stage.
+     - Since every instruction behind the store is already in progress, we have no way to accelerate those instructions.
+     - Hence, an instruction passes through a stage `even though there is nothing to do`, because the later instructions are already progressing at the maximum rate.
+***
+> <u> Note:</u> Just as `store` passed the **register contents** from the ID/EX to the EX/MEM pipeline registers for use in the MEM stage, `load` must pass the the **register number** from the ID/EX through EX/MEM to the MEM/WB pipeline registers for use in the WB stage.
+
+
