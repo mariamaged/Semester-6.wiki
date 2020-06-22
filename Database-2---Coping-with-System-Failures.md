@@ -211,4 +211,42 @@
 
 > In this case, *T* is an *incomplete transaction* and must be *undone*.
 > - That is, whatever changes *T* made must be reset to their previous value.
-> - Fortunately, undo log rule 1 
+> - Fortunately, undo log rule 1 assures that if *T* changed *X* on disk before the crash, then there will be a <UPDATE T, X, v> record on the log, and that record will have been copied to disk before the crash.
+> - Thus, during recovery, we must write the value *v* for a database element *X*.
+
+- **<u>Note:</u>** since there may be several uncommitted transactions in the log, and there may even be several uncommitted transactions that modified *X*, we have to be systematic about the order in which we restore values.
+   - Thus, the recover manager, must **`scan the log from the end (i.e., from the most recently written record to the earliest written)`**.
+   - As it travels, it remembers all those transactions for which it has seen a **\<COMMIT T>** record or an an **\<ABORT T>** record.\
+&nbsp;
+- As it travels backwards, if it sees a record <T, X, v>:
+1. If *T* is a transaction whose COMMIT record has been seen, then do nothing.
+   - T is committed and must not be undone.
+2. Otherwise, *T* is an incomplete transaction, or an aborted transaction.
+   - The recovery manager must change the value of *X* in the database to *v*, in case *X* had been altered just before the crash.
+
+- After making these changes, the recovery manager must write a log record **\<ABORT T>** for each incomplete transaction *T* that was previously aborted, and then flush the log.
+***
+
+    Example with recovery manager
+
+1. The crash occurs after **step (12)**.
+   - Then, the **\<COMMIT T>** record reached disk before the crash.
+   - When we cover, we do not undo the results of *T*, and all log records concerning *T* are ignored by the recovery manager.\
+&nbsp;
+2. The crash occurs between **steps (11) and (12)**.
+   - [CASE 1] --> It is possible that the log record containing the **\<COMMIT T>** got flushed to disk; for instance, the buffer manager may have needed the buffer containing the end of the log for another transaction. `If so, then the recovery is the same as in case (1) as far as T is concerned`.
+   - [CASE 2] --> However, if the **COMMIT** record never reached disk, then the recovery manager considers *T* incomplete.
+     - When it scans the log backwards, it comes first to the record **<T, B, 8>**. It therefore stores 8 as the value of B on disk.
+     - It then comes to the record **<T, A, 8>** and makes *A* have value 8 on disk. 
+     - Finally, the record **\<ABORT T>** is written to the log, and the log is flushed.\
+&nbsp;
+3. The crash occurs between **steps (10) and steps (11)**.
+    - Now, the COMMIT record surely was not written, so *T* is incomplete and is undone as in case (2).
+4. The crash occurs between **steps (8) and steps (10)**.
+   - Again, *T* is undone.
+   - In this case, the change to *A* and/or *B* may not have reached disk.
+   - Nevertheless, the proper value, 8, is restored for each of these database elements.
+5. The crash occurs prior to **step (8)**.
+   - Now, it is not certain whether any of the log records concerning *T* have reached disk.
+   - However, we know by undo log rule 1 that if the change to *A* and/or *B* reached disk, then the corresponding log record reached disk.
+   - Therefore, if there were changes to *A* and/or *B* made by on disk by *T*, then the corresponding log record will cause the recovery manager to undo those changes.
