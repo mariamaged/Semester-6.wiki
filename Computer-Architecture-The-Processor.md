@@ -376,6 +376,7 @@
 
     Store Instruction
 ![enter image description here](https://lh3.googleusercontent.com/uNgMIKbPZmc5CGZ6QYg28t5gvmAWeC0n9CaT4TBi9WOvyDqs2hT27TJdeXUEYPZnsjEUvJp1yiUl)
+![enter image description here](https://lh3.googleusercontent.com/sKxOQKlW77qSRnTV2CmR2eHVsGwcJD8do9dtKlkv2K2YNtGZ_j-n4LtwjmRShT531cPfgpGJyqGu)
 
 1. <u> Instruction fetch</u>:
    - The **instruction** is fetched from memory using the address in the PC and then `is placed in the IF/ID pipeline register`.
@@ -402,4 +403,45 @@
 ***
 > <u> Note:</u> Just as `store` passed the **register contents** from the ID/EX to the EX/MEM pipeline registers for use in the MEM stage, `load` must pass the the **register number** from the ID/EX through EX/MEM to the MEM/WB pipeline registers for use in the WB stage.
 
+![enter image description here](https://lh3.googleusercontent.com/XfppHaK0iweeV8jQfB1IiCx7YmjxBUH36xNgW9TCsb3Xf8aInfzsSLrHaL6MtmBfrH71iX6Za5dR)
 
+#### *Graphically Representing Pipelines*
+1. *Multiple Clock Cycle Pipeline Diagram*.
+   - They are simpler but do not contain all the details.
+   - Time advances from left to right across the page in these diagrams.
+   - Instructions advance from the top to the bottom of the page.
+   - A representation of the **`pipeline stages`** is placed in each portion along the instruction axis, occupying the proper clock cycles.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/CJvz2LEr3_7uFRLiGchf2_Nr_Jiq3Xh0f4o4DuRta3yKMfHMlgsEx1e9DMu5E84rL1WKgxUe_6sB)
+2. *Single Clock Cycle Pipeline Diagram*.
+    - Shows the state of the entire datapath during a **`single clock cycle`**.
+    - Usually all **`five instructions`** in the pipeline are identified by labels above their respective pipeline stages.
+    - We use this type of figure to show the ***details*** of what is happening during the pipeline during **`each clock cycle`**.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/lalbPfL7B6kpH1dliyN8lIKlRbbMB-T84eOiCDcQp6nJKkbF-eV73GeQeSHTofbb_g-NXb7UYf6o)
+
+#### *Comparison*
+![enter image description here](https://lh3.googleusercontent.com/UOi9t44LKY-A8hRXgHI-x2FJ2GphGMJ5cmRwKdp983n8Wyp3rOb7QC6p0kHFSagpTdOiugBi9QkG)
+
+#### Pipelined Control
+- To specify control for the pipeline, we need only set the **control values** during **each pipeline stage**.
+- Because each control line is associated with a **component active** in only a **single pipeline stage**, we can divide the control lines into five group according to the pipeline stage:
+   1. *Instruction fetch*.
+        - The control signals to read instruction memory and to write the PC are always asserted, so there is no specific control in this pipeline stage.
+  2. *Instruction decode/ register file read*.
+     - The `same thing` happens at every `clock cycle`, so there is no optional control lines to set.
+  3. *Execution/address calculation*.
+     - The signals to be set are **RegDst**, **ALUOp**, **ALUSrc**.
+     - Respectively, these signals select the Result register, the ALU operation, and either Read data 2 or a sign-extended immediate from the ALU.
+  4. *Memory access*.
+     - The control lines set in this stage are **Branch**, **MemRead** and **MemWrite**.
+     - The branch equal, load and store instructions set these signals respectively.
+   5. *Write-back*.
+      - The two control lines are:
+         -  **MemtoReg**, which decides between sending the ALU result or the memory value to the register file.
+        - **RegWrite**, which writes the chosen value.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/BqHMEqozKWA5glY-B2rp-dQKtQCiNNaVqc1MIByZdp6_0zAesIKnZzyRsIBIi1T6UW7IWSy-bXf6)
