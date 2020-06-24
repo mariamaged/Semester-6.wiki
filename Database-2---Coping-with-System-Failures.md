@@ -250,3 +250,34 @@
    - Now, it is not certain whether any of the log records concerning *T* have reached disk.
    - However, we know by undo log rule 1 that if the change to *A* and/or *B* reached disk, then the corresponding log record reached disk.
    - Therefore, if there were changes to *A* and/or *B* made by on disk by *T*, then the corresponding log record will cause the recovery manager to undo those changes.
+
+### 17.2.4 Checkpointing
+- We might imagine that we could delete the log prior to a **COMMIT** log, but sometimes we cannot.
+   - The reason is that often `many transactions` execute `at once`.
+   - If we truncated the log after one transaction committed, log records pertaining to some other active transaction *T* might be lost and could not be used to undo *T* if recovery were unnecessary.\
+  &nbsp;
+  - In a simple checkpoint,
+     1. Stop accepting new transactions.
+     2. Wait until all currently active transactions commit or abort and have written a COMMIT or ABORT on the log.
+     3. Flush the log to disk.
+     4. Write a log record **\<CKPT>**.
+     5. Flush the log again.
+     6. Resume accepting transactions.
+
+> Any transaction that executed prior to the checkpoint will have finished, and by rule U2 its changes will have reached the disk.
+> > Thus, there will be no need to undo any of these transactions during recovery.
+> - During a **`recovery`**, we scan the log backward from the end, `identifying incomplete transactions`.
+> - However, when we find a **\<CKPT>** record, we know that we have seen all the incomplete transactions.
+> - Thus, there is no need to scan prior to the **\<CKPT>**, and in fact the log before that point can be **`deleted`** or **`overwritten`** safely.
+***
+
+    Example 17.4
+![enter image description here](https://lh3.googleusercontent.com/hM0pU9bGDcSd4ET3QhJVAvwEER_qsnZxkvFBSYaUcExzWI47yAk6L8xwnHpmnZdzQajI51DZx_p_)
+![enter image description here](https://lh3.googleusercontent.com/x8JQVwPDLhsc6XmQcR9VyXK9Ir0nx-HDQo2dfblxnq8qTePhzRWzGAPULTib5wNXfqvvPgkyg_qm)
+- At this time, we decide to do a checkpoint.
+- Since `T1` and `T2` are the active (incomplete transactions), we shall have to wait until they complete before writing the **\<CKPT>** record on the log.\
+&nbsp;
+- For the possible extension:
+   - Suppose a crash occurs.
+   - Scanning the log from the end, we identify *T3* as the only incomplete transaction, and restore *E* and *F* to their former values *25* and *30*.
+   - When we reach the **\<CKPT>** record, we know there is no need to examine prior log records and the restoration of the database state is complete.
