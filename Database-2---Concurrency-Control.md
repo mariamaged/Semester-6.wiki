@@ -227,4 +227,59 @@
     Cyclic Precedence Graph
 ![enter image description here](https://lh3.googleusercontent.com/TB0oGBQpU9BRyi51eaSH0bai0Pkt1UZRZx5i_nmpFmVpgZej2JnUguOn_0VS-f-KRnxC56dzsM_a)
 ![enter image description here](https://lh3.googleusercontent.com/mMi2jWI2uuA23QGoH5spxzvihCfGzAro93ZklJiJPHcALVr7u7BzQf84CG24Gl9iFbSYwnBMEonw)
+- It differs from the previous schedule in that <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;r_2(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;r_2(B)" title="r_2(B)" /></a> has been moved forward `three positions`.
+- Examination of these actions involving *A* still give us only the precedence <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_2&space;<_S&space;T_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_2&space;<_S&space;T_3" title="T_2 <_S T_3" /></a>.
+- However, when we examine *B* we get not only <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_1&space;<_S_1&space;T_3" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_1&space;<_S_1&space;T_3" title="T_1 <_S_1 T_3" /></a>  [because <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;r_1(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;r_1(B)" title="r_1(B)" /></a> and <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;w_1(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;w_1(B)" title="w_1(B)" /></a> appear before <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;w_2(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;w_2(B)" title="w_2(B)" /></a>].
+- But also <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_2&space;<_S_1&space;T_1" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_2&space;<_S_1&space;T_1" title="T_2 <_S_1 T_1" /></a> [because <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;r_2(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;r_2(B)" title="r_2(B)" /></a> appears before <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;w_1(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;w_1(B)" title="w_1(B)" /></a>].
+
+> We conclude that S1 is **not conflict-serializable**.
+***
+![enter image description here](https://lh3.googleusercontent.com/l6U3HsvZQ3B6OKG4aPDhvTn8by6hdNWWY00WJ4BDJWxkXVVRpjrCOq8cgIsH30_03yH_2NLpLxT9)
+
+## 18.3 Enforcing Serializability by Locks
+> Intuitively, a **transaction** obtains **locks** on **database elements** it **accesses** to **prevent** other transactions from accessing these elements at `roughly the same time` and thereby incurring the risk of unserializability.
+
+### 18.3.1 Locks
+![enter image description here](https://lh3.googleusercontent.com/3lkPRSwGKsmUJmLu9_YsXKejbjslzdsDt5y-hYzG9QoZ0_LIquL0K5dnt88aiyKf1_as5GRfO_c9)
+- Ideally, a `scheduler` would ***forward a request*** if and only if its execution cannot possibly lead to an ***inconsistent database state*** after all active transactions commit or abort.
+    - A `locking scheduler`, like most types of schedulers, instead enforces (1) conflict serializability, which is a more stringent condition than (2) correctness, or even than (3) serializability.
+- When a scheduler uses locks, transactions must request and release locks, in addition to reading and writing database elements.
+  - The use of locks must be proper in two senses:
+     1. One applying to the structure of transactions.
+     2. The other applying to the structure of schedules.\
+&nbsp;
+- ***Consistency of Transactions***: Actions and locks must relate in the expected ways:
+  1. A transaction can only read or write an element if it previously was granted a lock on that element and hasn't yet released the lock.
+  2. If a transaction locks an element, it must later unlock that element.
+- ***Legality of Schedules***: Locks must have intended meaning:
+    1. No two transactions may have locked the same element without one having first released the lock.
+
+#### *New Notation*
+- <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;l_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;l_i(X)" title="l_i(X)" /></a>: Transaction <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_i" title="T_i" /></a> requests a lock on a database element *X*.
+- <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;u_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;u_i(X)" title="u_i(X)" /></a>: Transaction <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_i" title="T_i" /></a> releases ("unlocks") its lock on database element *X*.\
+&nbsp;
+- Thus, the consistency of transactions for transactions can be states as:
+   - Whenever a transaction <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;T_i" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;T_i" title="T_i" /></a> has an action <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;r_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;r_i(X)" title="r_i(X)" /></a> or <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;w_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;w_i(X)" title="w_i(X)" /></a> , then there is a previous action <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;l_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;l_i(X)" title="l_i(X)" /></a> with no intervening action <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;u_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;u_i(X)" title="u_i(X)" /></a>.
+   - And there is a subsequent <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;u_i(X)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;u_i(X)" title="u_i(X)" /></a> action.
+***
+
+    Example 18.10
+- Let us consider the two transactions *T1* and *T2* that we introduced before.
+- Recall that:
+   -  *T1* adds 100 to a database element *A and B*.  
+   - While *T2* doubles them.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/KW9JzSOWImMV-omxapd0T5_pU9PEdgfpI6MN3my2m7sM7YV_OBwtoc8aIJmla8z58709CuMvSm9T)
+- Each of these transactions is consistent.
+  - They each release the locks on *A* and *B* that they take.
+  - Moreover, they each operate on *A* and *B* only at steps where they have previously requested a lock on that element and have not yet released the lock.\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/IMURAy14zdNGgG6YpNvTqtdYqs7IJXev2Vf9Je2tfSmtulQxt_oGaB0EiTujmi_r0z6PrjiZr62_)
+- This is a **legal** schedule of these two schedules.
+  - The schedule is legal because the two transactions never hold a lock on *A* at the same time, and likewise for *B*.
+  - Specifically, *T2* does not execute <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;l_2(A)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;l_2(A)" title="l_2(A)" /></a> until after *T1* executes <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;u_1(A)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;u_1(A)" title="u_1(A)" /></a>.
+  - And, *T1* does not execute <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;l_1(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;l_1(B)" title="l_1(B)" /></a> until after *T2* executes <a href="https://www.codecogs.com/eqnedit.php?latex=\inline&space;u_2(B)" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\inline&space;u_2(B)" title="u_2(B)" /></a>.
+
 
