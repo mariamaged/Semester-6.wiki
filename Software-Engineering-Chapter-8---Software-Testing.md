@@ -105,7 +105,7 @@
 > In practice, the testing process usually involves a mixture of manual and automated testing.
 - <u>In manual testing</u>, a tester runs the programs with some test data and compares the results to their expectations.
    - They note and report discrepancies to the program developers.
-- <u>In automated testing, the tests are encoded in a program that is run each time the system under development is tested.
+- <u>In automated testing</u>, the tests are encoded in a program that is run each time the system under development is tested.
    - This is faster than manual testing, especially when it involves ***regression*** testing - re-running previous tests to check that changes to the programs have not introduced new bugs.
 
 > Unfortunately, testing can never be completely automated as automated tests can <u>only</u> check that a program does what is supposed to do.
@@ -113,3 +113,72 @@
 >  - Or to test that a program does not have unanticipated side effects.
 
 ## 8.1 Development Testing
+- Case 1:
+   - Some development processes use programmer/tester pairs where each programmer has an associated tester who develops tests and assists with the testing process.
+- Case 2:
+   - For critical systems, a more formal process may be used, with a **separate testing group** within the development team.
+   - The group is responsible for developing tests and maintaining detailed records of test results.\
+&nbsp;
+- There are three stages of development testing:
+1. ***Unit testing*** --> where **`individual program units`** or object classes are tested.
+   - Unit testing should focus on testing the functionality of `objects` or `methods`.
+2. ***Component testing*** --> where **`several individual units`** are integrated to create **`composite components`**.
+   - Component testing should focus on testing the **`component interfaces`** that provide access to the **`component functions`**.
+3. ***System testing*** --> where some or all of the components in a system are integrated and the system is tested as a whole.
+   - System testing should focus on testing component interactions.\
+&nbsp;
+- Development testing is primarily a ***defect testing process***, where the aim of testing is to discover <u>bugs</u> in the software.
+   - It is therefore usually interleaved with ***debugging***- the process of locating problems with the code and changing the program to fix these problems.
+
+### 8.1.1 Unit testing
+- Individual functions or methods --> your tests should be `calls` to these `routines` with `different input parameters`.
+- Object classes --> you should design your tests to provide <u>coverage</u> of all of the features of the object.
+   - This means that you should test all operations associated with the object;
+   -  Set and `check the values of all attributes` associated with the object;
+   - And put the object into `all possible states`.
+   - This means that you should simulate all `events` that cause a `state change`.
+
+##### *Example*
+![enter image description here](https://lh3.googleusercontent.com/9WNBm-immEzJc59Jih-gH5HINPmnj60SFGnYAlKOGEph2D6PgmEgPVWJHXa_X6fMWqJdRPzxQkJm)
+- It has a single attribute, which is its identifier.
+   - This is a constant that is set when the weather station is installed,
+   - You therefore only need a test that checks if it has been properly set up.
+   - You need to define test cases for all of the methods associated with the object such as **reportWeather** and **reportStatus**.
+- Ideally, you should test methods in isolation, but, in some cases, **test sequences are necessary**.  
+   - For example, to test the methods that shuts down the weather station instruments (`shutdown`), you need to have executed the (`restart`) method.
+***
+- **Generalization** or **inheritance** makes object class testing more complicated.
+- You can't simply test an operation in the `class where it is defined` and assume that it will `work as expected` in `all of the subclasses` that inherit the operation.
+  - You therefore have to test the inherited operation `everywhere it is used`.
+***
+- To test the states of the weather station, you can use a `state model`.
+- Using this model, you identify sequences of `state transitions` that have to be tested and define `event sequences` to force those transitions.
+- Example of state sequences that should be tested in the weather station include:\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/adiQFNPiTSBYPeQ0jc4u1K9nKuMMl_9cRRV_9H1OQZAl8xdvhGiZyvi8b_GgvCFLE6KazJM_1An_)
+- Whenever possible, you should automate unit testing.
+   - In automated unit testing, you make use of a **test automation framework**, like ***JUnit*** to write and run your program tests.
+   - Unit testing frameworks provide **`generic test classes`** that you **`extend`** to create **`specific test cases`**.
+   - They can then run all of the tests that you have implemented and report, often through some graphical unit interface (GUI) on the success or otherwise of the tests.
+  - An entire test suite can often be run in a few seconds, so it is possible to execute all tests every time you make a change to the platform.
+- **An automated test** has three parts:
+   - *Setup part*, where you initialize the system with the test case, namely the inputs and expected outputs.
+   - *Call part*, where you call the object or method to be tested.
+   - *Assertion part* where you compare the result of the call with the expected result.
+      -  If the assertion evaluates to true, the test has been successful.
+      - If false, then it has failed.
+***
+> Sometimes, the object that you are testing:
+>   - Has dependencies on other objects that may not have been implemented.
+>   -  Or whose use slows down the testing process.
+
+> - For example, if an object calls a database, this may involve a slow startup process before it can be used.
+> - In such cases, you may decide to use <u>mock objects</u>.
+
+- **Mock objects** are objects with the same interface as the external objects being used that simulate its functionality.
+- For example, a mock object simulating a database may have only a few data items that are organized in an array.
+> The can be `accessed quickly`, without the overheads of calling a database and accessing disks.
+
+ - Similarly, mock objects can be used to simulate abnormal operations or rare events.
+ - For example, if your system is intended to take action at certain times of day, your mock object can simply return those times, irrespective of the actual clock time.
