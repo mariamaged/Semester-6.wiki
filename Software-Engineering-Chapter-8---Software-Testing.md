@@ -57,3 +57,59 @@
        - If a software product or app is very cheap, users may be willing to `tolerate` a `lower level of reliability`.
 ***
 - As well as software testing, the verification and validation process may involve **software inspections** and **reviews**. 
+- These are **`"static"`** V & V techniques in which you **`don't need to execute the software`** to verify it.
+- Inspections and reviews analyze and check:
+  - The system requirements.
+  - Design models.
+  - The program source code.
+  - Proposed system tests.
+- **Inspections** mostly focus on the source code of a system, but any readable representation of the software, such as its requirements or a design model, can be inspected.
+\
+&nbsp;
+
+![enter image description here](https://lh3.googleusercontent.com/ApIAibFg_u_oa81whOZJBq-ij72G4CYhMbRV2rwqRwkY3C8T5rvqJwqi4QSdGp9a3BsDF7Cor3i_)
+- When you inspect a system, you use:
+   - Knowledge of the system.
+   - Its application domain.
+   - The programming or modeling language to discover errors.
+- **Software inspections** has three advantages for **testing**:
+1. During testing, errors can mask (hide) other errors.
+   - When an `error` leads to `unexpected outputs`, you can never be sure if `later output anomalies` are due to a `new error` or are side effects of the `original error`.
+   - Because inspection doesn't involve executing the system, you don't have to worry about interactions between errors.
+   - Consequently, a single inspection session can discover many errors in a system.
+2. Incomplete versions of a system can be inspected without additional costs.
+   - If a program is `incomplete`, then you need to develop `specialized test harnesses` to test the parts that are available.
+   - This obviously ***adds*** to the ***system development costs***.
+3. As well as searching for program defects, an inspection can also consider broader quality attributes of a program, such as:  
+   - Compliance with standards.
+   - Portability.
+   - Maintainability.
+   - You can look for `inefficiencies`, `inappropriate algorithms`, and `poor programming style` that could make the system difficult to maintain and update.
+***
+![enter image description here](https://lh3.googleusercontent.com/wAKTMtwfr0kaXAIzuLkdwWo7iNDJgzrP9TrK5wBwSRMMwy6-YK2O9JXygAtoyzLU4_5xq2moAsTS)
+- Test cases are specifications of the inputs to the test and the expected output from the system (the test results), plus a <u>statement of what is being tested</u>.
+   - `Test data` can sometimes be generated ***automatically***, but automatic test case generation is impossible.
+   - People who understand what the system is supposed to do must be involved to specify the `expected test results`.
+   - However, `test execution` can be automated.
+   - The test results are automatically compared with the predicted results, so there is no need for a person to look for errors and anomalies in the test run.
+***
+- Typically, a commerical software system has to go through three stages of testing:
+   1. ***Development testing*** --> where the system is tested during development to discover bugs and defects.
+      - System designers and programmers are likely to be involved in the testing process.
+   2. ***Release testing*** --> where a separate testing team tests a complete version of the system before it is released to users.
+      - The aim of release testing is to check that the system meets the requirements of the <u>system stakeholders</u>.
+  3. ***User testing*** --> where users or potential users of a system test the system in their own environment.
+     - For software products, the "user" may be an **`internal marketing group`** that decides if the software can be marketed, released and sold.
+     - ***Acceptance testing*** is one type of user testing where the customer formally tests a system to decide if it should be accepted from the system supplier or if further development is required.
+***
+> In practice, the testing process usually involves a mixture of manual and automated testing.
+- <u>In manual testing</u>, a tester runs the programs with some test data and compares the results to their expectations.
+   - They note and report discrepancies to the program developers.
+- <u>In automated testing, the tests are encoded in a program that is run each time the system under development is tested.
+   - This is faster than manual testing, especially when it involves ***regression*** testing - re-running previous tests to check that changes to the programs have not introduced new bugs.
+
+> Unfortunately, testing can never be completely automated as automated tests can <u>only</u> check that a program does what is supposed to do.
+>  -  It is practically impossible to use automated testing to test systems that depend on how things look (e.g., a graphical user interface).
+>  - Or to test that a program does not have unanticipated side effects.
+
+## 8.1 Development Testing
