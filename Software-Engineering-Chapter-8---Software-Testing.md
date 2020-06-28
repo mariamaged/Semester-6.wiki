@@ -182,3 +182,41 @@
 
  - Similarly, mock objects can be used to simulate abnormal operations or rare events.
  - For example, if your system is intended to take action at certain times of day, your mock object can simply return those times, irrespective of the actual clock time.
+
+### 8.1.2 Choosing Unit Test Cases
+> Testing is expensive and time-consuming, so it is important that you choose effective unit test cases.
+- Effectiveness, in this case, means two things:
+   1. The test cases should show that, when used as expected, the component that you are testing does what it is supposed to do.
+   2. If there are defects in the component, these should be revealed by test cases.
+
+> You should therefore design two kinds of test case.
+- **First:** should reflect normal operation of a program and should show that the component works.    
+   - For example, if you are testing a component that `creates` and `initializes` a `new patient record`, then your test case should show that the record `exists in a  database` and that `its fields have been set as specified`.
+- **Second:** should be based on testing experience of where common problems arise.
+   - It should use abnormal inputs to check that these are properly processed and do not crash the component.\
+&nbsp;
+- Two strategies that can be effective in helping you choose test cases are:
+   1. *<u>Partition testing</u>*, where you identify groups of inputs that have common characteristics and should be processed in the same way.
+      - You should choose tests from within each of these groups.
+  2. *<u>Guideline-based testing</u>*, where you use testing guidelines to choose test cases.
+      - These guidelines reflect previous experience of the kinds of errors that programmers often make when developing components.
+***
+![enter image description here](https://lh3.googleusercontent.com/SNFe-3NdfmT4FskZG5RgWV9HOm0Yiur2J54Fa0UWnxuv6-wGyp1foemYEGY2mwCuf4eJjqJjlRAa)
+- The input data and output results of a program can be thought of as members of **`sets with common characteristics`**.
+   - Examples of these sets are `positive numbers`, `negative numbers`, and `menu selections`.
+   - Programs normally **behave** in a **comparable way** for all members of a set.
+   - That is, if you test a program that does a computation and requires two positive numbers, then you would expect the program to behave in the same way for all positive numbers.
+   - Because of these **equivalent behavior**, these classes are sometime called <u>equivalence partitions or domains</u>.\
+&nbsp;
+- Output equivalence partitions are partitions within which all of the outputs have something in common.
+- Sometimes, there is a `1:1 mapping` between input and output equivalence partitions.
+- However, this is not always the case; you may need to define a `separate input equivalence partition`, where the only common characteristic of the input is that they generate outputs within the same output partition.
+
+> The `shaded area` in the `left ellipse` represents **inputs** that are **invalid**.
+
+> The `shaded area` in the `right ellipse` represents **exceptions** that may occur, that is, **responses to invalid inputs**.
+***
+- Once you have identified a set of partitions, you choose test cases from each of these partitions.
+- A good rule of thumb for test-case selection is to choose test cases:
+   - On the **`boundaries of the partitions`**.
+   - Plus cases **`close to the midpoint of the partition`**.
